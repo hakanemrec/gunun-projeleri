@@ -1,0 +1,461 @@
+{
+  "date": "2026-11-29",
+  "projects": [
+    {
+      "name": "lbjlaq/Antigravity-Manager",
+      "url": "https://github.com/lbjlaq/Antigravity-Manager",
+      "stars": "34.5k",
+      "language": "Rust",
+      "sections": {
+        "serves": "**Antigravity Tools** (repo adı Antigravity-Manager), kendini **\"yerel AI aktarma istasyonu\"** olarak tanımlayan bir masaüstü uygulaması. Bugün Rust trend listesinde günde ~**114 yıldızla** öne çıktı; toplamda ~**34.5k yıldız** ve 3.6k fork'a ulaşmış durumda.\n\nÇözdüğü problem: Google'ın **Antigravity** kodlama ortamını, Gemini ve Claude hesaplarını yoğun kullanan geliştiriciler sürekli **kota** sınırına takılıyor ve her araç (Claude Code, OpenCode, Kilo Code, OpenAI SDK...) farklı bir API formatı bekliyor. Bu uygulama iki işi birden yapıyor:\n- **Çoklu hesap yönetimi:** Birden fazla hesabı OAuth ile ekleyip kalan kotaları tek panelde izliyor, \"en uygun hesabı\" öneriyor, tek tıkla geçiş yapıyor\n- **Protokol dönüştürme:** Bilgisayarınızda `127.0.0.1:8045` adresinde bir ağ geçidi açıyor; bu adrese **OpenAI formatında** (`/v1/chat/completions`), **Anthropic formatında** (`/v1/messages`) ya da **Gemini formatında** istek atabiliyorsunuz. Uygulama isteği doğru formata çevirip arkadaki servise iletiyor\n\nÖne çıkan özellikler:\n- **429 / 401** (kota doldu / yetki hatası) yanıtlarında otomatik yeniden deneme ve **hesap rotasyonu**\n- Model ID'lerini gruplara eşleyen, **regex** ile özelleştirilebilen bir **model router**; başlık üretme gibi arka plan işlerini ucuz Flash modellerine yönlendirme\n- Imagen ile görsel üretim, 100 MB'a kadar çok modlu yük\n- Docker, Homebrew, Termux (Android) üzerinde **headless** çalışma\n\n**Önemli uyarı:** Hesap rotasyonuyla kota aşmak ve web oturumlarını API'ye dönüştürmek, servis sağlayıcıların **kullanım koşullarıyla (ToS)** çelişebilir; hesap kapatılma riski taşır. Lisansı da **CC BY-NC-SA 4.0** — yani ticari kullanım yasak. Kurumsal ortamda kullanılacak bir araç değil.",
+        "tech": "**Masaüstü kabuğu: Tauri v2.** Arayüz **React + TypeScript + Vite + Tailwind**, arka uç **Rust**. Electron yerine Tauri seçilmesi, uygulamanın işletim sisteminin kendi webview'ını kullanıp küçük ve az bellekli kalmasını sağlıyor — sürekli arka planda çalışan bir proxy için mantıklı.\n\n**Ağ geçidi: Axum.** Rust'ın asenkron web çatısı **Axum** üzerine kurulu bir HTTP sunucusu. Bir isteğin yolculuğu şöyle:\n- **Middleware:** kimlik doğrulama (API anahtarı), **rate limiting**, loglama\n- **Model router:** istemcinin istediği model adını gerçek hedef modele eşleme\n- **Dispatcher:** hangi hesaptan gideceğine karar verme (ağırlıklandırma, **sticky session**, rotasyon)\n- **Request / response mapper:** OpenAI ↔ Anthropic ↔ Gemini format çevirisi; özellikle **streaming** (SSE) yanıtlarda parça parça çeviri\n\nFormat çevirisinin zor kısmı **tool calling** şemaları ve \"düşünme\" (reasoning) blokları: her sağlayıcı bunları farklı JSON yapılarıyla ifade ediyor. v5.0.4 notlarının neredeyse tamamı bu sınır durumlarla ilgili — yalnızca düşünce içeren akışlar, kesilen yanıtlar, araç tanımlarındaki şema düzeltmeleri, sticky session'da **deadlock** önleme.\n\n**Depolama:** Hesap bilgileri yerel **SQLite** veritabanında şifreli tutuluyor; ayrıca \"Zero-Proxy\" adlı daha hafif bir sürüm proxy çalıştırmadan sadece hesap değiştiriyor ve `am` adlı bir CLI sunuyor. Tüm sürümler `~/.antigravity_tools/` klasörünü paylaşıyor.\n\n**Neden Rust?** Proxy her isteğin yolunda duruyor; düşük gecikme, düşük bellek ve uzun süre çökmeden çalışma gerekiyor. Rust + Tokio bu üçünü veriyor ve tek bir ikili dosya olarak Docker/Termux'a kolayca taşınıyor.",
+        "why": "- **Kodlama ajanı patlaması:** Claude Code, Codex, OpenCode gibi araçlar günde milyonlarca token harcıyor. Abonelik kotaları bu tüketime yetmeyince kullanıcılar \"elimdeki hesapları birleştir\" çözümleri arıyor. Bu repo, aynı kategorideki CLIProxyAPI, OmniRoute gibi projelerin (repo zaten bunlara teşekkür ediyor) en cilalı masaüstü temsilcisi\n- **Tek adres, her araç:** Geliştirici her aracın `base_url` ayarını `127.0.0.1:8045`'e çevirip tüm araçlarını aynı havuzdan besleyebiliyor. Bu kolaylık, özellikle Çin'deki geliştirici topluluğunda çok popüler\n- **Hızlı sürüm temposu:** 20 Kasım tarihli v5.0.4 yeni Gemini modellerini ve Claude Code'un yeni sürümlerindeki akış takılmalarını düzeltti; her model güncellemesi yeni bir yıldız dalgası getiriyor\n- **Kitle:** bireysel geliştiriciler, hobi kullanıcıları, birden fazla aboneliği olan \"power user\"lar\n\nAma 1.6k açık issue ve sponsor listesindeki üçüncü taraf API satıcıları, projenin gri bir ekosistemde yaşadığını da gösteriyor. Yıldız ivmesi, gerçek bir ihtiyacın — **sağlayıcıdan bağımsız, tek tip LLM API'si** — ne kadar güçlü olduğunun kanıtı.",
+        "evolve": "- **Meşru kullanıma odaklanma:** Aynı mimari, rotasyon yerine **resmi API anahtarlarıyla** çalışan kurumsal bir **LLM gateway**'e dönüşebilir (LiteLLM benzeri ama masaüstünde). Bu, ToS riskini ortadan kaldırıp ticari bir yol açar\n- **Lisans netliği:** CC BY-NC-SA yazılım için alışılmış bir lisans değil; Apache/MIT ya da AGPL gibi yazılım lisansları katkıcıları ve şirketleri daha rahat ettirir\n- **Maliyet ve kullanım raporlama:** Hangi aracın hangi modeli ne kadar tükettiğini gösteren gözlemlenebilirlik paneli (**OpenTelemetry** ihracatı)\n- **Test altyapısı:** Format çevirisi için sağlayıcı başına **contract test** setleri; şu anki hataların çoğu sınır durumlardan geliyor\n- **Güvenlik:** Yerel proxy'nin varsayılan olarak yalnızca loopback'te dinlemesi, API anahtarlarının OS **keychain**'inde tutulması\n\nKurumsal bir bakışla: bu proje \"ne yapmamalı\"nın da iyi bir örneği. Şirket içinde ihtiyaç duyulan şey aynı soyutlama katmanı, ama yönetişim ve resmi anahtarlarla."
+      },
+      "glossary": [
+        {
+          "term": "Proxy / ağ geçidi (gateway)",
+          "def": "İstemciyle asıl sunucu arasında duran ara katman. İstekleri alır, gerekirse değiştirir ve hedefe iletir."
+        },
+        {
+          "term": "Protokol dönüştürme",
+          "def": "Bir API formatında gelen isteği başka bir API'nin anlayacağı formata çevirmek; örneğin OpenAI biçimindeki bir isteği Gemini biçimine dönüştürmek."
+        },
+        {
+          "term": "Kota (quota)",
+          "def": "Bir hesabın belirli sürede kullanabileceği istek ya da token miktarı sınırı."
+        },
+        {
+          "term": "HTTP 429 / 401",
+          "def": "429 \"çok fazla istek\" (kota/hız sınırı aşıldı), 401 \"yetkisiz\" (kimlik bilgisi geçersiz) anlamına gelen HTTP durum kodları."
+        },
+        {
+          "term": "Hesap rotasyonu",
+          "def": "Bir hesap sınıra takıldığında isteği otomatik olarak sıradaki hesaba aktarma yöntemi."
+        },
+        {
+          "term": "Model router",
+          "def": "Gelen istekteki model adına bakıp isteği hangi gerçek modele ve hesaba göndereceğine karar veren bileşen."
+        },
+        {
+          "term": "Regex",
+          "def": "Metin kalıplarını tarif etmeye yarayan düzenli ifade dili; örneğin \"gemini ile başlayan tüm adlar\" gibi eşleşmeler kurar."
+        },
+        {
+          "term": "OAuth 2.0",
+          "def": "Şifrenizi uygulamaya vermeden, sağlayıcının giriş sayfası üzerinden bir uygulamaya sınırlı erişim izni vermenizi sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "Tauri",
+          "def": "Arayüzü web teknolojileriyle, arka ucu Rust ile yazılan; işletim sisteminin kendi tarayıcı motorunu kullandığı için Electron'dan çok daha hafif masaüstü uygulama çatısı."
+        },
+        {
+          "term": "Axum",
+          "def": "Rust ekosisteminde Tokio üzerine kurulu, asenkron ve hızlı bir web sunucusu çatısı."
+        },
+        {
+          "term": "Middleware",
+          "def": "İsteğin asıl işleyiciye ulaşmadan önce geçtiği ara adımlar; kimlik doğrulama, loglama, hız sınırlama gibi."
+        },
+        {
+          "term": "Rate limiting",
+          "def": "Belirli bir sürede yapılabilecek istek sayısını sınırlayarak sistemi aşırı yükten koruma."
+        },
+        {
+          "term": "Sticky session",
+          "def": "Aynı kullanıcı ya da sohbetin istekleri hep aynı hesaba/sunucuya gitsin diye kurulan bağlılık; bağlamın korunmasını sağlar."
+        },
+        {
+          "term": "Deadlock",
+          "def": "İki ya da daha fazla işlemin birbirinin bıraktığı kaynağı beklerken sonsuza kadar kilitlenmesi."
+        },
+        {
+          "term": "Streaming (SSE)",
+          "def": "Yanıtın tek seferde değil, üretildikçe parça parça gönderilmesi. SSE (Server-Sent Events) bunun için kullanılan basit HTTP yöntemidir."
+        },
+        {
+          "term": "Tool calling",
+          "def": "Dil modelinin bir fonksiyonu/aracı belirli parametrelerle çağırmak istediğini yapılandırılmış JSON ile bildirmesi."
+        },
+        {
+          "term": "Headless",
+          "def": "Grafik arayüz olmadan, yalnızca arka plan servisi olarak çalışma modu."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı bir sunucu gerektirmeyen, tek bir dosyada çalışan gömülü ilişkisel veritabanı."
+        },
+        {
+          "term": "ToS (Terms of Service)",
+          "def": "Bir servisin kullanım koşulları; ihlali hesabın askıya alınmasına yol açabilir."
+        },
+        {
+          "term": "CC BY-NC-SA 4.0",
+          "def": "Kaynak gösterme şartıyla paylaşıma izin veren ama ticari kullanımı yasaklayan ve türevlerin aynı lisansla dağıtılmasını isteyen Creative Commons lisansı."
+        },
+        {
+          "term": "LLM gateway",
+          "def": "Birden fazla dil modeli sağlayıcısını tek bir API arkasında toplayan, yetki, maliyet ve loglamayı merkezileştiren servis."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Uygulamalardan log, metrik ve iz (trace) verisini standart bir formatta toplamaya yarayan açık gözlemlenebilirlik standardı."
+        },
+        {
+          "term": "Contract test",
+          "def": "İki sistem arasındaki veri sözleşmesinin (istek/yanıt biçiminin) bozulmadığını doğrulayan test türü."
+        },
+        {
+          "term": "Keychain",
+          "def": "İşletim sisteminin parolaları ve anahtarları şifreli biçimde sakladığı güvenli depo."
+        }
+      ]
+    },
+    {
+      "name": "incoai/splash",
+      "url": "https://github.com/incoai/splash",
+      "stars": "3k",
+      "language": "C++",
+      "sections": {
+        "serves": "**Splash**, Apple silikon (M serisi) Mac'ler için yazılmış bir **yerel çıkarım motoru (local inference engine)**. Sloganı: *\"A local inference engine for Apple silicon, built around the model.\"* Bugün C++ trend listesinde günde ~**53 yıldızla** yer aldı; toplam ~**3k yıldız**, ama 291 fork ve 108 açık PR ile çok hareketli genç bir proje.\n\nÇözdüğü problem: Kodlama ajanlarını (Claude Code, Codex, OpenCode, Pi, Hermes) **kendi Mac'inizde, açık ağırlıklı modellerle** çalıştırmak istediğinizde mevcut motorlar (llama.cpp, MLX tabanlı sunucular) çoğu zaman ajan iş yükü için **yavaş** kalıyor. Ajanlar uzun bağlamlar okuyup çok sayıda kısa yanıt ürettiği için hem **prefill** (girdiyi işleme) hem **decode** (token üretme) hızı kritik.\n\nSplash'in yaklaşımı \"her modeli destekleyen genel motor\" yerine **az sayıda modeli çok iyi** çalıştırmak:\n- Desteklenen modeller: Qwen3.8-27B, Qwen3.6-35B-A3B, Ornith-1.5-122B, Qwen3.8-Flash-Next, Flint, Inkling-2-Mini\n- Her model için eğitilmiş bir **DFlash2 taslak modeli** ve o modelin tensör şekillerine özel **Metal çekirdekleri**\n- **OpenAI** (Chat Completions, Responses) ve **Anthropic Messages** uyumlu API — mevcut araçlar adres değiştirerek bağlanıyor\n- `splash claude`, `splash codex` gibi tek komutla ajan başlatıcılar\n\nÜreticinin kendi ölçümlerine göre M5 Pro'da 27B modelde **74 token/sn** üretiyor; llama.cpp aynı donanımda 16-17 token/sn civarında. Yani yaklaşık **4 kat** fark iddiası var.",
+        "tech": "**Model merkezli tasarım.** Genel motorlar her tensör boyutu için genel amaçlı çekirdek kullanır. Splash ise desteklediği her modelin katman boyutlarını önceden bilip, **Metal** (Apple'ın GPU programlama arayüzü) için o boyutlara özel, **önceden derlenmiş** çekirdekler gönderiyor. Bu yüzden Xcode kurmak ya da yerel ayar (tuning) yapmak gerekmiyor. Çalışma zamanı, zamanlayıcı, önbellek ve API ise tüm modellerde ortak.\n\n**Spekülatif kod çözme (speculative decoding): DFlash2.** Küçük ve hızlı bir **taslak model** birkaç token'ı önceden tahmin ediyor, büyük model bu tahminleri tek geçişte doğruluyor. Tahmin doğruysa birden çok token \"bedavaya\" üretilmiş oluyor. Splash'in farkı, taslağın her hedef model için **ayrıca eğitilmiş** olması; bu da kabul oranını ve dolayısıyla hızı yükseltiyor.\n\n**Ağırlık formatları:** **GGUF** (Unsloth'un 1-8 bit varyantları, UD karma hassasiyet), **MLX** (affine 2-8 bit, mxfp4, mxfp8, nvfp4) ve üçlü (ternary) Bonsai formatı. Ağırlıklar yüklenirken çekirdeklerin istediği yerleşime **anında** dönüştürülüyor; diske ikinci kopya yazılmıyor. Tamamen BF16/F16 GGUF'lar reddediliyor — nicemlenmemiş model bu motorun hedefi değil.\n\n**Bellek ve önbellek:**\n- Otomatik **bellek planlama** (`--max-memory`), 1M token'a kadar bağlam\n- **Prefix caching:** Aynı sistem prompt'u ve dosya içeriğiyle başlayan isteklerde baştaki hesaplamayı yeniden kullanma — ajanlar için devasa kazanç\n- İsteğe bağlı **SSD önbelleği** ve yeniden başlatmalar arasında kalıcı önbellek\n- Eşzamanlı isteklerin otomatik **batching**'i; **ANE** (Neural Engine) kullanımı kapatılabilir\n\n**Doğruluk kontrolü:** llama.cpp ile sonraki-token uyumu 27B'de ~%99.3-99.45 olarak raporlanıyor; yani hız, çıktıyı belirgin biçimde değiştirmeden geliyor. Lisans **Apache-2.0**; GGUF çekirdekleri llama.cpp'den MIT lisanslı parçalar içeriyor.",
+        "why": "- **Yerel ajan çağı:** Bu hafta Jan, FreeVideo gibi \"kendi donanımında çalıştır\" projeleri trend oldu. Splash bu eğilimin **kodlama ajanı** ayağı: gizlilik, sıfır token maliyeti ve çevrimdışı çalışma isteyen geliştiriciler için\n- **Apple silikonun bellek avantajı:** M serisi çiplerde GPU ile CPU aynı **birleşik belleği** paylaşıyor; 64-128 GB'lık bir MacBook, ekran kartında aynı belleği bulmanın çok pahalı olduğu 27B-122B modelleri çalıştırabiliyor. Eksik olan yazılım hızıydı\n- **Somut, karşılaştırmalı sayılar:** README llama.cpp'ye karşı tablo veriyor. \"4 kat hızlı\" gibi bir iddia Hacker News ve X'te hızla yayılıyor\n- **Sıfır sürtünme:** `brew install` + `splash claude` ile Claude Code'u yerel modele bağlamak birkaç dakika\n\nKitle: Mac kullanan geliştiriciler, şirket kodunu buluta göndermek istemeyen ekipler, yerel LLM meraklıları. Gereksinim yüksek: **M3 ve üzeri, macOS 26.4+**.",
+        "evolve": "- **Model kapsamı:** Model başına özel çekirdek + özel taslak yaklaşımı hızlı ama ölçeklenmesi zor. Yeni modelleri hızla ekleyebilmek için çekirdek üretimini otomatikleştiren bir derleyici (ör. tensör şekline göre kod üreten bir şablon sistemi) gerekecek\n- **Bağımsız benchmark:** Şu anki sayılar üretici kaynaklı. Topluluk tarafından tekrarlanabilir bir benchmark betiği güveni artırır\n- **Güvenlik:** Sunucu localhost'ta varsayılan olarak **kimlik doğrulamasız**. Ekip içinde paylaşılan bir Mac Studio senaryosu için API anahtarı ve TLS desteği şart\n- **Çoklu cihaz:** Birden fazla Mac'i birleştirip daha büyük modeli bölerek çalıştırma (Thunderbolt üzerinden dağıtık çıkarım)\n- **Kurumsal kullanım:** PL/SQL ya da ERP kodu gibi hassas kod tabanlarında ajan kullanmak isteyen şirketler için \"kod asla dışarı çıkmaz\" garantili bir kurulum paketi; kurum içi modeli kendi kodlarıyla ince ayarlayıp Splash'te sunmak doğal bir sonraki adım"
+      },
+      "glossary": [
+        {
+          "term": "Çıkarım motoru (inference engine)",
+          "def": "Eğitilmiş bir yapay zekâ modelini çalıştırıp girdiye yanıt üretmesini sağlayan yazılım."
+        },
+        {
+          "term": "Apple silikon",
+          "def": "Apple'ın kendi tasarladığı M1, M2, M3... serisi işlemciler; CPU, GPU ve Neural Engine aynı çip üzerindedir."
+        },
+        {
+          "term": "Birleşik bellek (unified memory)",
+          "def": "CPU ve GPU'nun aynı bellek havuzunu paylaştığı mimari; büyük modellerin veriyi kopyalamadan GPU'da çalışmasını sağlar."
+        },
+        {
+          "term": "Açık ağırlıklı model",
+          "def": "Eğitilmiş parametreleri (ağırlıkları) indirilebilen ve kendi donanımınızda çalıştırılabilen dil modeli."
+        },
+        {
+          "term": "Prefill / decode",
+          "def": "Prefill, modelin girdiyi (prompt) baştan sona işlediği aşama; decode ise yanıtın token token üretildiği aşamadır."
+        },
+        {
+          "term": "Token/sn",
+          "def": "Modelin saniyede ürettiği metin parçası sayısı; yerel modellerde hızın temel ölçüsü."
+        },
+        {
+          "term": "Spekülatif kod çözme (speculative decoding)",
+          "def": "Küçük bir taslak modelin birkaç token'ı tahmin edip büyük modelin bunları tek seferde doğruladığı hızlandırma tekniği."
+        },
+        {
+          "term": "Taslak model (draft model)",
+          "def": "Spekülatif kod çözmede tahmin üreten küçük ve hızlı yardımcı model."
+        },
+        {
+          "term": "Metal",
+          "def": "Apple cihazlarında GPU'yu grafik ve hesaplama işleri için programlamaya yarayan düşük seviyeli arayüz."
+        },
+        {
+          "term": "Çekirdek (kernel)",
+          "def": "GPU üzerinde paralel çalışan, matris çarpımı gibi tek bir hesaplama işini yapan küçük program."
+        },
+        {
+          "term": "Tensör",
+          "def": "Çok boyutlu sayı dizisi; sinir ağlarındaki ağırlıklar ve ara sonuçlar bu yapıda tutulur."
+        },
+        {
+          "term": "Kuantizasyon (nicemleme)",
+          "def": "Model ağırlıklarını daha az bitle (ör. 16 bit yerine 4 bit) saklayarak bellek ve hız kazanma tekniği; az miktarda doğruluk kaybı olabilir."
+        },
+        {
+          "term": "GGUF",
+          "def": "llama.cpp ekosisteminin nicemlenmiş model dosya formatı."
+        },
+        {
+          "term": "MLX",
+          "def": "Apple'ın Apple silikon için geliştirdiği açık kaynak makine öğrenmesi çatısı ve ona ait model formatı."
+        },
+        {
+          "term": "llama.cpp",
+          "def": "Dil modellerini CPU ve çeşitli GPU'larda verimli çalıştıran, yerel LLM dünyasının en yaygın açık kaynak motoru."
+        },
+        {
+          "term": "MoE (A3B)",
+          "def": "Mixture of Experts: modelin her token için toplam parametrelerinin yalnızca bir kısmını (ör. 35B içinden 3B aktif) kullandığı mimari; büyük ama hızlı modeller sağlar."
+        },
+        {
+          "term": "Prefix caching",
+          "def": "Aynı başlangıca sahip isteklerde, o ortak kısım için yapılmış hesaplamayı saklayıp yeniden kullanma."
+        },
+        {
+          "term": "KV önbelleği (KV cache)",
+          "def": "Modelin daha önce işlediği token'lara ait ara değerleri saklayan bellek; bağlam uzadıkça büyür."
+        },
+        {
+          "term": "Batching",
+          "def": "Birden fazla isteği aynı anda tek hesaplamada işleyerek donanımı daha verimli kullanma."
+        },
+        {
+          "term": "ANE (Apple Neural Engine)",
+          "def": "Apple çiplerinde yapay zekâ hesaplamaları için ayrılmış özel hızlandırıcı birim."
+        },
+        {
+          "term": "Bağlam penceresi (context window)",
+          "def": "Modelin tek seferde dikkate alabildiği en fazla token miktarı."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Yazılım ya da donanımın performansını standart testlerle ölçme ve karşılaştırma."
+        },
+        {
+          "term": "Apache-2.0",
+          "def": "Ticari kullanıma izin veren, patent hakları da içeren yaygın açık kaynak lisansı."
+        }
+      ]
+    },
+    {
+      "name": "nats-io/nats-server",
+      "url": "https://github.com/nats-io/nats-server",
+      "stars": "21.2k",
+      "language": "Go",
+      "sections": {
+        "serves": "**NATS**, servisler, uygulamalar ve cihazlar arasında **mesajlaşma** için yazılmış, Go ile geliştirilen yüksek performanslı bir sunucu. Kendini *\"basit, güvenli ve performanslı bir iletişim sistemi\"* olarak tanımlıyor; veri merkezinde, bulutta, uçta (edge) ve hatta bir Raspberry Pi'de çalışabiliyor. Bir **CNCF** projesi ve 40'tan fazla dilde istemci kütüphanesi var. Bugün Go trend listesinde; toplamda ~**21.2k yıldız**.\n\nÇözdüğü problem: Mikroservis mimarisinde servisler birbirine doğrudan HTTP ile bağlandığında her servis diğerlerinin adresini bilmek, yeniden denemeyi, yük dağıtımını, keşfi kendi yapmak zorunda kalıyor. NATS araya bir **mesaj omurgası** koyuyor: servisler adreslerle değil **konu adlarıyla (subject)** konuşuyor — örneğin `siparis.olusturuldu.tr`.\n\nSunduğu kalıplar:\n- **Publish/subscribe:** Bir olayı yayınla, ilgilenen herkes alsın\n- **Request/reply:** HTTP gibi soru-cevap, ama servis keşfi ve yük dağıtımı bedava\n- **Queue group:** Aynı işi yapan birden fazla örnek arasında mesajları otomatik paylaştırma\n- **JetStream:** Mesajları diske yazıp saklayan, tekrar oynatılabilen kalıcı akışlar\n- **Key-Value ve Object Store:** JetStream üzerine kurulu basit anahtar-değer deposu ve büyük dosya deposu\n- **Leaf node / süper küme:** Fabrikalardaki uç cihazlardan merkez buluta kadar tek bir mesaj ağı\n\nERP dünyasıyla bağlantısı: ERP'den çıkan olayları (fatura onaylandı, stok değişti) diğer sistemlere dağıtmak klasik bir **entegrasyon** problemi; NATS bunun Kafka'dan çok daha hafif bir çözümü.",
+        "tech": "**Neden Go?** NATS sunucusu tek bir statik ikili dosya (~20 MB), bağımlılıksız çalışıyor. Go'nun **goroutine**'leri, binlerce eşzamanlı bağlantıyı düşük bellekle yönetmeye çok uygun. Çekirdek NATS milyonlarca mesaj/sn işleyebiliyor.\n\n**Basit metin protokolü.** İstemci-sunucu protokolü insanın okuyabileceği birkaç komuttan oluşuyor (`PUB`, `SUB`, `MSG`...). Bu sadelik, 40+ dilde istemci yazılabilmesinin sebebi. Konu adları noktalı hiyerarşiye sahip ve **joker karakter** destekliyor: `siparis.*.tr` ya da `siparis.>`.\n\n**İki katmanlı tasarım:**\n- **Core NATS:** \"En fazla bir kez\" teslim, bellekte, ateşle-unut. Çok hızlı ama abone yoksa mesaj kaybolur\n- **JetStream:** Kalıcılık katmanı. Akışlar (stream) diske yazılıyor, **RAFT** konsensüs algoritmasıyla kümede çoğaltılıyor. **Consumer**'lar kaldıkları yerden okuyabiliyor, \"en az bir kez\" ve tekilleştirmeyle \"tam bir kez\" anlamsal garantiler veriyor. KV ve Object Store ayrı ürünler değil, JetStream akışlarının özel kullanımları — tek sistem, çok kalıp\n\n**Güvenlik ve çok kiracılık:** **Hesap (account)** kavramıyla aynı sunucuda yalıtılmış alanlar; **JWT** ve **NKey** (Ed25519) tabanlı merkezi olmayan kimlik doğrulama, TLS. 2025'te **Trail of Bits** tarafından bağımsız güvenlik denetiminden geçti.\n\n**Topoloji:** Sunucular **cluster** kurup tam örgü (full mesh) oluşturuyor; kümeler **gateway** ile süper kümeye, uçtaki küçük sunucular **leaf node** ile merkeze bağlanıyor. Bağlantı koptuğunda uçtaki leaf node yerel olarak çalışmaya devam edebiliyor — fabrika/IoT senaryolarında kritik.\n\nLisans **Apache-2.0**; 2025'teki lisans tartışmasından sonra proje CNCF bünyesinde ve açık kaynak olarak kaldı.",
+        "why": "- **Ajanlar için mesaj omurgası:** Çoklu ajan sistemleri yaygınlaştıkça ajanların birbirine görev ve olay iletmesi gerekiyor. NATS'ın hafif request/reply + kalıcı akış birleşimi bu ihtiyaca doğal olarak uyuyor; bu hafta trend olan sandbox ve orkestrasyon projelerinin arkasında da benzer kuyruk ihtiyaçları vardı\n- **Kafka yorgunluğu:** Kafka güçlü ama işletmesi ağır (ZooKeeper/KRaft, JVM ayarı, büyük kümeler). NATS tek ikili dosya ve birkaç satır konfigürasyonla başlıyor; küçük ve orta ekipler için cazip\n- **Edge ve IoT:** Leaf node mimarisi, bağlantının kesintili olduğu sahada (mağaza, fabrika, araç) veriyi biriktirip merkeze aktarmayı kolaylaştırıyor\n- **Güven tazelenmesi:** 2025'teki lisans krizi topluluğun projeye bağlılığını görünür kıldı; Apache-2.0'da kalması kurumsal benimsemeyi rahatlattı\n\nKitle: backend ve platform mühendisleri, mikroservis kullanan ekipler, IoT ve edge altyapısı kuranlar, entegrasyon mimarları. Günlük yıldız ivmesi mütevazı (~21) ama sürekli; olgun bir altyapı projesinin tipik eğrisi.",
+        "evolve": "- **AI ajan entegrasyonu:** Resmi bir **MCP sunucusu** ve \"ajan mesaj kalıpları\" kütüphanesi (görev dağıtımı, ilerleme olayları, iptal) NATS'ı ajan ekosisteminin varsayılan taşıyıcısı yapabilir\n- **Daha iyi gözlemlenebilirlik:** Mesajların uçtan uca izlenmesi için yerleşik **OpenTelemetry** iz yayılımı; şu an çoğunlukla istemci tarafında el ile yapılıyor\n- **Şema yönetimi:** Kafka'nın schema registry'sine benzer, konu başına mesaj şeması doğrulama — ERP entegrasyonlarında yanlış formatlı mesajın downstream sistemleri bozmasını engeller\n- **Veritabanı entegrasyonu:** Oracle/PostgreSQL'den **CDC** (değişiklik yakalama) ile doğrudan JetStream'e akış yazan resmi konektörler. Örneğin IFS ya da başka bir ERP'nin Oracle tablolarındaki değişiklikleri PL/SQL tetikleyicileri yerine CDC ile NATS'a akıtmak, entegrasyon mimarisini çok sadeleştirir\n- **Yönetim arayüzü:** Akış, consumer ve hesapları görsel olarak yöneten resmi, açık kaynak bir web paneli"
+      },
+      "glossary": [
+        {
+          "term": "Mesajlaşma sistemi (message broker)",
+          "def": "Uygulamaların birbirine doğrudan bağlanmak yerine mesajlarını bir ara sunucu üzerinden gönderip aldığı altyapı."
+        },
+        {
+          "term": "Mikroservis",
+          "def": "Bir uygulamanın, her biri tek bir işi yapan küçük ve bağımsız servislere bölündüğü mimari."
+        },
+        {
+          "term": "CNCF",
+          "def": "Cloud Native Computing Foundation; Kubernetes, Prometheus gibi bulut-yerel açık kaynak projelere ev sahipliği yapan vakıf."
+        },
+        {
+          "term": "Subject (konu)",
+          "def": "NATS'ta mesajların adreslendiği noktalı ad; örneğin siparis.olusturuldu. Gönderen ve alan birbirini değil konuyu bilir."
+        },
+        {
+          "term": "Joker karakter (wildcard)",
+          "def": "Birden fazla konuyu tek desenle eşleştiren işaret; NATS'ta * tek seviyeyi, > kalan tüm seviyeleri eşler."
+        },
+        {
+          "term": "Publish/subscribe",
+          "def": "Bir mesajın yayınlandığı ve o konuya abone olan herkese iletildiği iletişim kalıbı."
+        },
+        {
+          "term": "Request/reply",
+          "def": "Bir mesajın gönderilip ona tek bir yanıt beklendiği soru-cevap kalıbı."
+        },
+        {
+          "term": "Queue group",
+          "def": "Aynı konuya abone olan servis örneklerinin mesajları aralarında paylaşarak yükü dağıtması."
+        },
+        {
+          "term": "JetStream",
+          "def": "NATS'ın mesajları diske kaydedip saklayan ve tekrar okunabilir kılan kalıcılık katmanı."
+        },
+        {
+          "term": "Stream / consumer",
+          "def": "Stream, saklanan mesaj dizisidir; consumer ise bu diziyi kendi konumunu takip ederek okuyan okuyucudur."
+        },
+        {
+          "term": "Teslim garantisi",
+          "def": "\"En fazla bir kez\", \"en az bir kez\" ya da \"tam bir kez\" gibi, bir mesajın alıcıya kaç kez ulaşacağına dair söz."
+        },
+        {
+          "term": "RAFT",
+          "def": "Bir kümedeki sunucuların lider seçip veriyi tutarlı biçimde çoğaltmasını sağlayan konsensüs algoritması."
+        },
+        {
+          "term": "Key-Value store",
+          "def": "Veriyi anahtar ve değer çiftleri halinde saklayan basit veritabanı türü."
+        },
+        {
+          "term": "Object Store",
+          "def": "Dosya gibi büyük ikili verileri parçalara bölerek saklayan depolama türü."
+        },
+        {
+          "term": "Leaf node",
+          "def": "Uçtaki küçük bir NATS sunucusunun merkez kümeye bağlanıp gerekirse bağımsız çalışabildiği bağlantı türü."
+        },
+        {
+          "term": "Cluster / süper küme",
+          "def": "Birlikte çalışan sunucular grubu; süper küme, farklı bölgelerdeki kümelerin gateway'lerle birleşmesidir."
+        },
+        {
+          "term": "Edge (uç)",
+          "def": "Merkez veri merkezi yerine verinin üretildiği yere yakın çalışan bilişim; fabrika, mağaza, araç gibi."
+        },
+        {
+          "term": "Goroutine",
+          "def": "Go dilinde çok hafif, binlercesi aynı anda çalışabilen eşzamanlı iş parçacığı."
+        },
+        {
+          "term": "Çok kiracılık (multi-tenancy)",
+          "def": "Tek bir sistemin birden çok müşteri ya da ekibe, birbirlerinin verisini görmeden hizmet vermesi."
+        },
+        {
+          "term": "JWT",
+          "def": "JSON Web Token; kimlik ve yetki bilgisini imzalı, taşınabilir bir metin olarak taşıyan standart."
+        },
+        {
+          "term": "NKey (Ed25519)",
+          "def": "NATS'ın Ed25519 açık anahtar şifrelemesine dayanan, parola göndermeden kimlik kanıtlama yöntemi."
+        },
+        {
+          "term": "Kafka",
+          "def": "Apache Kafka; büyük ölçekli, kalıcı olay akışları için yaygın kullanılan ama işletmesi daha ağır dağıtık mesaj platformu."
+        },
+        {
+          "term": "CDC (Change Data Capture)",
+          "def": "Veritabanındaki ekleme/güncelleme/silme değişikliklerini yakalayıp başka sistemlere akış olarak aktarma tekniği."
+        },
+        {
+          "term": "Schema registry",
+          "def": "Mesaj formatlarının (şemalarının) merkezi olarak tutulduğu ve doğrulandığı servis."
+        },
+        {
+          "term": "PL/SQL tetikleyici (trigger)",
+          "def": "Oracle veritabanında bir tabloda değişiklik olduğunda otomatik çalışan PL/SQL kodu."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Uygulamalardan log, metrik ve iz verisini standart formatta toplamaya yarayan açık gözlemlenebilirlik standardı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI ajanlarının dış araçlara ve veri kaynaklarına standart bir yoldan bağlanmasını sağlayan protokol."
+        }
+      ]
+    },
+    {
+      "name": "dbeaver/dbeaver",
+      "url": "https://github.com/dbeaver/dbeaver",
+      "stars": "52.6k",
+      "language": "Java",
+      "sections": {
+        "serves": "**DBeaver**, geliştiriciler, SQL programcıları, DBA'lar ve analistler için **ücretsiz, çok platformlu bir veritabanı aracı ve SQL istemcisi**. JDBC ya da ODBC sürücüsü olan hemen her veritabanına bağlanabiliyor. Bugün Java trend listesinde; toplam ~**52.6k yıldız** ile yakın zamanda 50 bin eşiğini geçti.\n\nÇözdüğü problem: Bir geliştirici gün içinde Oracle'daki ERP şemasına, PostgreSQL'deki bir mikroservise, SQLite'taki yerel bir dosyaya ve Snowflake'teki raporlama veritabanına bakmak zorunda kalabiliyor. Her biri için ayrı araç (SQL Developer, pgAdmin, SSMS...) kullanmak yerine DBeaver **tek arayüz** sunuyor.\n\nNeler yapabiliyor:\n- **SQL editörü:** otomatik tamamlama, biçimlendirme, **execution plan** (sorgu planı) görüntüleme\n- **Veri editörü:** tablo verisini hücre hücre düzenleme, filtreleme, dışa aktarma\n- **Şema editörü ve ER diyagramları:** tabloları, ilişkileri görsel olarak inceleme\n- **Veri aktarımı/migrasyon:** bir veritabanından diğerine tablo ve veri taşıma, CSV/Excel içe-dışa aktarma\n- **Yönetim araçları:** oturumlar, kilitler, kullanıcılar, panolar\n- **SSH tünel ve proxy** ile güvenli bağlantı\n- **AI Chat:** veritabanı yapısını ve SQL lehçesini bağlam olarak kullanıp SQL üreten, açıklayan ve optimize eden yapay zekâ sohbeti\n\nCommunity sürümü 350'den fazla sürücüyle geliyor ve **Oracle** da bunlar arasında. PL/SQL geliştiricileri için paket, prosedür ve fonksiyon kaynaklarını düzenleme, derleme hatalarını görme gibi işler yapılabiliyor — bu yüzden Oracle SQL Developer'a açık kaynak, çok-veritabanlı bir alternatif olarak sık tercih ediliyor.",
+        "tech": "**Eclipse RCP + OSGi.** DBeaver, Eclipse IDE'nin altındaki **Eclipse RCP** platformu üzerine kurulu. Eklenti ve bağımlılık yönetimi **OSGi** ile yapılıyor; Community sürümünde 130'dan fazla eklenti var. Bu kararın gerekçesi: her veritabanı desteği ayrı bir eklenti olabiliyor, PRO sürümü aynı çekirdeğe ticari eklentiler ekleyerek çıkıyor.\n\n**Model ve arayüz ayrımı.** Veritabanı modelini yöneten eklentiler masaüstü arayüz eklentilerinden ayrılmış. Böylece aynı arka uç, web tabanlı kardeş proje **CloudBeaver**'ı da besliyor. Bu, iki ürünü tek kod tabanından yönetmenin akıllıca bir yolu.\n\n**Bağlantı katmanı: JDBC.** Java'nın standart veritabanı arayüzü JDBC sayesinde her veritabanı için \"sürücü\" eklemek yeterli. DBeaver sürücüleri ihtiyaç anında Maven depolarından indirebiliyor; özel sürücü editörüyle kendi sürücünüzü tanımlayabiliyorsunuz.\n\n**SQL ayrıştırma:** **JSQLParser** ve **ANTLR4** ile SQL dilbilgisi çözümleniyor. Otomatik tamamlama, sorguyu bölümlere ayırma ve AI'a doğru bağlam verme bu ayrıştırıcıya dayanıyor. Her veritabanının lehçesi farklı olduğundan (Oracle'ın PL/SQL blokları, PostgreSQL'in `$$` fonksiyonları) bu katman projenin en zor kısımlarından biri.\n\n**AI tasarımı:** AI Chat veritabanı şemasını tamamen prompt'a doldurmak yerine **dinamik araç kullanımı (tool use)** ile çalışıyor: model ihtiyaç duyduğu tablonun yapısını araçla istiyor. README bunun **token** tüketimini düşük tuttuğunu söylüyor. Community'de OpenAI (özel uç noktalar dahil) ve Copilot, PRO'da Anthropic, Gemini, Bedrock, Azure, Ollama destekleniyor.\n\n**Diğer:** SSHJ (SSH), Apache POI (Excel), JFreeChart (grafikler), JTS (mekânsal veri). Dağıtımlar **OpenJDK 25** ile paketleniyor. Lisans **Apache-2.0**. Ayrıca CI/CD için **dbvr** adlı ayrı bir CLI aracı var.",
+        "why": "- **AI + SQL:** \"Doğal dille sorgu yaz\" artık beklenen bir özellik. DBeaver'ın şema farkında AI sohbeti, yıllardır kullandığınız araçta bu özelliği sunuyor; ayrı bir AI SQL aracına geçmeye gerek bırakmıyor\n- **50 bin yıldız eşiği:** Uzun soluklu projelerde bu tür kilometre taşları ve büyük sürüm notları yeni bir yıldız dalgası getiriyor\n- **Çok-veritabanlı dünya:** Bu hafta trend olan **dbx** (100+ veritabanı istemcisi), **pgrust** ve **Polars** gibi projeler veri araçlarına ilginin yüksek olduğunu gösteriyor. DBeaver bu alanın olgun referans noktası\n- **Oracle kullanıcıları:** Oracle SQL Developer'ın tek veritabanına odaklı olması ve Toad'ın ücretli olması, Oracle + başka veritabanı kullanan ekipleri DBeaver'a yönlendiriyor\n\nKitle: backend geliştiricileri, DBA'lar, veri analistleri ve özellikle **ERP/PL/SQL** tarafında Oracle ile çalışırken başka sistemlere de bakmak zorunda olan entegrasyon geliştiricileri.",
+        "evolve": "- **PL/SQL deneyimi:** Oracle'a özgü **debugger** desteği, paket gövdesi/spesifikasyonu arasında hızlı gezinme ve bağımlılık analizi Toad/SQL Developer seviyesine çıkarılabilir. IFS gibi büyük Oracle tabanlı ERP şemalarında (binlerce paket, view) performanslı metadata okuma önemli bir fark yaratır\n- **AI özelliklerini Community'ye açmak:** Anthropic, Gemini ve özellikle yerel **Ollama** desteğinin ücretsiz sürümde olması, şirket verisini dışarı göndermek istemeyen ekipler için kritik\n- **MCP sunucusu:** DBeaver'ın bağlantı ve şema bilgisini **MCP** üzerinden Claude Code gibi ajanlara açması; ajan, kayıtlı bağlantıları ve yetkileri kullanarak güvenli sorgu çalıştırabilir\n- **Salt-okunur AI modu:** AI'ın ürettiği DML/DDL komutlarının üretim veritabanında onay olmadan çalışmasını engelleyen bir güvenlik katmanı\n- **Modern arayüz:** Eclipse SWT arayüzü güçlü ama eski görünüyor; CloudBeaver'ın web arayüzünün masaüstüne taşınması yeni kullanıcıları çekebilir\n- **Şema farkı ve sürüm kontrolü:** Veritabanı nesnelerini Git ile karşılaştırıp migrasyon betiği üreten akışların Community sürümünde güçlendirilmesi"
+      },
+      "glossary": [
+        {
+          "term": "SQL istemcisi",
+          "def": "Veritabanına bağlanıp SQL sorguları yazmanızı, çalıştırmanızı ve sonuçları görmenizi sağlayan uygulama."
+        },
+        {
+          "term": "DBA",
+          "def": "Database Administrator; veritabanlarının kurulumu, performansı, yedeklemesi ve güvenliğinden sorumlu kişi."
+        },
+        {
+          "term": "JDBC",
+          "def": "Java uygulamalarının farklı veritabanlarına aynı standart arayüzle bağlanmasını sağlayan API."
+        },
+        {
+          "term": "ODBC",
+          "def": "Dil bağımsız, uygulamaların veritabanlarına standart bir yolla erişmesini sağlayan eski ama yaygın arayüz."
+        },
+        {
+          "term": "Sürücü (driver)",
+          "def": "Genel bağlantı arayüzü ile belirli bir veritabanının kendi iletişim protokolü arasında çeviri yapan kütüphane."
+        },
+        {
+          "term": "Execution plan (sorgu planı)",
+          "def": "Veritabanının bir sorguyu hangi indeksleri ve adımları kullanarak çalıştıracağını gösteren plan; performans analizinin temelidir."
+        },
+        {
+          "term": "ER diyagramı",
+          "def": "Varlık-İlişki diyagramı; tabloları ve aralarındaki ilişkileri görsel olarak gösteren şema."
+        },
+        {
+          "term": "Migrasyon",
+          "def": "Veriyi ya da şemayı bir veritabanından diğerine veya bir sürümden diğerine taşıma işlemi."
+        },
+        {
+          "term": "SSH tüneli",
+          "def": "Doğrudan erişilemeyen bir veritabanına, SSH bağlantısı üzerinden şifreli bir yol açarak bağlanma yöntemi."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle'ın SQL'e değişken, döngü, koşul ve hata yönetimi ekleyen prosedürel programlama dili."
+        },
+        {
+          "term": "Paket / prosedür (Oracle)",
+          "def": "Oracle'da veritabanında saklanan PL/SQL kod birimleri; paket, ilgili prosedür ve fonksiyonları bir arada toplar."
+        },
+        {
+          "term": "Eclipse RCP",
+          "def": "Eclipse IDE'nin altındaki, eklentilerle genişletilebilen masaüstü uygulama platformu."
+        },
+        {
+          "term": "OSGi",
+          "def": "Java için modül ve eklenti sistemi; uygulamanın parçalarının bağımsız yüklenip güncellenmesini sağlar."
+        },
+        {
+          "term": "SWT",
+          "def": "Eclipse'in işletim sisteminin yerel arayüz bileşenlerini kullanan Java arayüz kütüphanesi."
+        },
+        {
+          "term": "CloudBeaver",
+          "def": "DBeaver platformu üzerine kurulu, tarayıcıdan kullanılan web tabanlı veritabanı yönetim aracı."
+        },
+        {
+          "term": "Maven deposu",
+          "def": "Java kütüphanelerinin ve sürücülerinin merkezi olarak barındırılıp indirildiği paket deposu."
+        },
+        {
+          "term": "SQL ayrıştırıcı (parser)",
+          "def": "SQL metnini dilbilgisi kurallarına göre parçalara ayırıp anlamlandıran bileşen."
+        },
+        {
+          "term": "ANTLR4",
+          "def": "Dil tanımlarından otomatik olarak ayrıştırıcı üreten yaygın bir araç."
+        },
+        {
+          "term": "SQL lehçesi (dialect)",
+          "def": "Her veritabanının standart SQL'e eklediği kendine özgü sözdizimi ve fonksiyonlar."
+        },
+        {
+          "term": "Tool use (araç kullanımı)",
+          "def": "Dil modelinin ihtiyaç duyduğu bilgiyi almak için tanımlı fonksiyonları çağırabilmesi."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlediği küçük parçalar; maliyet ve bağlam sınırı token sayısıyla ölçülür."
+        },
+        {
+          "term": "DML / DDL",
+          "def": "DML veriyi değiştiren komutlar (INSERT, UPDATE, DELETE), DDL ise yapıyı değiştiren komutlardır (CREATE, ALTER, DROP)."
+        },
+        {
+          "term": "Ollama",
+          "def": "Açık ağırlıklı dil modellerini kendi bilgisayarınızda kolayca indirip çalıştırmanızı sağlayan araç."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI ajanlarının dış araçlara ve veri kaynaklarına standart bir yoldan bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Open-core",
+          "def": "Çekirdeği açık kaynak olup ek özellikleri ücretli sürümde sunulan iş modeli; DBeaver Community/PRO ayrımı buna örnektir."
+        },
+        {
+          "term": "CI/CD",
+          "def": "Kodun sürekli olarak otomatik test edilip derlendiği ve yayına alındığı süreç."
+        }
+      ]
+    }
+  ]
+}
