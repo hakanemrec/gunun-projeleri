@@ -1,0 +1,421 @@
+{
+  "date": "2026-11-30",
+  "projects": [
+    {
+      "name": "itsfatduck/optimizerDuck",
+      "url": "https://github.com/itsfatduck/optimizerDuck",
+      "stars": "13.5k",
+      "language": "C#",
+      "sections": {
+        "serves": "optimizerDuck, **Windows 10 ve 11 için ücretsiz ve açık kaynaklı bir optimizasyon aracı**. Windows'un varsayılan olarak temkinli bıraktığı ya da kullanıcının aleyhine açık tuttuğu ayarları (telemetri, reklam kimliği, Copilot, Recall, gereksiz servisler, görsel efektler) tek bir arayüzden yönetmeni sağlıyor.\n\nNormalde bu işler için Kayıt Defteri'ni (Registry) elle düzenlemek, Grup İlkesi'ne girmek ya da internetten bulunmuş PowerShell betiklerini körlemesine çalıştırmak gerekir. optimizerDuck bunları **kategorize edilmiş, açıklamalı ve geri alınabilir** değişikliklere dönüştürüyor:\n\n- **42 sistem ayarı / 7 kategori:** Performans, Gizlilik, GPU (AMD/NVIDIA/Intel'e özel), Güç, Bloatware & Servisler, Kullanıcı Deneyimi ve **AI** (Windows Recall ile Click To Do katmanını kapatma)\n- **44 kişiselleştirme ayarı:** masaüstü simgeleri, görev çubuğu, Explorer, Oyun Modu, GPU zamanlama, Geliştirici Modu, uzun dosya yolları\n- **Yerleşik araçlar:** sistem paneli, başlangıç yöneticisi, zamanlanmış görev yönetimi, disk temizliği ve AppX paketlerini *Güvenli / Dikkat / Bilinmiyor* diye etiketleyen bir bloatware kaldırıcı\n\nKısacası: yeni kurulmuş bir Windows'u birkaç tıkla \"sade ve hızlı\" hale getirmek isteyenler için bir kontrol paneli.",
+        "tech": "- **WPF + .NET 10:** Windows'a özel bir masaüstü uygulaması olduğu için platformun yerel UI çatısı WPF seçilmiş. .NET 10 en güncel LTS sürümü; hem performans hem de uzun destek süresi sağlıyor.\n- **WPF UI kütüphanesi (Fluent tasarım):** Uygulamanın Windows 11'in kendi ayarlar ekranı gibi görünmesini sağlıyor; Koyu/Açık/Yüksek Kontrast temaları ve **Mica** arka plan efekti destekleniyor. Bu, \"üçüncü parti tweak aracı\" görüntüsünü yumuşatıp güven veriyor.\n- **Reflection + özel attribute'larla otomatik keşif:** Her optimizasyon bir sınıf olarak yazılıyor ve bir attribute ile işaretleniyor; uygulama açılışta bunları kendisi buluyor. Yeni bir ayar eklemek için merkezi bir listeye dokunmak gerekmiyor — katkı vermeyi kolaylaştıran bir **eklenti benzeri mimari**.\n- **Dört tipli geri alma sistemi:** Her değişiklik *Registry, Service, Scheduled Task* veya *Shell* adımlarından oluşuyor. Uygulanmadan **önce** eski durum JSON olarak diske yazılıyor (thread-safe dosya erişimiyle). Böylece tek bir ayar ya da hepsi arayüzden geri alınabiliyor.\n- **Risk etiketleri:** Ayarlar *Safe / Moderate / Risky* olarak sınıflanıyor ve **hiçbiri varsayılan olarak uygulanmıyor**; uygulama ilk değişiklikten önce sistem geri yükleme noktası oluşturmayı öneriyor.\n- **Tek .exe dağıtım, x64 + ARM64:** Kurulum gerektirmiyor; ARM tabanlı Windows dizüstüleri (Snapdragon X serisi) de destekleniyor.\n- **Çevrimdışı ve telemetrisiz:** Gizlilik aracı olarak kendisinin veri toplamaması tutarlılık açısından kritik.",
+        "why": "- **Windows 11'deki AI dalgasına tepki:** Copilot, Recall ve Click To Do gibi özelliklerin işletim sistemine gömülmesi, bunları kapatmak isteyen ciddi bir kitle yarattı. optimizerDuck'ın ayrı bir **\"AI\" kategorisi** olması tam bu talebe cevap veriyor.\n- **Güvenilir alternatif arayışı:** Bu alanda çok sayıda kapalı kaynak \"PC hızlandırıcı\" ve rastgele PowerShell betiği var. **GPL v3 lisansı, açık kaynak kod, geri alma sistemi ve risk etiketleri** kombinasyonu, \"sistemimi bozar mı?\" korkusunu azaltıyor.\n- **Modern ve yerelleştirilmiş arayüz:** Fluent tasarım ve **Türkçe dahil 19 dil** desteği, aracı teknik olmayan kullanıcılara da açıyor.\n- **Kitle:** Oyuncular (GPU, güç planı, Oyun Modu ayarları), gizlilik bilincine sahip kullanıcılar, temiz kurulum sonrası makine hazırlayan BT çalışanları ve ARM dizüstü sahipleri.\n- **Yıldız ivmesi:** Günde 100+ yıldızla C# trend listesinin zirvesinde; bloatware/telemetri tartışmalarının her yeni Windows güncellemesiyle alevlenmesi, projeyi düzenli olarak gündeme taşıyor.",
+        "evolve": "- **Kod imzalama:** Binary şu an imzasız, bu yüzden SmartScreen uyarı veriyor. Topluluk desteğiyle bir kod imzalama sertifikası almak, güveni ve yaygınlaşmayı ciddi artırır.\n- **Profil / dışa aktarım:** Seçilen ayar setini JSON profil olarak dışa aktarıp başka makinelere uygulamak (ya da \"Oyuncu\", \"Ofis\", \"Gizlilik\" hazır profilleri) BT ekipleri için büyük kolaylık olur.\n- **CLI ve kurumsal mod:** Aynı optimizasyon motorunun komut satırından, Intune veya GPO ile toplu dağıtılabilir hale gelmesi, aracı bireysel kullanımdan kurumsal filo yönetimine taşıyabilir.\n- **Güncelleme sonrası sapma tespiti:** Büyük Windows güncellemeleri bazı ayarları sıfırlıyor. Uygulamanın \"şu ayarların geri döndü\" diye uyarıp yeniden uygulamayı önermesi değerli bir özellik olur.\n- **Önce/sonra ölçümü:** Açılış süresi, boşta RAM kullanımı, arka plan süreç sayısı gibi metriklerle değişikliklerin etkisini somut göstermek, \"placebo tweak\" eleştirilerine karşı güçlü bir cevap olur.\n- **Sürdürülebilirlik:** Proje tek geliştiriciye bağlı ve dokümantasyon sitesi Vercel limitine takılıp durmuş durumda; GitHub Pages'e taşınma ve ek bakımcılar riskleri azaltır."
+      },
+      "glossary": [
+        {
+          "term": "Registry (Kayıt Defteri)",
+          "def": "Windows'un sistem ve uygulama ayarlarını tuttuğu hiyerarşik veritabanı. Yanlış düzenlenirse sistem kararsızlaşabilir."
+        },
+        {
+          "term": "Grup İlkesi (Group Policy)",
+          "def": "Windows'ta özellikle kurumsal ortamlarda, ayarları merkezi olarak zorunlu kılmaya yarayan yönetim mekanizması."
+        },
+        {
+          "term": "PowerShell",
+          "def": "Microsoft'un komut satırı kabuğu ve betik dili; Windows'u otomatik yönetmek için kullanılır."
+        },
+        {
+          "term": "Telemetri",
+          "def": "Bir yazılımın kullanım ve hata verilerini otomatik olarak üreticisine göndermesi."
+        },
+        {
+          "term": "Bloatware",
+          "def": "Cihaz ya da işletim sistemiyle birlikte gelen, çoğu kullanıcının istemediği ve kaynak tüketen önceden yüklü yazılımlar."
+        },
+        {
+          "term": "AppX paketi",
+          "def": "Microsoft Store uygulamalarının ve bazı yerleşik Windows uygulamalarının kullandığı paket formatı."
+        },
+        {
+          "term": "Windows Recall",
+          "def": "Windows 11'de ekranın periyodik görüntülerini alıp yapay zekâ ile aranabilir hale getiren, gizlilik açısından tartışmalı özellik."
+        },
+        {
+          "term": "WPF",
+          "def": "Windows Presentation Foundation; .NET üzerinde Windows masaüstü arayüzleri geliştirmek için kullanılan UI çatısı."
+        },
+        {
+          "term": ".NET",
+          "def": "Microsoft'un C# gibi dilleri çalıştıran, açık kaynaklı ve çok platformlu uygulama geliştirme platformu."
+        },
+        {
+          "term": "LTS",
+          "def": "Long-Term Support; uzun süre güvenlik ve hata düzeltmesi alacağı garanti edilen yazılım sürümü."
+        },
+        {
+          "term": "Fluent tasarım",
+          "def": "Microsoft'un Windows 11 ve uygulamalarında kullandığı görsel tasarım dili (yumuşak köşeler, saydamlık, derinlik)."
+        },
+        {
+          "term": "Mica",
+          "def": "Windows 11'de pencere arka planına masaüstü renklerini hafifçe yansıtan yarı saydam malzeme efekti."
+        },
+        {
+          "term": "Reflection",
+          "def": "Bir programın çalışma anında kendi kod yapısını (sınıflar, metotlar) inceleyebilmesi ve kullanabilmesi."
+        },
+        {
+          "term": "Attribute",
+          "def": "C#'ta sınıf veya metotlara eklenen, onlar hakkında ek bilgi (etiket) taşıyan işaretler."
+        },
+        {
+          "term": "Thread-safe",
+          "def": "Birden fazla iş parçacığı aynı anda eriştiğinde bile verinin bozulmadan doğru işlendiği kod."
+        },
+        {
+          "term": "JSON",
+          "def": "Verileri anahtar-değer çiftleriyle saklayan, insan tarafından okunabilir yaygın metin formatı."
+        },
+        {
+          "term": "ARM64",
+          "def": "Düşük güç tüketimiyle bilinen ARM mimarisinin 64 bit sürümü; telefonlarda ve yeni nesil dizüstülerde kullanılır."
+        },
+        {
+          "term": "SmartScreen",
+          "def": "Windows'un bilinmeyen veya imzasız programları çalıştırmadan önce kullanıcıyı uyaran güvenlik filtresi."
+        },
+        {
+          "term": "Kod imzalama",
+          "def": "Bir programın kimin tarafından yayımlandığını ve değiştirilmediğini dijital sertifikayla kanıtlama işlemi."
+        },
+        {
+          "term": "GPL v3",
+          "def": "Türetilmiş yazılımların da aynı açık kaynak lisansla paylaşılmasını şart koşan özgür yazılım lisansı."
+        },
+        {
+          "term": "GPU zamanlama",
+          "def": "Ekran kartının iş yükünü işletim sistemi yerine doğrudan GPU'nun yönetmesini sağlayan, gecikmeyi azaltabilen Windows özelliği."
+        },
+        {
+          "term": "Intune",
+          "def": "Microsoft'un şirket cihazlarını bulut üzerinden yönetmeye ve politika dağıtmaya yarayan servisi."
+        },
+        {
+          "term": "CLI",
+          "def": "Command Line Interface; bir programı grafik arayüz yerine metin komutlarıyla kullanma yöntemi."
+        }
+      ]
+    },
+    {
+      "name": "CoplayDev/unity-mcp",
+      "url": "https://github.com/CoplayDev/unity-mcp",
+      "stars": "16.3k",
+      "language": "C#",
+      "sections": {
+        "serves": "**MCP for Unity**, yapay zekâ asistanlarını doğrudan **Unity Editor'a bağlayan** bir köprü. Claude Code, Cursor, VS Code, Windsurf, Cline veya Gemini CLI gibi bir araçta doğal dille \"sahneye bir ışık ekle\", \"oyuncu kontrol script'ini düzelt\", \"testleri çalıştır\" dediğinde, asistan bu işleri Unity'nin içinde gerçekten yapabiliyor.\n\nBugüne kadar kod asistanları Unity projelerinde yalnızca C# dosyalarını düzenleyebiliyordu; sahne hiyerarşisi, prefab'lar, asset'ler, editör ayarları onların göremediği bir \"kara kutu\" idi. unity-mcp bu kara kutuyu açıyor:\n\n- Sahne ve GameObject oluşturma/düzenleme\n- C# script yazma ve **Roslyn ile doğrulama**\n- Asset yönetimi ve (v10 ile) asset üretimi\n- Test çalıştırma, profil çıkarma ve build alma\n- VFX, animasyon, UI gibi gruplarda **50 odaklı MCP aracı**\n\nYani oyun geliştiricinin yanına, editörü kullanabilen bir yapay zekâ yardımcısı koyuyor.",
+        "tech": "- **İki parçalı mimari:**\n  - **`MCPForUnity` (C#, Unity paketi):** Editörün içinde çalışıyor ve Unity API'lerine erişiyor. Unity Package Manager'a git URL'si ile veya OpenUPM üzerinden kuruluyor.\n  - **`Server` (Python):** MCP protokolünü konuşan sunucu. AI istemcisi bu sunucuya bağlanıyor, sunucu da komutları Unity paketine iletiyor.\n  - Bu ayrım bilinçli: MCP ekosisteminin olgun SDK'ları Python tarafında, Unity'ye ise ancak C# ile erişilebiliyor.\n- **`uv` ile Python yönetimi:** Python 3.10+ ortamı `uv` ile kuruluyor; kullanıcı sanal ortam/paket kurulumuyla uğraşmıyor.\n- **Tek tıkla istemci yapılandırması:** `Window → MCP for Unity → Configure All Detected Clients` menüsü, makinedeki MCP istemcilerini bulup yapılandırma dosyalarına kendini ekliyor. Kurulum sürtünmesini neredeyse sıfıra indiren önemli bir UX kararı.\n- **Roslyn ile script doğrulama:** AI'nın yazdığı C# kodu, Unity'nin uzun derleme döngüsüne girmeden önce Roslyn derleyicisiyle kontrol ediliyor; hatalı kod editörü kilitlemiyor.\n- **Araç grupları:** 50 aracın hepsini her zaman açmak, modelin bağlamını (context) şişirir. Araçların vfx/animation/ui/testing gibi gruplar halinde açılıp kapanabilmesi **token tasarrufu ve doğruluk** için kritik.\n- **Çoklu instance yönlendirme ve uzak sunucu:** Aynı anda birden fazla Unity açıkken doğru editöre yönlendirme yapılıyor; kimlik doğrulamalı uzak barındırılan sunucu seçeneği ekip kullanımını kolaylaştırıyor.\n- **Unity 2021.3 LTS – 6.x** aralığını destekliyor, MIT lisanslı.",
+        "why": "- **MCP'nin standartlaşması:** MCP artık neredeyse tüm AI kodlama araçlarının ortak dili. Unity gibi devasa bir ekosistem için \"resmi gibi\" duran, olgun bir MCP sunucusu bulunması doğal olarak ilgi çekiyor.\n- **Oyun geliştirmede AI boşluğu:** Web geliştirmede AI ajanları çok ilerledi; oyun motorlarında ise editör içi işler hâlâ elle yapılıyordu. unity-mcp bu boşluğu dolduran öncü projelerden biri.\n- **Olgunluk sinyalleri:** 2.000+ commit, düzenli sürümler (v10.0 → v10.3), akademik bir makale atfı ve ticari bir sponsor (Aura) projenin \"hafta sonu deneyi\" olmadığını gösteriyor.\n- **Kitle:** Bağımsız (indie) oyun geliştiriciler, prototip hızlandırmak isteyen küçük stüdyolar, Unity öğrenen öğrenciler ve otomatik test/QA akışı kurmak isteyen ekipler.\n- **Yıldız ivmesi:** C# trendlerinde yükselişte; Claude Code ve Cursor'da \"oyun yapma\" demolarının sosyal medyada yayılması projeyi sürekli besliyor.",
+        "evolve": "- **Görsel geri bildirim döngüsü:** Asistanın Game/Scene görünümünün ekran görüntüsünü alıp yaptığı değişikliği **görerek doğrulaması**, \"körlemesine düzenleme\" sorununu çözer.\n- **Play Mode otomasyonu:** Oyunu çalıştırıp girdi simüle eden, log ve performans verisi toplayan araçlar; projenin tanıttığı Autopilot fikrinin açık kaynak çekirdeğe daha fazla taşınması.\n- **Diğer motorlara genelleme:** Aynı mimari Godot veya Unreal için uyarlanabilir; ortak bir \"oyun motoru MCP\" şeması topluluğa büyük değer katar.\n- **Güvenlik ve geri alma:** Ajanın yaptığı sahne değişikliklerini tek bir Undo grubu olarak toplamak ve riskli işlemler (asset silme, build ayarları) için onay istemek.\n- **Dokümantasyon tutarlılığı:** README'de v10.0.0'a sabitleme önerisi varken son sürüm v10.3.0; kurulum talimatlarının güncel tutulması yeni kullanıcıların hayal kırıklığını azaltır.\n- **PR birikimi:** 78 açık PR, katkı hızının bakım kapasitesini aştığını gösteriyor; daha fazla bakımcı ve otomatik test kapsamı gerekebilir."
+      },
+      "glossary": [
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ asistanlarının dış araçlara, veri kaynaklarına ve uygulamalara standart bir şekilde bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "MCP istemcisi",
+          "def": "MCP sunucularına bağlanıp onların araçlarını kullanan AI uygulaması (ör. Claude Code, Cursor)."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "Belirli bir sistemin yeteneklerini (araçlar, veriler) MCP üzerinden yapay zekâya sunan program."
+        },
+        {
+          "term": "Unity Editor",
+          "def": "Unity oyun motorunun sahneleri, nesneleri ve kodları düzenlemeye yarayan geliştirme arayüzü."
+        },
+        {
+          "term": "GameObject",
+          "def": "Unity'de sahnedeki her nesnenin (karakter, ışık, kamera) temel yapı taşı."
+        },
+        {
+          "term": "Prefab",
+          "def": "Unity'de tekrar tekrar kullanılabilen, önceden yapılandırılmış nesne şablonu."
+        },
+        {
+          "term": "Asset",
+          "def": "Bir oyun projesinde kullanılan her türlü kaynak dosya: model, doku, ses, animasyon vb."
+        },
+        {
+          "term": "Roslyn",
+          "def": "Microsoft'un açık kaynaklı C# derleyici platformu; kodu çalıştırmadan analiz edip derleyebilir."
+        },
+        {
+          "term": "Unity Package Manager",
+          "def": "Unity projelerine paket (eklenti) eklemeyi ve güncellemeyi sağlayan yerleşik paket yöneticisi."
+        },
+        {
+          "term": "OpenUPM",
+          "def": "Unity için topluluk tarafından işletilen açık kaynak paket deposu."
+        },
+        {
+          "term": "uv",
+          "def": "Rust ile yazılmış, çok hızlı Python paket ve ortam yöneticisi."
+        },
+        {
+          "term": "Context (bağlam)",
+          "def": "Bir dil modelinin tek seferde dikkate alabildiği metin miktarı; araç tanımları da bu alanı tüketir."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlediği küçük parçalar; maliyet ve bağlam sınırı token üzerinden ölçülür."
+        },
+        {
+          "term": "Play Mode",
+          "def": "Unity Editor içinde oyunun gerçekten çalıştırılıp test edildiği mod."
+        },
+        {
+          "term": "Profiling (profil çıkarma)",
+          "def": "Bir programın nerede ne kadar CPU, bellek veya zaman harcadığını ölçme işlemi."
+        },
+        {
+          "term": "Build",
+          "def": "Kaynak kodun ve asset'lerin çalıştırılabilir son ürüne (oyun dosyasına) dönüştürülmesi."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Kodu neredeyse hiçbir kısıtlama olmadan kullanmaya, değiştirmeye ve dağıtmaya izin veren açık kaynak lisansı."
+        },
+        {
+          "term": "LTS",
+          "def": "Long-Term Support; uzun süre bakım ve güncelleme alacağı garanti edilen sürüm."
+        }
+      ]
+    },
+    {
+      "name": "kestra-io/kestra",
+      "url": "https://github.com/kestra-io/kestra",
+      "stars": "30.4k",
+      "language": "Java",
+      "sections": {
+        "serves": "Kestra, **veri, yapay zekâ ve altyapı iş akışlarını tek yerden yöneten açık kaynaklı bir orkestrasyon platformu**. \"Her gece 02:00'de ERP'den siparişleri çek, dönüştür, veri ambarına yükle, hata olursa Slack'e yaz\" gibi çok adımlı işleri tanımlamanı, zamanlamanı, izlemeni ve tekrar çalıştırmanı sağlıyor.\n\nTemel kavramlar sade:\n\n- **Flow:** İş akışının kendisi, YAML ile tanımlanıyor\n- **Task:** Akıştaki tek bir adım (script çalıştırma, SQL sorgusu, API çağrısı, dosya taşıma)\n- **Trigger:** Akışı başlatan olay — zamanlama, dosya gelmesi ya da Kafka, NATS, SQS, Pub/Sub gibi mesaj kuyruklarından gelen bir mesaj\n- **Namespace:** Akışları ekip veya projeye göre gruplayıp izole eden yapı\n- **Plugin:** Veritabanları, bulut servisleri, Docker/Kubernetes, Spark, BigQuery, Slack gibi yüzlerce entegrasyon\n\n**PL/SQL / ERP dünyası açısından** özellikle anlamlı: geleneksel olarak cron + shell script + DBMS_SCHEDULER karışımıyla yürütülen gece batch'leri, entegrasyon job'ları ve rapor üretimleri; Kestra'da görünür, sürümlenebilir ve yeniden denenebilir akışlara dönüşebiliyor.",
+        "tech": "- **Java + Gradle, modüler sunucu:** Repo; `executor`, `scheduler`, `worker`, `worker-controller`, `webserver`, `queue`, `indexer` gibi ayrı modüllerden oluşuyor. Her bileşen bağımsız ölçeklenebiliyor; JVM ekosistemi ise kurumsal veritabanı sürücülerine (JDBC) olgun erişim sağlıyor.\n- **JDBC tabanlı depolama:** H2 (geliştirme), MySQL ve **PostgreSQL** desteği var. Ek altyapı gerektirmeden mevcut bir veritabanı üzerinde çalışabilmesi kurumsal benimsemeyi kolaylaştırıyor.\n- **2.0 ile gRPC worker-controller:** Worker'lar artık kontrol düzlemiyle gRPC üzerinden konuşuyor. **Kontrol düzlemi ile veri düzlemi ayrıldı**; worker'lar başka bir bölgede ya da kısıtlı bir ağda (ör. ERP sunucusunun yanında, güvenlik duvarının arkasında) çalışabiliyor.\n- **Bildirimsel YAML + üç editör:** Akışlar YAML'da duruyor; UI'daki No-Code editör ve AI Copilot da aynı YAML'ı düzenliyor. Böylece Git ile sürüm kontrolü, CI/CD, **Terraform provider** ve `kestractl` CLI ile gerçek bir *infrastructure-as-code* deneyimi sunuluyor.\n- **Dil bağımsız script çalıştırma:** Python, Node.js, R, Go, Shell vb. Görevler Docker container'larında veya (2.0 ile) AWS EC2, Azure VM, GCE gibi VM task runner'larında izole koşabiliyor.\n- **Çıktılar ayrı depolamada:** Görev çıktıları yürütme kaydının içine gömülmüyor, ayrı storage'a yazılıyor; büyük veri akışlarında veritabanı şişmiyor.\n- **AI katmanı:** Ask/Edit/Plan modlu Copilot; OpenAI, Anthropic, Gemini, Bedrock ve Ollama'yı tek arayüzden kullanan model bağımsız görevler; tool calling yapan AI ajanları, RAG pipeline'ları ve yürütme başına token raporu.\n- **Ajanlar için yerleşik MCP sunucusu:** Akışları MCP araçları olarak dışa açıyor; Claude Code veya Cursor gibi bir ajan, Kestra akışlarını doğrudan tetikleyebiliyor. Ayrıca MCP Tool Trigger ve kodlama asistanları için Agent Skills mevcut.\n- **Apache-2.0 lisansı**, kurumsal sürümde RBAC, Policies, Cases gibi ek özellikler.",
+        "why": "- **Airflow'a modern alternatif:** Airflow uzun süredir sektör standardı ama Python-merkezli DAG yazımı ve operasyonel ağırlığıyla eleştiriliyor. Kestra'nın **YAML + UI + dil bağımsızlık** yaklaşımı, veri mühendisi olmayan ekiplerin de akış yazabilmesini sağlıyor.\n- **2.0 sürümünün etkisi:** `Loop` görevi, `when` koşulları, `isPublicHoliday()` gibi yardımcılar, taslak revizyonlar ve gRPC worker mimarisi büyük bir olgunlaşma adımı; sürüm sonrası ilgi artıyor.\n- **AI orkestrasyonu ihtiyacı:** Şirketler LLM'leri üretime alırken \"bu ajan ne zaman, hangi veriyle, hangi onayla çalışacak?\" sorusuna cevap arıyor. Kestra, AI ajanlarını **denetlenebilir, zamanlanmış ve izlenebilir** iş akışlarının bir parçası yapıyor; MCP desteğiyle de ajan ekosistemine bağlanıyor.\n- **Kitle:** Veri mühendisleri, platform/DevOps ekipleri, kurumsal entegrasyon ekipleri ve ERP çevresinde batch/entegrasyon işleri yöneten geliştiriciler.\n- **Yıldız ivmesi:** 30k+ yıldız ve 14.000+ commit'lik aktif bir projede istikrarlı günlük artış; Java trend listesinde üst sıralarda.",
+        "evolve": "- **ERP'ye özel plugin'ler:** IFS, SAP, Oracle EBS gibi sistemler için hazır görevler (ör. IFS REST/OData projeksiyon çağrısı, Oracle PL/SQL paket prosedürü çalıştırma ve DBMS_OUTPUT yakalama) Kestra'yı ERP entegrasyonunda çok daha cazip kılar.\n- **DBMS_SCHEDULER / cron göç aracı:** Mevcut Oracle job'larını veya crontab'ları okuyup Kestra flow'larına çeviren bir yardımcı, kurumsal geçişin en büyük engelini kaldırır.\n- **Ajan güvenlik sınırları:** AI ajanlarının hangi plugin'leri ve sırları (secret) kullanabileceğine dair açık kaynak sürümde de ince taneli politikalar; şu an bu özelliklerin önemli kısmı Enterprise'da.\n- **Veri soy ağacı (lineage):** Hangi akışın hangi tabloyu beslediğini otomatik çıkaran bir görünüm, veri ekipleri için büyük katma değer olur.\n- **Yerel geliştirme deneyimi:** Akışları sunucu olmadan yerelde test eden hafif bir runner ve birim test çatısı, YAML akışlarını yazılım kalitesinde yönetmeyi kolaylaştırır.\n- **Open-core dengesi:** RBAC gibi temel yönetişim özelliklerinin ücretli sürümde kalması, büyük kurumlarda topluluk sürümünün benimsenmesini sınırlayabilir."
+      },
+      "glossary": [
+        {
+          "term": "Orkestrasyon",
+          "def": "Birden çok iş adımının doğru sırada, doğru koşullarda ve hatalar yönetilerek otomatik çalıştırılmasının koordinasyonu."
+        },
+        {
+          "term": "YAML",
+          "def": "Girintilerle yapı kuran, insan tarafından kolay okunan bir yapılandırma dosyası formatı."
+        },
+        {
+          "term": "Bildirimsel (declarative)",
+          "def": "Bir şeyin nasıl yapılacağını adım adım değil, sonucun ne olması gerektiğini tarif eden yaklaşım."
+        },
+        {
+          "term": "Trigger (tetikleyici)",
+          "def": "Bir iş akışını başlatan olay; belirli bir saat, gelen bir dosya ya da bir mesaj olabilir."
+        },
+        {
+          "term": "Namespace",
+          "def": "Kaynakları (burada akışları) mantıksal gruplara ayırıp birbirinden izole eden isim alanı."
+        },
+        {
+          "term": "Plugin",
+          "def": "Bir yazılıma yeni yetenek veya entegrasyon ekleyen, ayrıca kurulabilen modül."
+        },
+        {
+          "term": "Batch işi",
+          "def": "Genellikle belirli zamanlarda, büyük veri yığınlarını toplu halde işleyen arka plan işi."
+        },
+        {
+          "term": "Cron",
+          "def": "Unix sistemlerinde komutları belirli zamanlarda otomatik çalıştıran zamanlayıcı."
+        },
+        {
+          "term": "DBMS_SCHEDULER",
+          "def": "Oracle veritabanında PL/SQL işlerini zamanlayıp çalıştırmaya yarayan yerleşik paket."
+        },
+        {
+          "term": "JDBC",
+          "def": "Java uygulamalarının farklı veritabanlarına standart bir arayüzle bağlanmasını sağlayan API."
+        },
+        {
+          "term": "gRPC",
+          "def": "Google kökenli, hızlı ve tip güvenli sunucular arası iletişim (uzaktan prosedür çağrısı) çatısı."
+        },
+        {
+          "term": "Kontrol düzlemi / veri düzlemi",
+          "def": "Kontrol düzlemi işleri planlayıp yönetir, veri düzlemi ise işleri fiilen çalıştırır; ayrılmaları esneklik ve güvenlik sağlar."
+        },
+        {
+          "term": "Worker",
+          "def": "Kendisine atanan görevleri fiilen çalıştıran işçi süreç veya sunucu."
+        },
+        {
+          "term": "Infrastructure-as-code",
+          "def": "Altyapı ve yapılandırmayı elle değil, sürümlenebilir kod dosyalarıyla tanımlama yaklaşımı."
+        },
+        {
+          "term": "Terraform",
+          "def": "Bulut ve altyapı kaynaklarını kod olarak tanımlayıp otomatik kuran popüler araç."
+        },
+        {
+          "term": "CI/CD",
+          "def": "Kod değişikliklerinin otomatik test edilip (CI) otomatik olarak yayına alınması (CD) süreci."
+        },
+        {
+          "term": "Container",
+          "def": "Uygulamayı bağımlılıklarıyla birlikte izole ve taşınabilir şekilde paketleyen hafif sanallaştırma birimi (ör. Docker)."
+        },
+        {
+          "term": "Kafka",
+          "def": "Yüksek hacimli olay ve mesaj akışlarını taşımak için kullanılan dağıtık mesajlaşma platformu."
+        },
+        {
+          "term": "RAG",
+          "def": "Retrieval-Augmented Generation; dil modelinin cevap üretmeden önce ilgili belgeleri bir arama sisteminden çekip kullanması."
+        },
+        {
+          "term": "Tool calling",
+          "def": "Dil modelinin cevap üretirken dış fonksiyonları veya API'leri çağırabilmesi."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; yapay zekâ asistanlarının dış araçlara standart biçimde bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "RBAC",
+          "def": "Role-Based Access Control; kullanıcı yetkilerinin rollere göre tanımlandığı erişim kontrol modeli."
+        },
+        {
+          "term": "Open-core",
+          "def": "Çekirdeği açık kaynak, kurumsal özellikleri ücretli sürümde olan iş modeli."
+        },
+        {
+          "term": "Lineage (veri soy ağacı)",
+          "def": "Bir verinin hangi kaynaktan gelip hangi dönüşümlerden geçerek nereye ulaştığının izlenmesi."
+        },
+        {
+          "term": "Airflow",
+          "def": "Apache'nin Python ile iş akışı (DAG) tanımlamaya dayalı, yaygın kullanılan orkestrasyon platformu."
+        }
+      ]
+    },
+    {
+      "name": "StarRocks/starrocks",
+      "url": "https://github.com/StarRocks/starrocks",
+      "stars": "12.3k",
+      "language": "Java / C++",
+      "sections": {
+        "serves": "StarRocks, **analitik sorgular için tasarlanmış, açık kaynaklı ve çok hızlı bir sorgu motoru / veritabanı**. Amacı: milyarlarca satırlık veri üzerinde bile panolar, ad-hoc analizler ve gerçek zamanlı raporlar için **saniyenin altında** cevap vermek.\n\nKlasik bir OLTP veritabanı (Oracle, PostgreSQL) tek tek kayıt eklemek ve güncellemek için harikadır ama \"son 3 yılın tüm satışlarını bölge × ürün × ay kırılımında topla\" gibi sorgularda zorlanır. Bu iş için genellikle ayrı bir veri ambarı kurulur. StarRocks tam bu katmanda çalışıyor:\n\n- **Tabloları önceden düzleştirmeden** (denormalize etmeden) karmaşık JOIN'leri hızlı çalıştırma\n- **Veriyi taşımadan** Iceberg, Hudi, Delta Lake ve Hive üzerindeki data lake verisini doğrudan sorgulama\n- Birincil anahtara göre **upsert/delete** ile gerçek zamanlı güncellenen tablolar\n- **MySQL protokolü uyumluluğu** sayesinde mevcut BI araçları ve istemcilerle doğrudan bağlantı\n\nERP dünyası açısından: ERP'nin işlem veritabanını raporlama yükünden kurtarıp, analitik sorguları StarRocks'a yönlendirmek tipik bir kullanım senaryosu.",
+        "tech": "- **FE (Java) + BE (C++) ayrımı:**\n  - **Frontend (FE):** SQL ayrıştırma, sorgu planlama, metadata yönetimi. Java, karmaşık optimizer mantığı ve ekosistem araçları için verimli.\n  - **Backend (BE):** Veri depolama ve sorgu yürütme. Ham hız gereken bu katmanda **C++** kullanılıyor.\n  - İki katman da yatay ölçeklenebiliyor; metadata ve veri replikasyonu ile tek hata noktası kalmıyor.\n- **Vektörize yürütme motoru:** Veriyi satır satır değil, **sütun blokları** halinde işleyip CPU'nun SIMD komutlarından yararlanıyor. Analitik sorgularda 5-10 kat hızlanma iddiası buradan geliyor.\n- **MPP mimarisi:** Bir sorgu, kümedeki tüm düğümlere bölünüp paralel çalıştırılıyor.\n- **Maliyet tabanlı optimizer (CBO):** İstatistiklere bakarak çok tablolu JOIN'lerde en ucuz planı seçiyor; denormalizasyon ihtiyacını azaltan asıl bileşen bu.\n- **Akıllı materialized view'lar:** Veri yüklenirken otomatik güncelleniyor ve sorgu sırasında optimizer tarafından **otomatik seçiliyor** — kullanıcının SQL'ini değiştirmesine gerek kalmıyor.\n- **Shared-data mimarisi (3.0+):** Hesaplama ve depolama ayrıştırılıyor; veri S3 gibi nesne depolamada duruyor, hesaplama düğümleri ihtiyaca göre büyütülüp küçültülebiliyor. Bu, bulut maliyetini ciddi düşürüyor.\n- **Kaynak grupları:** Tek kümede kiracılar (tenant) arası kaynak izolasyonu ve sorgu başına kaynak sınırı.\n- **ANSI SQL, TPC-H/TPC-DS tam desteği**, Apache-2.0 lisansı ve **Linux Foundation** çatısı altında tarafsız yönetişim.",
+        "why": "- **Lakehouse dönüşümü:** Şirketler verilerini Iceberg gibi açık tablo formatlarına taşıyor ve bunun üzerinde hızlı bir sorgu motoruna ihtiyaç duyuyor. StarRocks, \"veriyi kopyalamadan doğrudan lake üzerinde sorgula\" vaadiyle bu dalganın merkezinde.\n- **Gerçek zamanlı analitik talebi:** Ürün içi analitik panolar, kullanıcıya dönük raporlar ve operasyonel izleme için saniye altı gecikme artık beklenti haline geldi.\n- **AI/ajan çağı:** LLM tabanlı \"veriyle sohbet\" ve analitik ajanlar, çok sayıda ve öngörülemeyen ad-hoc sorgu üretiyor; hızlı ve eşzamanlılığa dayanıklı bir motor bu senaryoda belirleyici. Repo'daki `AGENTS.md`, `CLAUDE.md` ve `.mcp.json` dosyaları, projenin kendi geliştirmesinde de AI araçlarını benimsediğini gösteriyor.\n- **Kurumsal güven:** Airbnb, Pinterest, Coinbase, Tencent, Shopee gibi kullanıcılar ve Linux Foundation çatısı, büyük kurumlar için risk algısını düşürüyor.\n- **Kitle:** Veri mühendisleri, BI ekipleri, ürün analitiği geliştiricileri ve ERP/işlem veritabanlarından raporlama yükünü almak isteyen kurumsal ekipler.",
+        "evolve": "- **Oracle/ERP CDC hattı:** Oracle veya ERP veritabanlarından değişiklikleri (CDC) gerçek zamanlı alıp StarRocks'a yazan hazır bir boru hattı, \"ERP raporlama veritabanı\" senaryosunu tek adımda kurulabilir yapar.\n- **Oracle SQL lehçesi uyumluluğu:** MySQL uyumluluğu güçlü; Oracle'a özgü fonksiyonlar, `DECODE`, `NVL`, `CONNECT BY` gibi yapılar için bir uyumluluk katmanı, PL/SQL geçmişi olan ekiplerin geçişini kolaylaştırır.\n- **Resmi MCP sunucusu ve semantik katman:** AI ajanlarının şemayı, metrikleri ve iş tanımlarını anlayarak güvenli SQL üretmesini sağlayan bir semantik katman, \"text-to-SQL\" doğruluğunu ciddi artırır.\n- **Vektör arama:** Analitik veriyle embedding tabanlı benzerlik aramasını aynı motorda birleştirmek, RAG ve öneri sistemleri için cazip olur.\n- **Operasyonel kolaylık:** Küçük ekipler için tek düğümlü, kurulumu dakikalar süren bir \"lite\" dağıtım; şu an mimari güçlü ama öğrenme eğrisi dik.\n- **Sorun birikimi:** 725 açık issue ve 1.1k PR, topluluk katılımının yüksek olduğunu ama triyaj kapasitesinin zorlandığını gösteriyor."
+      },
+      "glossary": [
+        {
+          "term": "OLTP",
+          "def": "Online Transaction Processing; çok sayıda küçük okuma/yazma işlemine (sipariş, fatura) optimize edilmiş veritabanı kullanımı."
+        },
+        {
+          "term": "OLAP / Analitik sorgu",
+          "def": "Büyük veri kümeleri üzerinde toplama, gruplama ve kırılım yapan, raporlama odaklı sorgular."
+        },
+        {
+          "term": "Veri ambarı (data warehouse)",
+          "def": "Analiz ve raporlama için farklı kaynaklardan toplanan verilerin düzenli saklandığı merkezi veritabanı."
+        },
+        {
+          "term": "Data lake",
+          "def": "Ham verinin çeşitli formatlarda, genellikle ucuz nesne depolamada toplu halde tutulduğu depo."
+        },
+        {
+          "term": "Lakehouse",
+          "def": "Data lake'in esnekliği ile veri ambarının yönetim ve sorgu yeteneklerini birleştiren mimari."
+        },
+        {
+          "term": "Apache Iceberg",
+          "def": "Data lake üzerindeki dosyaları veritabanı tablosu gibi yönetmeyi sağlayan açık tablo formatı."
+        },
+        {
+          "term": "Denormalizasyon",
+          "def": "JOIN ihtiyacını azaltmak için birden çok tablodaki verinin tek, geniş bir tabloda birleştirilmesi."
+        },
+        {
+          "term": "JOIN",
+          "def": "SQL'de iki veya daha fazla tabloyu ortak bir alan üzerinden birleştirme işlemi."
+        },
+        {
+          "term": "Upsert",
+          "def": "Kayıt varsa güncelleyen, yoksa yeni kayıt ekleyen birleşik işlem."
+        },
+        {
+          "term": "MPP",
+          "def": "Massively Parallel Processing; bir sorgunun birçok sunucuya bölünüp aynı anda paralel işlenmesi."
+        },
+        {
+          "term": "Vektörize yürütme",
+          "def": "Verinin tek tek değil, bloklar halinde işlenerek işlemcinin paralel komutlarından yararlanılması."
+        },
+        {
+          "term": "SIMD",
+          "def": "Single Instruction, Multiple Data; işlemcinin tek komutla birden fazla veri üzerinde aynı işlemi yapması."
+        },
+        {
+          "term": "CBO (Maliyet tabanlı optimizer)",
+          "def": "Tablo istatistiklerine bakarak bir sorgu için en düşük maliyetli çalışma planını seçen bileşen."
+        },
+        {
+          "term": "Materialized view",
+          "def": "Bir sorgunun sonucunun önceden hesaplanıp fiziksel olarak saklandığı, hızlı okuma sağlayan görünüm."
+        },
+        {
+          "term": "Shared-data mimarisi",
+          "def": "Verinin ortak bir depolamada (ör. S3) tutulup hesaplama düğümlerinin bundan bağımsız ölçeklendiği yapı."
+        },
+        {
+          "term": "Nesne depolama (object storage)",
+          "def": "Dosyaları nesne olarak saklayan, ucuz ve sınırsız ölçeklenebilir depolama türü (ör. Amazon S3)."
+        },
+        {
+          "term": "Tenant (kiracı)",
+          "def": "Aynı sistemi paylaşan ama kaynakları ve verileri birbirinden ayrılmış kullanıcı veya müşteri grubu."
+        },
+        {
+          "term": "MySQL protokolü",
+          "def": "MySQL istemcilerinin sunucuyla konuştuğu iletişim formatı; uyumlu sistemlere MySQL araçlarıyla bağlanılabilir."
+        },
+        {
+          "term": "BI aracı",
+          "def": "Business Intelligence; verileri pano ve raporlarla görselleştiren yazılımlar (ör. Power BI, Tableau)."
+        },
+        {
+          "term": "TPC-H / TPC-DS",
+          "def": "Analitik veritabanlarının performansını karşılaştırmak için kullanılan standart test (benchmark) setleri."
+        },
+        {
+          "term": "CDC",
+          "def": "Change Data Capture; bir veritabanındaki değişiklikleri yakalayıp başka sistemlere gerçek zamanlı aktarma tekniği."
+        },
+        {
+          "term": "Text-to-SQL",
+          "def": "Doğal dildeki bir soruyu yapay zekâ ile SQL sorgusuna çevirme."
+        },
+        {
+          "term": "Embedding",
+          "def": "Metin veya görsellerin anlam benzerliğini yakalayan sayısal vektör temsili."
+        },
+        {
+          "term": "Linux Foundation",
+          "def": "Açık kaynak projelere tarafsız yönetişim ve hukuki çatı sağlayan kâr amacı gütmeyen vakıf."
+        }
+      ]
+    }
+  ]
+}
