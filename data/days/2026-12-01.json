@@ -1,0 +1,283 @@
+{
+  "date": "2026-12-01",
+  "projects": [
+    {
+      "name": "obsidianmd/obsidian-skills",
+      "url": "https://github.com/obsidianmd/obsidian-skills",
+      "stars": "55.4k",
+      "language": "Shell",
+      "sections": {
+        "serves": "obsidian-skills, popüler not alma uygulaması **Obsidian'ın resmi ekibinin** yayımladığı bir **Agent Skills** paketi. Amacı basit: AI ajanınıza (Claude Code, Codex, Cursor, Copilot vb.) Obsidian'ın dosya formatlarını ve araçlarını **doğru** kullanmayı öğretmek.\n\nSorun şu: Obsidian notları düz Markdown gibi görünse de kendine has kuralları var — `[[wikilink]]` bağlantıları, gömme (embed), callout kutuları, YAML properties. Ajanlar bunları bilmeden yazınca bağlantılar kırılıyor, tablolar bozuluyor. Paket bu boşluğu 7 skill ile kapatıyor:\n\n- **obsidian-markdown:** Obsidian'a özgü Markdown (wikilink, embed, callout, properties)\n- **obsidian-bases:** `.base` dosyalarıyla veritabanı benzeri görünümler, filtreler, formüller ve özetler\n- **json-canvas:** `.canvas` dosyalarında düğüm, kenar ve grup içeren görsel tuvaller\n- **obsidian-cli:** Kasa (vault) üzerinde komut satırından işlem, eklenti ve tema geliştirme\n- **obsidian-headless:** Masaüstü uygulaması olmadan senkronizasyon ve yayınlama\n- **defuddle:** Web sayfasından reklam ve gürültüyü ayıklayıp temiz Markdown çıkarma (token tasarrufu)\n- **knap:** JSON/CSV verisinden Markdown şablonlarıyla toplu dosya üretme\n\nKısacası: \"ikinci beyniniz\" Obsidian'daysa, ajanınızı o beyne güvenle yazabilen bir asistana çeviriyor.",
+        "tech": "- **Agent Skills spesifikasyonu (agentskills.io):** Her skill bir klasör + `SKILL.md` dosyası. Tek bir açık standarda uyulduğu için aynı içerik **11+ ajan** tarafından okunabiliyor; ekip her ajan için ayrı entegrasyon yazmak zorunda kalmıyor.\n- **Çoklu manifest yaklaşımı:** Repo kökünde `.claude-plugin/`, `.cursor-plugin/`, `.agents/plugins/` gibi her platformun beklediği manifest dosyaları var; asıl içerik tek yerde (`plugins/obsidian/skills/`) duruyor. Bu, **tek kaynak, çok dağıtım** mimarisi.\n- **Neden Shell?** Kod tarafı çok ince: sürüm artırma (`bump.sh`) ve paketleme (`package-gemini.sh`) betikleri. Değerin büyük kısmı kodda değil, **ajana öğretilen bilgide** (talimat metinleri ve örnekler).\n- **Açık formatlara dayanma:** JSON Canvas ve Markdown açık formatlar olduğu için skill'ler Obsidian dışında da işe yarıyor; ajan dosyayı doğrudan diskte üretiyor, uygulamanın açık olması gerekmiyor.\n- **Sürüm disiplini:** Gemini CLI'nin GitHub release'ten kurulum yapması nedeniyle her sürüme özel bir arşiv ekleniyor; CI iş akışı bunu otomatik yapıyor.",
+        "why": "- **Resmi imza:** Topluluk yapımı onlarca \"Obsidian + AI\" denemesi varken bu, **Obsidian ekibinin kendisinden** geliyor. Güven ve kalıcılık beklentisi yıldızları hızlandırıyor.\n- **Skill dalgası:** Son aylarda GitHub trending'in büyük kısmı ajan skill paketleriyle dolu. Obsidian'ın milyonlarca kullanıcısı bu dalganın doğal kitlesi.\n- **Her pazaryerinde birden:** Claude, ChatGPT, Cursor, Kiro, Hermes, Grok Bot gibi platformların resmi dizinlerine aynı anda girmesi keşfedilebilirliği katladı; bu hafta **1.700+ yıldız** aldı.\n- **Kime hitap ediyor?** Notlarını Obsidian'da tutan geliştiriciler, araştırmacılar, yazarlar; özellikle toplantı notu, proje dokümantasyonu veya kişisel bilgi tabanını ajana düzenletmek isteyenler.",
+        "evolve": "- **Kasa farkındalığı:** Şu an skill'ler format öğretiyor; bir sonraki adım ajanın kasanın **bağlantı grafiğini** (hangi not hangisine bağlı) anlayıp öneri yapması olabilir.\n- **Güvenlik katmanı:** Ajanın kasada toplu değişiklik yapması riskli; \"önce önizle, sonra uygula\" türü bir onay akışı ya da otomatik yedek skill'i değerli olur.\n- **Kurumsal kullanım:** Ekip kasaları için yazım kuralları (şablonlar, zorunlu properties) tanımlayan bir **stil rehberi skill'i** şirket içi wiki'leri düzenli tutabilir.\n- **ERP/iş verisiyle köprü:** `knap` ile CSV'den toplu not üretimi, örneğin bir ERP raporundan her müşteri ya da iş emri için otomatik not sayfası oluşturmak için kullanılabilir; bu yönde hazır örnekler eklenebilir.\n- **Eksik:** Ölçülebilir test/eval seti görünmüyor; skill'lerin gerçekten ne kadar hata azalttığını gösteren bir benchmark güven kazandırır."
+      },
+      "glossary": [
+        {
+          "term": "Agent Skills",
+          "def": "Bir AI ajanına belirli bir işi nasıl yapacağını öğreten talimat ve örnek dosyalarından oluşan paketler. Ajan, ilgili görev geldiğinde bu paketi yükleyip kullanır."
+        },
+        {
+          "term": "Obsidian",
+          "def": "Notları bilgisayarınızda düz Markdown dosyaları olarak saklayan, notlar arası bağlantılarla \"kişisel bilgi tabanı\" kurmaya yarayan bir not uygulaması."
+        },
+        {
+          "term": "Markdown",
+          "def": "Kalın yazı, başlık, liste gibi biçimlendirmeleri basit sembollerle (`**`, `#`, `-`) yazmayı sağlayan sade bir metin formatı."
+        },
+        {
+          "term": "Wikilink",
+          "def": "Obsidian'da `[[Not Adı]]` şeklinde yazılan ve başka bir nota bağlantı veren kısa yol."
+        },
+        {
+          "term": "Embed",
+          "def": "Bir notun, görselin veya dosyanın içeriğini başka bir notun içine gömerek göstermek."
+        },
+        {
+          "term": "Callout",
+          "def": "Not içinde uyarı, ipucu, bilgi gibi vurgulu renkli kutular oluşturan Obsidian sözdizimi."
+        },
+        {
+          "term": "YAML properties",
+          "def": "Notun en üstüne yazılan, etiket, tarih, durum gibi yapılandırılmış bilgileri tutan meta veri bloğu."
+        },
+        {
+          "term": "Obsidian Bases",
+          "def": "Notları veritabanı tablosu gibi filtreleyip sıralamayı ve formüllerle özetlemeyi sağlayan Obsidian özelliği; `.base` dosyalarında saklanır."
+        },
+        {
+          "term": "JSON Canvas",
+          "def": "Kartları, oklarla bağlantıları ve grupları JSON formatında saklayan açık bir görsel tuval (whiteboard) dosya formatı."
+        },
+        {
+          "term": "Vault (kasa)",
+          "def": "Obsidian'da bir not koleksiyonunun bulunduğu ana klasör."
+        },
+        {
+          "term": "Headless",
+          "def": "Grafik arayüz açmadan, yalnızca komut satırı veya arka planda çalışan kullanım biçimi."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parçalar; maliyet ve bağlam sınırı token sayısıyla ölçülür."
+        },
+        {
+          "term": "Manifest",
+          "def": "Bir eklentinin adı, sürümü ve içeriğini tanımlayan, platformun eklentiyi tanımasını sağlayan yapılandırma dosyası."
+        },
+        {
+          "term": "CLI",
+          "def": "Command Line Interface; bir programı yazılı komutlarla terminalden kullanma arayüzü."
+        },
+        {
+          "term": "CI",
+          "def": "Continuous Integration; kod her değiştiğinde test, derleme ve paketleme işlerini otomatik çalıştıran süreç."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Bir aracın performansını veya başarısını standart testlerle ölçüp karşılaştırmak."
+        }
+      ]
+    },
+    {
+      "name": "orwa-mahmoud/nightshift",
+      "url": "https://github.com/orwa-mahmoud/nightshift",
+      "stars": "559",
+      "language": "Shell",
+      "sections": {
+        "serves": "Nightshift, Claude Code, Codex ve Cursor için bir **eklenti**; fikri, ajanın **gece boyunca gözetimsiz** çalışabileceği bir plana çeviriyor ve sabah size **incelenebilir makbuzlar** bırakıyor.\n\nAjanlarla uzun iş yaptırmanın klasik sorunları: ajan yarıda durur, kararsız kaldığı yerde bekler, ne yaptığını tam anlatmaz, limit dolunca iş kaybolur. Nightshift bunu üç aşamada çözüyor:\n\n- **Planla (`/nightshift:plan`):** Kod yazılmadan önce \"plan odasında\" fikir tartışılır; proje bu aşamada salt okunurdur. Çıktı; yapılacaklar listesi, kabul kriterleri, kontroller ve reddedilen seçenekleri içeren bağımsız bir plan dosyasıdır.\n- **Çalıştır (`/nightshift:start` / `hunt`):** Ajan listeyi bitene kadar işler. Bir karar gerektiğinde durmaz; varsayılanı seçer ve gerekçesiyle \"park alanına\" yazar.\n- **İncele:** Sabah özet makbuzu: neye önce bakmalısınız, bekleyen kararlar, harcanan süre ve token. Her madde için ayrı makbuz: ne teslim edildi, ne denenip bırakıldı, hangi kontroller koştu.\n\nHazır \"vardiyalar\" da var: bağımlılık güncelleme, güvenlik açığı taraması, kararsız (flaky) test onarımı, erişilebilirlik düzeltmeleri, sürüm hazırlığı.",
+        "tech": "- **Saf eklenti, ayrı servis yok:** Ek uygulama, sunucu veya API anahtarı gerektirmiyor; ajanın kendi eklenti/hook sistemini kullanıyor. Bu yüzden ana dil **Shell** — mantığın çoğu hook betikleri ve talimat dosyaları.\n- **Durum diskte:** Yapılacaklar listesi, makbuzlar, park edilen kararlar ve vardiya günlüğü dosyalarda tutuluyor. Sonuç: Claude Code limiti dolduğunda **Cursor aynı branch ve listeden devam edebiliyor** (README'de ~10 dakikalık gerçek bir devir örneği var).\n- **Clock-out kapısı:** Ajan açık madde varken durmaya çalışırsa hook onu listeye geri gönderiyor — ajanların \"erken bitti sanma\" eğilimine karşı mekanik bir önlem.\n- **Watchman (bekçi):** Oturum dışında çalışan bir izleyici çökme, takılma ve kullanım limitlerini algılayıp işi devam ettiriyor; gece 500 hatalarında yeniden deniyor.\n- **Worktree izolasyonu:** Her vardiya kendi git worktree'sinde ve branch'inde çalışır; sizin çalışma kopyanız ve commit edilmemiş değişiklikleriniz etkilenmez.\n- **Bütçeler ve güvenlik hook'ları:** Madde başına yumuşak/sert süre-token limitleri; yasaklı komutlar, korumalı yollar, sır (secret) kalıpları ve yanlış kimlikle commit, tüm izin modlarında engelleniyor.\n- **Kanıt (evidence) sistemi:** Ekran görüntüsü, benchmark karşılaştırması, API şema farkı gibi kanıtlar istenebilir; `check: block` ile kanıt geçmeden vardiya kapanmaz.",
+        "why": "- **\"Uyurken çalışan ajan\" vaadi:** Ajanların artık saatlerce çalışabildiği bir dönemde asıl darboğaz **güven ve denetlenebilirlik**. Nightshift'in makbuz odaklı yaklaşımı tam buna cevap veriyor.\n- **Çoklu ajan gerçekliği:** Birçok geliştirici aynı anda Claude Code, Codex ve Cursor aboneliği kullanıyor; limit dolunca diğerine geçebilmek pratik bir değer.\n- **Somut kanıtlar:** README'de 45 saat süren, iki ajan arasında devredilen ve **67 commit / 57 kapanan issue** üreten bir vardiya anlatılıyor; ayrıca aracın kendi clock-out kapısının ilk vardiyada kendisi tarafından yazıldığı belirtiliyor.\n- **Kime hitap ediyor?** Bakım işleri (bağımlılık, test, dokümantasyon) biriken bireysel geliştiriciler ve küçük ekipler; ajanı \"gece vardiyasına\" koyup sabah PR inceler gibi sonucu kontrol etmek isteyenler. Bugün **günde ~50 yıldızla** genç ama hızlı yükselen bir proje (1.471 commit ile olgun bir kod tabanı).",
+        "evolve": "- **Ekip modu:** Şu an tek kişilik iş akışına odaklı; birden çok kişinin makbuzları ortak bir panoda onayladığı, görev atadığı bir ekip katmanı doğal bir sonraki adım.\n- **Maliyet tahmini:** Token bütçeleri var ama vardiya başlamadan önce \"bu plan yaklaşık şu kadara mal olur\" tahmini, kurumsal kullanımda karar vermeyi kolaylaştırır.\n- **Issue tracker entegrasyonu:** GitHub issue içe aktarma var; Jira, Linear veya Azure DevOps desteği kurumsal ekiplerin kapısını açar.\n- **Veritabanı işleri için vardiyalar:** Örneğin PL/SQL paketlerinde kullanılmayan kod tespiti, migration script'lerinin test ortamında doğrulanması gibi hazır vardiya şablonları eklenebilir.\n- **Risk:** Gözetimsiz çalışma her zaman risklidir; hook'lar güçlü olsa da üretim ortamına erişimi olan projelerde ağ ve kimlik bilgisi izolasyonu için daha net rehberlik gerekir."
+      },
+      "glossary": [
+        {
+          "term": "Eklenti (plugin)",
+          "def": "Bir uygulamaya sonradan takılan, ona yeni komutlar veya davranışlar ekleyen yazılım parçası."
+        },
+        {
+          "term": "Hook",
+          "def": "Bir program belirli bir olay anında (ör. ajan durmaya çalışırken) otomatik olarak çalıştırılan küçük betik; davranışı engelleyebilir veya değiştirebilir."
+        },
+        {
+          "term": "Punch list",
+          "def": "Bir işin tamamlanması için kapatılması gereken maddelerin tek tek işaretlendiği yapılacaklar listesi."
+        },
+        {
+          "term": "Git worktree",
+          "def": "Aynı git deposunun farklı bir branch'ini ayrı bir klasörde açmayı sağlayan özellik; ana çalışma kopyasına dokunmadan paralel çalışılabilir."
+        },
+        {
+          "term": "Branch",
+          "def": "Git'te ana koddan ayrılan ve değişikliklerin bağımsız yapıldığı geliştirme dalı."
+        },
+        {
+          "term": "Commit",
+          "def": "Git'te bir grup değişikliğin açıklamasıyla birlikte kalıcı olarak kaydedilmesi."
+        },
+        {
+          "term": "Flaky test",
+          "def": "Kod değişmediği halde bazen geçip bazen başarısız olan, güvenilmez test."
+        },
+        {
+          "term": "Pre-mortem",
+          "def": "Bir proje başlamadan önce \"başarısız olduysa neden olmuştur?\" diye düşünüp riskleri önceden yakalama tekniği."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parçalar; maliyet ve kullanım limitleri token sayısıyla ölçülür."
+        },
+        {
+          "term": "Watchdog / Watchman",
+          "def": "Bir sürecin çöküp çökmediğini veya takılıp takılmadığını dışarıdan izleyip gerekirse yeniden başlatan gözetleyici program."
+        },
+        {
+          "term": "HTTP 500 hatası",
+          "def": "Sunucu tarafında beklenmeyen bir hata oluştuğunu belirten yanıt kodu; genellikle geçicidir ve yeniden denenebilir."
+        },
+        {
+          "term": "Secret",
+          "def": "API anahtarı, şifre, token gibi gizli tutulması gereken kimlik bilgisi."
+        },
+        {
+          "term": "Headless çalıştırma",
+          "def": "Bir aracı ekran ve kullanıcı etkileşimi olmadan, arka planda veya zamanlanmış görev olarak çalıştırmak."
+        },
+        {
+          "term": "launchd / cron / systemd",
+          "def": "Sırasıyla macOS ve Linux'ta programları belirli zamanlarda veya sistem açılışında otomatik çalıştıran zamanlayıcı servisler."
+        },
+        {
+          "term": "Issue",
+          "def": "GitHub gibi platformlarda hata, istek veya görev kaydı."
+        },
+        {
+          "term": "Migration",
+          "def": "Veritabanı şemasında (tablo, kolon vb.) yapılan değişiklikleri sürüm kontrollü ve sıralı biçimde uygulayan betik."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Bir yazılımın hızını veya başarımını standart testlerle ölçüp karşılaştırmak."
+        }
+      ]
+    },
+    {
+      "name": "relaticle/relaticle",
+      "url": "https://github.com/relaticle/relaticle",
+      "stars": "2.0k",
+      "language": "PHP",
+      "sections": {
+        "serves": "Relaticle, **AI ajanlarının okuyup güncelleyebildiği** açık kaynaklı bir **CRM** (müşteri ilişkileri yönetimi) sistemi. Şirketler, kişiler, fırsatlar (opportunity), görevler ve notlar gibi klasik CRM verilerini tutuyor; fark, bu verinin baştan itibaren **ajanlar için tasarlanmış** olması.\n\nHedef kitle net tanımlanmış: **satış ekibi olmadan, belirli bir şirket listesine satış yapan** kurucular, danışmanlar, küçük B2B ekipler. Bu kişiler HubSpot veya Salesforce'u doldurmaya vakit bulamıyor; Relaticle'da ise Claude veya ChatGPT'ye \"dünkü toplantı notlarını ilgili şirkete ekle, takip görevi aç\" demek yeterli.\n\n- **Ajan-yerli altyapı:** MCP sunucusu + REST API ile tam CRUD, şema erişimi, aktivite geçmişi ve satış hattı (pipeline) analizi\n- **Özelleştirilebilir veri modeli:** Metin, tarih, para birimi, seçim ve kayıtlar arası bağlantı tipinde özel alanlar; **migration gerektirmeden** ve alan bazında şifreleme ile\n- **Çoklu çalışma alanı:** Rol tabanlı yetkilerle veri izolasyonu\n- **Gizlilik:** Kendi sunucunuzda barındırma (self-host) desteği; isteyene bulut sürüm\n\nAttio ve HubSpot'a açık kaynak alternatif olarak konumlanıyor.",
+        "tech": "- **Laravel 13 + PHP 8.5:** Olgun, \"her şey dahil\" bir web çatısı; kimlik doğrulama, kuyruk, zamanlayıcı ve ORM hazır geldiği için küçük bir ekip büyük bir iş uygulamasını hızla kurabiliyor.\n- **Filament 5 + Livewire:** Yönetim paneli ve form/tablo ekranlarını PHP tarafında tanımlayıp ayrı bir SPA yazmadan dinamik arayüz üretmeyi sağlıyor. CRM gibi **çok ekranlı, veri yoğun** uygulamalar için verimli bir seçim.\n- **PostgreSQL 17+:** Özel alanların esnek saklanması (JSON kolonlar) ve güçlü sorgu yetenekleri için; ilişkisel bütünlükten taviz vermeden şemasız alan ekleme imkânı.\n- **MCP sunucusu (Streamable HTTP + OAuth 2.1):** Her bağlantı tek bir çalışma alanına kapsamlanıyor; bu, ajanın yanlışlıkla başka müşterinin verisine erişmesini mimari düzeyde engelliyor. Claude için hazır bağlayıcı adresi, Claude Code/Cursor/Gemini CLI için ayrı eklenti reposu mevcut.\n- **Docker ile 6 konteyner:** Uygulama, kuyruk işçisi, zamanlayıcı, websocket sunucusu, PostgreSQL ve Redis — gerçek zamanlı güncellemeler ve arka plan işleri için klasik Laravel üretim topolojisi.\n- **Kalite araçları:** PHPStan (statik analiz), Rector (otomatik refactor), Pint (kod stili), PHPUnit; 7.000+ commit ciddi bir mühendislik disiplinine işaret ediyor.\n- **Lisans stratejisi:** AGPL-3.0 + **Entegrasyon İstisnası**: API/MCP üzerinden konuşan yazılımlar istedikleri lisansı kullanabilir. Bulut kodu ayrı lisansta — açık çekirdek (open core) iş modeli.",
+        "why": "- **\"Ajanlar için CRM\" boşluğu:** Mevcut CRM'ler insan arayüzü için tasarlandı, AI sonradan eklendi. Relaticle sıfırdan MCP ile başlıyor; ajan ekosisteminin hızla büyüdüğü bir anda doğru zamanlama.\n- **Veri sahipliği kaygısı:** Müşteri verisini bir SaaS'a ve onun AI'ına vermek istemeyenler için self-host seçeneği cazip.\n- **Laravel topluluğu:** Laravel/Filament ekosistemi büyük ve sadık; modern sürümlerin (Laravel 13, Filament 5, PHP 8.5) kullanılması geliştiricilerin ilgisini çekiyor.\n- **Kime hitap ediyor?** Kurucular, serbest danışmanlar, küçük B2B ekipleri; ayrıca CRM'i kendi iş süreçlerine göre özelleştirmek isteyen geliştiriciler. Bugün PHP trending'de **~2k yıldızla** yükselen nadir iş uygulamalarından biri.",
+        "evolve": "- **ERP entegrasyonu:** CRM'in doğal komşusu ERP. Fırsat kazanıldığında IFS, SAP veya Odoo'da otomatik satış siparişi / müşteri kartı açan bir köprü (ör. REST veya Oracle tabanlı ERP'ler için PL/SQL API'lerine bağlanan bir eklenti) çok değerli olur.\n- **Ajan denetim izi:** Ajanların yaptığı her değişikliğin \"kim, hangi prompt ile, neyi değiştirdi\" şeklinde izlenip geri alınabilmesi kurumsal güven için kritik.\n- **E-posta ve takvim senkronizasyonu:** CRM'in yaşam damarı; Gmail/Outlook entegrasyonu ile ajan, yazışmalardan kendiliğinden aktivite kaydı oluşturabilir.\n- **Türkçe dil desteği:** Şu an İngilizce, Almanca, İspanyolca ve Fransızca var; Türkçe ve e-Fatura gibi yerel ihtiyaçlar yerel pazarda kapı açar.\n- **Raporlama:** Pipeline analizi var; tahminleme (forecast) ve gelir projeksiyonu gibi satış yöneticisine yönelik raporlar eksik görünüyor."
+      },
+      "glossary": [
+        {
+          "term": "CRM",
+          "def": "Customer Relationship Management; müşteriler, potansiyel müşteriler ve satış süreçleriyle ilgili bilgileri tek yerde tutup yöneten yazılım."
+        },
+        {
+          "term": "ERP",
+          "def": "Enterprise Resource Planning; muhasebe, stok, satın alma, üretim gibi şirket süreçlerini tek sistemde birleştiren kurumsal yazılım."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; AI asistanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "REST API",
+          "def": "Yazılımların birbirleriyle HTTP üzerinden, URL'ler ve standart istek türleriyle (GET, POST vb.) veri alışverişi yapmasını sağlayan arayüz tarzı."
+        },
+        {
+          "term": "CRUD",
+          "def": "Create, Read, Update, Delete; bir veri üzerinde yapılabilen dört temel işlem: oluşturma, okuma, güncelleme, silme."
+        },
+        {
+          "term": "Pipeline (satış hattı)",
+          "def": "Potansiyel satışların ilk temastan kapanışa kadar hangi aşamada olduğunu gösteren süreç görünümü."
+        },
+        {
+          "term": "Migration",
+          "def": "Veritabanı yapısındaki değişiklikleri (yeni tablo, kolon vb.) sıralı ve sürüm kontrollü betiklerle uygulama yöntemi."
+        },
+        {
+          "term": "Multi-tenancy (çoklu çalışma alanı)",
+          "def": "Tek bir uygulama kurulumunun birden çok müşteriye veya ekibe, verileri birbirinden ayrı tutularak hizmet vermesi."
+        },
+        {
+          "term": "Self-host",
+          "def": "Bir yazılımı üreticinin bulutu yerine kendi sunucunuzda çalıştırmak."
+        },
+        {
+          "term": "Laravel",
+          "def": "PHP dili için popüler, kimlik doğrulama, veritabanı erişimi ve kuyruk gibi hazır parçalar sunan web uygulama çatısı."
+        },
+        {
+          "term": "Filament",
+          "def": "Laravel üzerinde yönetim paneli, form ve tablo ekranlarını hızlıca oluşturmayı sağlayan arayüz kütüphanesi."
+        },
+        {
+          "term": "Livewire",
+          "def": "Laravel'de ayrı bir JavaScript uygulaması yazmadan, PHP koduyla dinamik ve etkileşimli sayfalar yapmayı sağlayan araç."
+        },
+        {
+          "term": "SPA",
+          "def": "Single Page Application; sayfa yenilemeden çalışan, genellikle ağırlıklı JavaScript ile yazılmış web uygulaması."
+        },
+        {
+          "term": "ORM",
+          "def": "Object-Relational Mapping; veritabanı tablolarını koddaki nesneler gibi kullanmayı sağlayan katman."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Güçlü, açık kaynaklı ilişkisel veritabanı yönetim sistemi."
+        },
+        {
+          "term": "Redis",
+          "def": "Verileri bellekte tutan, önbellek ve kuyruk gibi hızlı işlemler için kullanılan veri deposu."
+        },
+        {
+          "term": "OAuth 2.1",
+          "def": "Bir uygulamanın, şifrenizi görmeden sizin adınıza başka bir servise sınırlı yetkiyle erişmesini sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "Streamable HTTP",
+          "def": "MCP'nin, sunucu ile istemci arasında yanıtların parça parça akıtılabildiği HTTP tabanlı iletişim yöntemi."
+        },
+        {
+          "term": "Docker / konteyner",
+          "def": "Uygulamayı tüm bağımlılıklarıyla birlikte paketleyip her ortamda aynı şekilde çalıştırmayı sağlayan teknoloji; her paket bir konteyner olarak çalışır."
+        },
+        {
+          "term": "Websocket",
+          "def": "Tarayıcı ile sunucu arasında sürekli açık kalan, anlık çift yönlü veri iletimine izin veren bağlantı türü."
+        },
+        {
+          "term": "Statik analiz",
+          "def": "Kodu çalıştırmadan inceleyip olası hataları ve tip uyumsuzluklarını bulan kontrol yöntemi."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Yazılımı değiştirip ağ üzerinden hizmet olarak sunanların da kaynak kodunu paylaşmasını zorunlu kılan açık kaynak lisansı."
+        },
+        {
+          "term": "Open core",
+          "def": "Ürünün çekirdeğinin açık kaynak, bazı ek özellik veya bulut hizmetlerinin ücretli/kapalı olduğu iş modeli."
+        },
+        {
+          "term": "SaaS",
+          "def": "Software as a Service; yazılımın kurulum gerekmeden internet üzerinden abonelikle kullanıldığı model."
+        },
+        {
+          "term": "Forecast",
+          "def": "Mevcut satış fırsatlarına bakarak gelecek dönemde ne kadar gelir elde edileceğinin tahmin edilmesi."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının prosedürel programlama dili; IFS gibi Oracle tabanlı ERP'lerde iş mantığı genellikle bu dille yazılır."
+        }
+      ]
+    }
+  ]
+}
