@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-03",
+  "projects": [
+    {
+      "name": "vercel-labs/fx",
+      "url": "https://github.com/vercel-labs/fx",
+      "stars": "4.1k",
+      "language": "Zig",
+      "sections": {
+        "serves": "fx, Vercel Labs'ın **minimal ama \"pilleri dahil\" bir kodlama ajanı (coding agent) CLI'ı**. Terminalde çalışıyor; dosya bulup okuyabiliyor, düzenleyebiliyor, kabuk komutu çalıştırabiliyor, web'de arama yapabiliyor ve işi alt ajanlara (subagent) bölebiliyor.\n\nÇözdüğü problem: Bugünkü kodlama ajanlarının çoğu Node.js ya da Python çalışma ortamı istiyor, ağır açılıyor ve IDE gibi davranıyor. fx ise **tek bir yerel (native) ikili dosya** olarak geliyor — kurulacak bir çalışma ortamı yok. Laptopta, CI'da ya da ajan sandbox'larında aynı şekilde çalışıyor.\n\nÜç kullanım yüzü var:\n- **Etkileşimli CLI:** Konuşma, Unix kabuğu gibi terminal geçmişine (scrollback) akıyor\n- **`fx ask`:** Tek seferlik, `--json` çıktılı başsız (headless) mod — script'ler ve CI için\n- **`fx acp` ve libfx:** Editörlere ACP üzerinden, JavaScript uygulamalarına ise Node eklentisi / WebAssembly olarak gömülebiliyor\n\nKısacası: \"Ajanı bir Unix aracı gibi düşün\" fikrinin hızlı ve gömülebilir bir uygulaması.",
+        "tech": "- **Zig:** Çöp toplayıcısı (GC) olmayan, C'ye yakın bir dil. Tek ikili dosya, hızlı açılış ve küçük boyut buradan geliyor. Ekip performansı ciddiye alıyor: ölçülen bir komut Linux'ta **2 ms'yi aşarsa CI, PR'ı reddediyor**; Apple silicon sürümlerinde ikili boyutuna da sınır var.\n- **Modüler kaynak düzeni:** `core` (ajan döngüsü, oturum, izinler, MCP, skill'ler), `tools` (dosya, kabuk, web, alt ajan), `gateway` (model taşıma katmanı), `acp` (Agent Client Protocol sunucusu). Bu ayrım aynı çekirdeği CLI, editör ve kütüphane olarak sunmayı kolaylaştırıyor.\n- **Sağlayıcı bağımsızlığı:** Vercel AI Gateway, Gemini, ChatGPT/Grok abonelikleri ve **OpenAI uyumlu her uç nokta** (Ollama, OpenRouter) destekleniyor — yani yerel modelle de çalışabiliyor.\n- **Kabuk entegrasyonu:** Komutlar kullanıcının kendi login kabuğunda çalışıyor; başlangıç dosyaları değişene kadar önbellekleniyor. Çalışan komutlar `AI_AGENT=fx` ortam değişkenini görüyor, böylece script'ler ajan tarafından çağrıldıklarını anlayabiliyor.\n- **İzin modları:** `auto` (varsayılan), `ask`, `full-access`. `auto` modunda rutin olmayan eylemler çalıştırılmadan önce **ayrı bir model tarafından prompt injection ve kötü niyet açısından denetleniyor**.\n- **Bağlam yönetimi:** Bağlam dolunca eski turlar özetleniyor (compaction) ama tam metin `~/.fx/sessions/` altında diskte kalıyor.\n- **Ekosistem uyumu:** Skill'leri `.claude/skills` ve `.agents/skills` gibi mevcut klasörlerden de okuyor, `AGENTS.md` talimatlarını izliyor, MCP sunucularını `/mcp add` ile ekliyor. Yani başka ajanlar için yazılmış birikim doğrudan kullanılabiliyor.\n- **Test:** Birim testleri `zig build test`; uçtan uca testler ikili dosyayı **tmux üzerinden gerçek bir terminal gibi sürerek** Bun ile çalıştırılıyor.",
+        "why": "- **Vercel imzası:** Vercel; Next.js, AI SDK ve AI Gateway ile geliştirici dünyasında güçlü bir marka. Kendi kodlama ajanını çıkarması doğal olarak dikkat çekti.\n- **\"Hafif ajan\" dalgası:** Ajan CLI'ları çoğaldıkça kullanıcılar açılış süresi, bellek ve bağımlılık yükünden şikâyet etmeye başladı. fx \"tek ikili, sıfır runtime, milisaniyelik komutlar\" mesajıyla tam bu boşluğa oynuyor.\n- **Zig ilgisi:** Zig, Bun ve TigerBeetle gibi projelerle prestij kazandı; Zig ile yazılmış ciddi bir ajan, Zig topluluğunun da ilgisini çekiyor.\n- **Gömülebilirlik:** `fx ask --json`, ACP ve libfx sayesinde fx yalnızca son kullanıcı aracı değil, **kendi ürününe ajan gömmek isteyen ekipler için bir yapı taşı**.\n- **Mevcut skill'lerle uyum:** `.claude/skills` ve `AGENTS.md` desteği, geçiş maliyetini neredeyse sıfıra indiriyor.\n\n**Kime hitap ediyor:** Terminal odaklı geliştiriciler, CI'da ajan koşturan DevOps ekipleri, ürününe kodlama ajanı gömmek isteyen platform geliştiricileri.",
+        "evolve": "- **Windows desteği:** Şu an yalnızca macOS ve Linux (x86_64/arm64). Kurumsal kullanıcıların büyük kısmı için bu bir engel.\n- **Olgunluk:** README açıkça **\"Deneysel, riski size ait\"** diyor; WebAssembly sürümü de deneysel. Kararlı bir 1.0 ve geriye uyumluluk sözü, şirket içi benimsenmeyi hızlandırır.\n- **Güvenlik modeli:** `auto` moddaki model tabanlı denetim bir **emniyet kemeri, garanti değil**. Dosya sistemi/ağ seviyesinde gerçek sandbox (ör. Linux namespace, macOS seatbelt) eklenmesi güveni artırır.\n- **Gözlemlenebilirlik:** CI'da koşan ajanlar için token maliyeti, araç çağrısı süreleri ve hata oranlarını OpenTelemetry gibi standartlarla dışa aktarmak değerli olur.\n- **Kurumsal entegrasyon:** Örneğin ERP / PL/SQL kod tabanlarında çalışan ekipler için veritabanı şeması okuyan MCP sunucularıyla hazır şablonlar, fx'i niş ama sadık bir kitleye taşıyabilir.\n- **Çoklu ajan orkestrasyonu:** Alt ajan desteği var; bunun paralel görev planlama ve sonuç birleştirme yönünde güçlenmesi, büyük refactor işlerinde fark yaratır."
+      },
+      "glossary": [
+        {
+          "term": "Kodlama ajanı (coding agent)",
+          "def": "Bir dil modelini dosya okuma, kod düzenleme ve komut çalıştırma gibi araçlarla birleştirip yazılım görevlerini kendi başına adım adım yapan program."
+        },
+        {
+          "term": "CLI",
+          "def": "Komut satırı arayüzü; programla grafik pencere yerine terminalde yazılan komutlarla etkileşim kurma yöntemi."
+        },
+        {
+          "term": "Native ikili (binary)",
+          "def": "Doğrudan işletim sistemi üzerinde çalışan, ayrıca Node.js veya Python gibi bir çalışma ortamı gerektirmeyen derlenmiş program dosyası."
+        },
+        {
+          "term": "Zig",
+          "def": "C'ye alternatif olarak tasarlanmış, bellek üzerinde tam kontrol veren, çöp toplayıcısı olmayan modern bir sistem programlama dili."
+        },
+        {
+          "term": "Çöp toplayıcı (GC)",
+          "def": "Programın artık kullanmadığı belleği otomatik olarak bulup serbest bırakan mekanizma; kolaylık sağlar ama zaman zaman duraklamalara ve ek bellek kullanımına yol açabilir."
+        },
+        {
+          "term": "Headless (başsız) mod",
+          "def": "Programın kullanıcı arayüzü olmadan, genellikle script'lerden veya otomasyon sistemlerinden çağrılarak çalıştırılması."
+        },
+        {
+          "term": "ACP (Agent Client Protocol)",
+          "def": "Kod editörlerinin bir kodlama ajanıyla standart bir şekilde konuşmasını sağlayan protokol; böylece aynı ajan farklı editörlere takılabilir."
+        },
+        {
+          "term": "WebAssembly",
+          "def": "Tarayıcıda ve başka ortamlarda neredeyse yerel hızda çalışabilen, taşınabilir bir ikili kod formatı."
+        },
+        {
+          "term": "Alt ajan (subagent)",
+          "def": "Ana ajanın bir işin bir parçasını devrettiği, kendi bağlamıyla çalışan yardımcı ajan."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir arayüzle bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Skill",
+          "def": "Ajanlara belirli bir işi nasıl yapacaklarını öğreten, talimat ve yardımcı dosyalardan oluşan paketlenmiş bilgi."
+        },
+        {
+          "term": "Prompt injection",
+          "def": "Bir web sayfası veya dosya içine gizlenmiş metinle yapay zekâ modelini asıl talimatlarının dışına çıkarıp istenmeyen işler yaptırma saldırısı."
+        },
+        {
+          "term": "Compaction (bağlam sıkıştırma)",
+          "def": "Modelin bağlam penceresi dolduğunda eski konuşma kısımlarının özetlenerek yer açılması."
+        },
+        {
+          "term": "OpenAI uyumlu uç nokta",
+          "def": "OpenAI'nin API biçimini taklit eden, böylece aynı istemci koduyla farklı model sağlayıcılarına bağlanmayı mümkün kılan sunucu adresi."
+        },
+        {
+          "term": "CI (Sürekli Entegrasyon)",
+          "def": "Kod her değiştiğinde otomatik olarak derleme ve test çalıştıran süreç."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın sistemin geri kalanına zarar veremeyeceği şekilde yalıtılmış çalışma ortamı."
+        }
+      ]
+    },
+    {
+      "name": "ddalcu/mlx-serve",
+      "url": "https://github.com/ddalcu/mlx-serve",
+      "stars": "2.7k",
+      "language": "Zig",
+      "sections": {
+        "serves": "mlx-serve, **Apple Silicon Mac'lerde açık yapay zekâ modellerini yerel olarak çalıştıran bir sunucu ve macOS uygulaması**. Tek bir yerel adres (`localhost:11234`) üzerinden **OpenAI, Anthropic ve Ollama API'lerini aynı anda konuşuyor**.\n\nÇözdüğü problem: Yerel model çalıştırmak isteyenler genellikle birkaç araç arasında sıkışıyor — biri Ollama formatı ister, biri OpenAI, kodlama ajanı Anthropic Messages API'si bekler. Çoğu çözüm de Python bağımlılıklarıyla gelir. mlx-serve **Python gerektirmeden**, tek kurulumla hepsini karşılıyor.\n\nKapsamı metinle sınırlı değil:\n- **Sohbet ve kodlama ajanları:** `mlx-serve launch claude` ile Claude Code'u doğrudan yerel modele bağlama; Codex, OpenCode gibi araçlar da listede\n- **Görsel, video, müzik, konuşma ve 3B üretimi:** FLUX.2, LTX-Video, Qwen3-TTS (ses klonlama) gibi modeller\n- **Konuşmadan metne:** 30 dil, kelime zamanlaması ve konuşmacı ayrımıyla\n- **Toplantı notu, belge sohbeti, sesli kullanım, düz Türkçe/İngilizce ile zamanlanmış görevler**\n\nKısacası: Mac'i, buluta veri göndermeden çalışan bir \"kişisel yapay zekâ sunucusu\"na çeviriyor.",
+        "tech": "- **Zig arka uç + Swift ön yüz:** Sunucu Zig ile yazılmış; bu da Python yorumlayıcısı olmadan hızlı açılış ve tek ikili dağıtım sağlıyor. macOS uygulaması Swift ile, Anthropic ve MCP Swift SDK'ları kullanılarak yazılmış.\n- **İki çıkarım motoru birden:** Apple'ın **MLX** çerçevesi (mlx-c, mlx-lm üzerinden) ve **llama.cpp**. Böylece hem MLX formatındaki modeller hem de **GGUF** dosyaları çalışabiliyor.\n- **Çoklu API katmanı:** OpenAI Chat/Completions/Responses, Anthropic Messages ve Ollama uç noktaları aynı sunucuda. Akış (streaming), araç çağırma, JSON şeması, görsel girdi ve reasoning çıktısı destekleniyor.\n- **Hız teknikleri:** **Spekülatif kod çözme** (speculative decoding) ile M5 Ultra'da Qwen3.6 35B-A3B (4-bit) için **saniyede ~436 token**. M4 Max'te önceki sürüme göre %10–47 hızlanma raporlanıyor.\n- **Büyük modeller için akıllı numaralar:** MoE modellerinde uzmanları (expert) **SSD'den akışla yükleyerek** GLM-5.3-Flash gibi dev modelleri 128 GB Mac'te çalıştırma; **iki Mac'i Thunderbolt 5 ile birleştirip** tek modeli paylaştırma.\n- **Eklenti mimarisi:** Model, medya, kuantizasyon ve motor eklentileri sunucuyu yeniden derlemeden eklenebiliyor.\n- **Platformlar:** Ana hedef macOS 26.2+ / Apple Silicon; ayrıca iPhone uygulaması ve NVIDIA'lı Linux/Windows derlemeleri.",
+        "why": "- **Yerel yapay zekâ talebi:** Gizlilik, maliyet ve internet bağımsızlığı nedeniyle modelleri kendi makinesinde çalıştırmak isteyen geliştirici sayısı hızla artıyor. Apple Silicon'un birleşik belleği (unified memory) Mac'leri bu iş için cazip kılıyor.\n- **Kodlama ajanlarıyla tak-çalıştır:** Claude Code, Codex gibi araçlar artık günlük iş akışının parçası. `mlx-serve launch claude` gibi tek komutla bu ajanları yerel modele bağlamak, \"API faturası olmadan ajan kullanma\" vaadi taşıyor.\n- **Üç API'yi birden konuşmak:** Ollama, LM Studio gibi araçlarda tek format desteği yaygın; mlx-serve'ün OpenAI + Anthropic + Ollama uyumluluğu tek sunucuyla tüm araç zincirini besleyebiliyor.\n- **Hepsi bir arada:** Metin, görsel, video, ses ve 3B'yi tek uygulamada toplaması, \"bir sürü ayrı araç kurma\" yorgunluğunu azaltıyor.\n- **Yeni nesil açık modeller:** Gemma 4, Qwen 3.8, GLM-5.3 gibi güçlü açık modellerin çıkmasıyla yerel çalıştırma kalitesi bulut modellerine yaklaştı; bu da ilgiyi körüklüyor.\n\n**Kime hitap ediyor:** Mac kullanan geliştiriciler, gizliliğe önem veren ekipler, yerel modelle ajan denemek isteyenler ve içerik üreticileri.",
+        "evolve": "- **Lisans netliği:** README \"MIT\" derken depo kenar çubuğu Apache-2.0 lisans dosyası gösteriyor. Kurumsal kullanım için bunun netleştirilmesi şart.\n- **Bağımsız benchmark'lar:** Hız rakamları tek donanım ve tek prompt türüyle verilmiş. Ollama, LM Studio ve vLLM ile aynı koşullarda karşılaştırmalı, tekrarlanabilir testler güveni artırır.\n- **Önbellekleme ve çok kullanıcılı servis:** README'de prompt/KV cache yeniden kullanımı ve eşzamanlı istek yönetimi ayrıntılı anlatılmıyor. Ekip içinde paylaşılan bir sunucu olarak kullanım için bunlar kritik.\n- **Kapsam riski:** Metin, görsel, video, müzik, 3B, toplantı notu... Bu kadar geniş bir yüzeyin bakımı zor; çekirdek sunucunun ayrı ve kararlı bir paket olarak sürdürülmesi akıllıca olur.\n- **Kurumsal veri entegrasyonu:** Yerel modelle belge sohbeti zaten var; veritabanı (ör. Oracle/PostgreSQL) şemalarını MCP üzerinden okuyup SQL/PLSQL üreten hazır şablonlar, verisini dışarı çıkaramayan ERP ekipleri için çok değerli olabilir.\n- **Erişim kontrolü:** Yerel ağdaki Mac'lerin birbirinin modelini kullanabilmesi güzel; ancak kimlik doğrulama ve kota yönetimi eklenmezse ofis ağlarında güvenlik açığına dönüşebilir."
+      },
+      "glossary": [
+        {
+          "term": "Apple Silicon",
+          "def": "Apple'ın kendi tasarladığı M serisi işlemciler; CPU, GPU ve belleği tek çipte birleştirerek yapay zekâ işlerinde verimli çalışır."
+        },
+        {
+          "term": "MLX",
+          "def": "Apple'ın, Apple Silicon üzerinde makine öğrenmesi modellerini verimli çalıştırmak için geliştirdiği açık kaynak çerçeve."
+        },
+        {
+          "term": "llama.cpp",
+          "def": "Büyük dil modellerini sıradan bilgisayarlarda, ekran kartı olmadan bile çalıştırabilen popüler C/C++ çıkarım motoru."
+        },
+        {
+          "term": "GGUF",
+          "def": "llama.cpp ekosisteminde kullanılan, model ağırlıklarını ve ayarlarını tek dosyada tutan model dosya formatı."
+        },
+        {
+          "term": "Çıkarım (inference)",
+          "def": "Eğitilmiş bir modelin yeni bir girdiye cevap üretmesi; yani modelin kullanılması aşaması."
+        },
+        {
+          "term": "Unified memory (birleşik bellek)",
+          "def": "İşlemci ve ekran kartının aynı bellek havuzunu paylaşması; büyük modellerin GPU'ya ayrıca kopyalanmadan çalışmasını sağlar."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parça; genelde bir kelime veya kelimenin bir bölümü."
+        },
+        {
+          "term": "Spekülatif kod çözme (speculative decoding)",
+          "def": "Küçük ve hızlı bir modelin birkaç token'ı önceden tahmin edip büyük modelin bunları toplu doğruladığı, üretimi hızlandıran teknik."
+        },
+        {
+          "term": "Kuantizasyon (4-bit)",
+          "def": "Model ağırlıklarını daha az bitle saklayarak boyutu ve bellek ihtiyacını küçültme; az miktarda kalite kaybıyla büyük hız/bellek kazancı sağlar."
+        },
+        {
+          "term": "MoE (Mixture of Experts)",
+          "def": "Modelin her token için tüm parametrelerini değil, yalnızca ilgili birkaç 'uzman' alt ağı çalıştırdığı mimari; büyük ama hızlı modeller sağlar."
+        },
+        {
+          "term": "Streaming (akış)",
+          "def": "Modelin cevabını tamamlanmasını beklemeden, üretildikçe parça parça gönderilmesi."
+        },
+        {
+          "term": "Araç çağırma (tool calling)",
+          "def": "Modelin cevap yerine yapılandırılmış bir istekle dış bir fonksiyonu (arama, hesaplama vb.) çağırmayı talep edebilmesi."
+        },
+        {
+          "term": "KV cache",
+          "def": "Modelin önceki token'lar için hesapladığı ara değerleri saklayıp tekrar hesaplamamak için kullanılan önbellek."
+        },
+        {
+          "term": "Thunderbolt 5",
+          "def": "Bilgisayarlar ve cihazlar arasında çok yüksek hızlı veri aktarımı sağlayan bağlantı standardı."
+        },
+        {
+          "term": "Anthropic Messages API",
+          "def": "Anthropic'in Claude modelleriyle konuşmak için tanımladığı istek/yanıt biçimi; Claude Code gibi araçlar bu biçimi bekler."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir arayüzle bağlanmasını sağlayan açık protokol."
+        }
+      ]
+    },
+    {
+      "name": "microsoft/copilot-sdk",
+      "url": "https://github.com/microsoft/copilot-sdk",
+      "stars": "10.7k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Copilot SDK, **Copilot CLI'ın arkasındaki ajan motorunu kendi uygulamanıza gömmenizi sağlayan çok dilli bir SDK**. Proje GitHub organizasyonundan Microsoft organizasyonuna taşınıyor ve \"GitHub Copilot SDK\" adından \"Microsoft Copilot SDK\"ya geçiyor.\n\nÇözdüğü problem: Kendi ürününe bir yapay zekâ ajanı eklemek isteyen ekipler; planlama, araç çağırma, dosya düzenleme, izin yönetimi gibi zor kısımları sıfırdan yazmak zorunda kalıyor. Copilot SDK bu işi hazır bir **ajan çalışma ortamına (runtime)** devrediyor: **siz ajanın davranışını tanımlıyorsunuz, motor planlamayı ve araç kullanımını yapıyor**.\n\nResmî olarak desteklenen diller:\n- **Node.js/TypeScript, Python, Go, .NET, Rust, Java**\n- Topluluk tarafından: Clojure ve C++\n\nÖne çıkanlar:\n- Copilot CLI'daki tüm modellere erişim\n- Özel ajanlar, skill'ler, araçlar ve MCP desteği\n- Her araç çağrısını onaylayan/reddeden **izin işleyicisi**\n- Kendi API anahtarınızı getirme (**BYOK**): OpenAI, Microsoft Foundry, Anthropic",
+        "tech": "- **JSON-RPC protokolü:** Tüm diller, ajan çalışma ortamıyla aynı protokolle (protocol-4 JSON-RPC) konuşuyor. Bu sayede altı dilin SDK'sı ince istemciler olarak kalıyor; asıl mantık tek bir runtime'da.\n- **Yerel Rust runtime (v2 varsayılanı):** Runtime, uygulamanın içine **C ABI üzerinden yükleniyor**; mesajlar bellek içi bir bağlantıdan geçiyor. Ayrı süreç ya da Node.js yorumlayıcısı yok → düşük gecikme, kolay dağıtım. Bedeli: **çökme yalıtımı ve sandbox yok**.\n- **Alternatif bağlantı modları:**\n  - *Alt süreç (stdio/TCP):* Çökme yalıtımı ve istemci başına yapılandırma\n  - *Bağımsız sunucu:* `copilot-runtime --server` ile tek sunucu, çok istemci ve eşzamanlı oturum\n- **İzin modeli:** Varsayılan olarak CLI'ın birinci parti araçları açık; her dilde bir izin işleyicisi araç çağrılarını onaylayıp reddedebiliyor veya özelleştirebiliyor.\n- **Kimlik doğrulama:** GitHub oturumu, OAuth GitHub App token'ları, `GH_TOKEN` gibi ortam değişkenleri veya hiç GitHub hesabı gerektirmeyen BYOK. Entra ID / managed identity desteği henüz yok.\n- **Skill yönetim API'leri:** Uygun yetkiye sahip runtime'larda skill'leri planlama, kurma, kaldırma ve açıp kapatma metotları.\n- **Faturalama:** BYOK dışında Copilot aboneliği gerekiyor (sınırlı ücretsiz kademe var); her prompt kullanım kotasından düşüyor.",
+        "why": "- **\"Ajanı ürüne göm\" dönemi:** Şirketler artık sadece sohbet botu değil, kendi uygulamalarının içinde iş yapan ajanlar istiyor. Copilot SDK, kanıtlanmış bir ajan motorunu altı dilde hazır sunuyor.\n- **Microsoft'a taşınma ve rebrand:** Projenin Microsoft organizasyonuna geçmesi ve adının değişmesi, yeniden gündeme gelmesine ve yeni yıldız akışına yol açtı.\n- **Kurumsal dil desteği:** .NET ve Java'nın resmî olarak desteklenmesi, kurumsal ve ERP ekiplerinin (çoğu Java/.NET tabanlı) ajan teknolojisine doğrudan erişmesi demek.\n- **Rust runtime ile v2:** Node.js bağımlılığını kaldıran yerel runtime, performans ve dağıtım kolaylığı arayanları çekiyor.\n- **BYOK:** Copilot aboneliği olmadan kendi OpenAI/Anthropic/Foundry anahtarıyla kullanılabilmesi, kilitlenme (vendor lock-in) endişesini azaltıyor.\n\n**Kime hitap ediyor:** İç araçlarına ajan ekleyen kurumsal geliştiriciler, SaaS ürünlerine yapay zekâ asistanı gömmek isteyen ekipler, Microsoft ekosisteminde çalışanlar.",
+        "evolve": "- **Kurumsal kimlik:** Entra ID, managed identity ve harici kimlik sağlayıcı desteğinin olmaması, Azure ağırlıklı şirketlerde büyük bir eksik. Bu eklenirse benimsenme hızlanır.\n- **Güvenlik varsayılanları:** Varsayılan olarak tüm birinci parti araçların açık olması ve gömülü modda sandbox olmaması riskli. \"Varsayılan olarak kapalı, açıkça izin ver\" yaklaşımı ve yerleşik sandbox seçeneği beklenir.\n- **Diller arası tutarlılık:** Elicitation şemalarında bazı dillerin meta veriyi ve alan sırasını koruyamaması, çok dilli ekiplerde sürpriz hatalara yol açabilir.\n- **Gözlemlenebilirlik:** Ajan adımlarının, araç çağrılarının ve maliyetin standart (OpenTelemetry) izleme verisi olarak dışa aktarılması üretim kullanımını kolaylaştırır.\n- **Veritabanı ve ERP senaryoları:** Örneğin Oracle/IFS ortamında PL/SQL paketlerini okuyup değişiklik öneren, izin işleyicisiyle her DB değişikliğini onaya sunan örnek uygulamalar, SDK'nın kurumsal değerini somutlaştırır.\n- **Topluluk SDK'ları:** Clojure ve C++ SDK'larının resmî desteğe alınması veya otomatik kod üretimiyle her dile hızlı istemci çıkarılması ekosistemi genişletir."
+      },
+      "glossary": [
+        {
+          "term": "SDK",
+          "def": "Yazılım geliştirme kiti; bir servisi veya platformu kendi uygulamanızda kullanmanızı kolaylaştıran hazır kütüphane ve araçlar bütünü."
+        },
+        {
+          "term": "Runtime (çalışma ortamı)",
+          "def": "Bir programın veya ajanın asıl işini yapan, arka planda çalışan motor."
+        },
+        {
+          "term": "JSON-RPC",
+          "def": "JSON formatında mesajlarla uzaktaki bir fonksiyonu çağırmayı tanımlayan basit bir iletişim protokolü."
+        },
+        {
+          "term": "C ABI",
+          "def": "Farklı dillerde yazılmış programların birbirinin fonksiyonlarını çağırabilmesi için kullanılan, C diline dayalı ikili arayüz standardı."
+        },
+        {
+          "term": "Çökme yalıtımı (crash isolation)",
+          "def": "Bir bileşen çöktüğünde ana uygulamanın etkilenmemesi için o bileşenin ayrı bir süreçte çalıştırılması."
+        },
+        {
+          "term": "stdio",
+          "def": "Bir programın standart girdi ve çıktı kanalları; iki program arasında basit bir iletişim yolu olarak kullanılabilir."
+        },
+        {
+          "term": "BYOK (Bring Your Own Key)",
+          "def": "Servisin kendi hesabı yerine kullanıcının kendi model sağlayıcı API anahtarını kullanması."
+        },
+        {
+          "term": "OAuth",
+          "def": "Kullanıcının şifresini paylaşmadan bir uygulamaya hesabına sınırlı erişim izni vermesini sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "Entra ID",
+          "def": "Microsoft'un kurumsal kimlik ve erişim yönetimi servisi (eski adıyla Azure Active Directory)."
+        },
+        {
+          "term": "Managed identity",
+          "def": "Azure'da uygulamaların şifre veya anahtar saklamadan diğer servislere güvenli biçimde kimlik doğrulamasını sağlayan özellik."
+        },
+        {
+          "term": "Elicitation",
+          "def": "Ajanın işine devam etmek için kullanıcıdan yapılandırılmış bir form aracılığıyla ek bilgi istemesi."
+        },
+        {
+          "term": "İzin işleyicisi (permission handler)",
+          "def": "Ajanın bir aracı kullanmadan önce bu isteği onaylayan, reddeden veya değiştiren uygulama tarafı fonksiyonu."
+        },
+        {
+          "term": "Vendor lock-in",
+          "def": "Bir sağlayıcının ürününe o kadar bağımlı hale gelmek ki başka bir sağlayıcıya geçişin çok maliyetli olması."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir arayüzle bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Uygulamalardan iz, metrik ve log verisi toplamak için kullanılan açık ve satıcıdan bağımsız standart."
+        }
+      ]
+    },
+    {
+      "name": "tigerbeetle/tigerbeetle",
+      "url": "https://github.com/tigerbeetle/tigerbeetle",
+      "stars": "17.6k",
+      "language": "Zig",
+      "sections": {
+        "serves": "TigerBeetle, **finansal işlemler için tasarlanmış, görev açısından kritik güvenlik ve performans hedefleyen bir veritabanı**. Genel amaçlı bir SQL veritabanı değil; tek bir işi çok iyi yapıyor: **çift taraflı kayıt (double-entry) muhasebesi**.\n\nVeri modeli bilinçli olarak dar:\n- **Hesaplar (accounts):** Her hesap `debits_pending`, `debits_posted`, `credits_pending`, `credits_posted` bakiyelerini tutar\n- **Transferler (transfers):** Bir hesaptan (borç) diğerine (alacak) belirli bir `amount` taşır; `ledger` ve `code` alanlarıyla sınıflandırılır\n\nÇözdüğü problem: Ödeme sistemleri, bankalar, cüzdanlar, oyun içi ekonomiler ya da faturalama altyapıları genellikle bu mantığı PostgreSQL/Oracle üzerinde satır kilitleriyle kendileri yazıyor. Yük arttıkça **aynı hesaba yoğun yazmalar (hot account)** kilitlenmeye ve darboğaza dönüşüyor; küçük bir hata ise para kaybı demek. TigerBeetle bu kuralları veritabanının çekirdeğine gömerek **hem doğruluğu hem de yüksek işlem hacmini** garanti etmeye çalışıyor.\n\nERP dünyası için anlamı: Muhasebe defteri (ledger) kayıtlarının, genel muhasebe sisteminin önünde yüksek hacimli bir işlem motoru tarafından tutulması mümkün hale geliyor.",
+        "tech": "- **Zig ile yazılmış:** Bellek üzerinde tam kontrol ve öngörülebilir performans. TigerBeetle, Zig'in en bilinen üretim projelerinden biri.\n- **TigerStyle mühendislik yöntemi:** Depodaki `TIGER_STYLE.md`, ekibin güvenlik-önce yaklaşımını anlatıyor: bolca assertion, sınırlı döngüler, açık hata yönetimi.\n- **Statik bellek ayırma:** Proje, başlangıçta tüm belleği bir kez ayırıp çalışma sırasında yeni bellek istememesiyle biliniyor. Bu, bellek tükenmesi ve parçalanma kaynaklı sürprizleri ortadan kaldırıyor.\n- **Toplu işleme (batching):** İstemciler binlerce transferi tek istekte gönderebiliyor; ağ ve disk maliyeti işlem başına çok düşüyor.\n- **Replikasyon ve uzlaşma:** Küme, birden çok replika ile çalışıyor (`--cluster` / `--replica` parametreleri). Proje, Viewstamped Replication (VSR) tabanlı bir uzlaşma protokolü kullanmasıyla tanınıyor; bir replika çökse bile veri tutarlı kalıyor.\n- **Kendi depolama motoru:** LSM ağacı tabanlı, disk bozulmalarını tespit edip diğer replikalardan onarabilen bir yapı.\n- **Deterministik simülasyon testi:** Tüm küme, ağ gecikmesi, disk hatası, saat kayması gibi arızalar enjekte edilerek **zamanı hızlandırılmış bir simülatörde** milyonlarca kez çalıştırılıyor; aynı hata aynı tohumla birebir yeniden üretilebiliyor.\n- **Arayüz:** `tigerbeetle repl` ile komut satırından hesap/transfer oluşturma; ayrıca Go, Java, .NET, Node.js, Python gibi diller için istemci kütüphaneleri sunuluyor.\n- **Lisans:** Apache-2.0.",
+        "why": "- **Gerçek zamanlı ödemelerin yükselişi:** Anlık ödeme sistemleri, dijital cüzdanlar ve kullanım bazlı faturalama, saniyede çok sayıda küçük finansal işlem üretiyor. Klasik veritabanlarının hot account sorunu bu dünyada acı verici.\n- **Doğruluk takıntısı:** Deterministik simülasyon testi ve TigerStyle, \"veritabanı nasıl test edilir\" sorusunda sektörde referans haline geldi; mühendisler projeyi bir öğrenme kaynağı olarak da yıldızlıyor.\n- **Zig'in yükselişi:** Haftanın trendinde Zig projeleri (fx, mlx-serve, Zig'in kendisi) öne çıkarken, dilin en olgun üretim projesi TigerBeetle de bu dalgadan pay aldı.\n- **Ajanlar ve para:** Yapay zekâ ajanlarının ödeme yapmaya başlaması (ajan cüzdanları, kullanım bazlı API faturalama), güvenilir ve hızlı bir defter (ledger) altyapısına olan ilgiyi artırıyor.\n- **Açık kaynak + ticari model:** Apache-2.0 lisansı ile kurumsal kullanıma uygun olması güven veriyor.\n\n**Kime hitap ediyor:** Fintech ve ödeme ekipleri, faturalama/kredi sistemleri geliştirenler, ERP'de yüksek hacimli muhasebe kayıtlarıyla uğraşanlar ve dağıtık sistem meraklıları.",
+        "evolve": "- **Sorgulama yetenekleri:** TigerBeetle bilinçli olarak dar bir işlem motoru; raporlama ve analitik için verinin başka bir sisteme aktarılması gerekiyor. Hazır CDC (değişiklik yakalama) bağlayıcıları ile PostgreSQL, ClickHouse veya Oracle'a akış, benimsenmeyi kolaylaştırır.\n- **ERP entegrasyonu:** IFS, SAP veya Oracle E-Business Suite gibi sistemlerin genel muhasebe (GL) modülleriyle konuşan referans mimariler ve örnek PL/SQL / REST köprüleri, kurumsal dünyada büyük bir kapı açabilir.\n- **Çoklu para birimi ve kur:** Çapraz para birimi transferleri ve kur farkı kayıtları için daha yüksek seviyeli hazır kalıplar (recipes) işleri hızlandırır.\n- **Yönetilen bulut hizmeti:** Kendi kümesini işletmek istemeyen ekipler için yönetilen bir servis veya Kubernetes operatörü olgunlaştıkça kullanım genişler.\n- **Ajan dostu araçlar:** Bir MCP sunucusu aracılığıyla ajanların bakiye sorgulaması ve sınırlandırılmış, onaylı transfer yapabilmesi; \"ajanlara cüzdan\" senaryosu için güvenli bir temel olabilir.\n- **README zenginliği:** Ana sayfadaki README oldukça kısa; mimari, performans rakamları ve istemci dilleri dokümantasyon sitesine dağılmış durumda. Yeni gelenler için tek sayfalık bir genel bakış faydalı olur."
+      },
+      "glossary": [
+        {
+          "term": "Çift taraflı kayıt (double-entry)",
+          "def": "Her finansal işlemin bir hesapta borç, diğerinde alacak olarak eşit tutarla kaydedildiği, toplamların hep dengede kaldığı muhasebe yöntemi."
+        },
+        {
+          "term": "Ledger (defter)",
+          "def": "Finansal işlemlerin ve hesap bakiyelerinin tutulduğu kayıt sistemi; muhasebedeki 'büyük defter' kavramının dijital karşılığı."
+        },
+        {
+          "term": "OLTP",
+          "def": "Çevrimiçi işlem işleme; çok sayıda küçük okuma/yazma işlemini anlık ve tutarlı şekilde yapmaya odaklanan veritabanı kullanım türü."
+        },
+        {
+          "term": "Hot account",
+          "def": "Aynı anda çok sayıda işlemin yazmaya çalıştığı hesap (örn. bir şirketin ana tahsilat hesabı); kilitlenme nedeniyle darboğaz oluşturur."
+        },
+        {
+          "term": "Replika",
+          "def": "Veritabanının başka bir sunucuda tutulan eş kopyası; biri çökerse diğerleri hizmete devam eder."
+        },
+        {
+          "term": "Uzlaşma protokolü (consensus)",
+          "def": "Birden çok sunucunun, bazıları arızalansa bile hangi işlemlerin hangi sırayla kabul edildiği konusunda anlaşmasını sağlayan algoritma."
+        },
+        {
+          "term": "Viewstamped Replication (VSR)",
+          "def": "Paxos ve Raft'a benzer, replikaların ortak bir işlem sırası üzerinde anlaşmasını sağlayan klasik bir uzlaşma protokolü."
+        },
+        {
+          "term": "Statik bellek ayırma",
+          "def": "Programın ihtiyaç duyacağı tüm belleği açılışta bir kez ayırması ve çalışırken yeni bellek istememesi; öngörülebilirlik ve güvenlik sağlar."
+        },
+        {
+          "term": "LSM ağacı",
+          "def": "Yazmaları önce bellekte biriktirip diske sıralı dosyalar halinde aktaran, yazma ağırlıklı işlerde hızlı bir veri saklama yapısı."
+        },
+        {
+          "term": "Deterministik simülasyon testi",
+          "def": "Tüm sistemi, ağ ve disk arızalarını taklit eden kontrollü bir simülatörde çalıştırıp, bulunan hatanın aynı başlangıç değeriyle birebir tekrar üretilebildiği test yöntemi."
+        },
+        {
+          "term": "Assertion",
+          "def": "Kodda 'bu koşul her zaman doğru olmalı' diyen kontrol; koşul bozulursa program hatayı hemen görünür kılar."
+        },
+        {
+          "term": "Batching (toplu işleme)",
+          "def": "Çok sayıda küçük işlemi tek bir istekte birleştirerek ağ ve disk maliyetini işlem başına düşürme."
+        },
+        {
+          "term": "REPL",
+          "def": "Komut yazıp anında sonucunu gördüğünüz etkileşimli komut satırı ortamı."
+        },
+        {
+          "term": "CDC (Change Data Capture)",
+          "def": "Bir veritabanındaki değişiklikleri yakalayıp başka sistemlere gerçek zamanlıya yakın aktarma tekniği."
+        },
+        {
+          "term": "Genel muhasebe (GL)",
+          "def": "ERP sistemlerinde şirketin tüm finansal kayıtlarının hesap planına göre toplandığı ana muhasebe modülü."
+        },
+        {
+          "term": "Zig",
+          "def": "C'ye alternatif olarak tasarlanmış, bellek üzerinde tam kontrol veren, çöp toplayıcısı olmayan modern bir sistem programlama dili."
+        }
+      ]
+    }
+  ]
+}
