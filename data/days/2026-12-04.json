@@ -1,0 +1,325 @@
+{
+  "date": "2026-12-04",
+  "projects": [
+    {
+      "name": "langchain4j/langchain4j",
+      "url": "https://github.com/langchain4j/langchain4j",
+      "stars": "13.5k",
+      "language": "Java",
+      "sections": {
+        "serves": "LangChain4j, **Java dünyasında büyük dil modelleriyle (LLM) uygulama ve ajan geliştirmek için kullanılan açık kaynak kütüphane**. Python'daki LangChain'in birebir kopyası değil; JVM'e özgü bir API ile sıfırdan tasarlanmış.\n\nÇözdüğü problem: Kurumsal yazılımın büyük kısmı hâlâ Java'da (Spring Boot, Quarkus, Jakarta EE) yaşıyor. Bu ekipler yapay zekâ özelliği eklemek istediğinde ya Python servisleri kurmak ya da her sağlayıcının farklı SDK'sıyla boğuşmak zorunda kalıyordu. LangChain4j tek bir API ile şunları sunuyor:\n\n- **20+ model sağlayıcı:** OpenAI, Anthropic, Gemini, Bedrock, Azure OpenAI, Mistral, Ollama...\n- **40+ vektör deposu:** pgvector, Elasticsearch, OpenSearch, Redis, Qdrant, Milvus, MongoDB Atlas...\n- **AI Services:** Bir Java arayüzü (interface) tanımlıyorsun, kütüphane onu LLM çağrısıyla sizin yerinize gerçekleştiriyor. Dönüş tipi düz metin de olabilir, kendi `record` sınıfın da.\n- **RAG, araç çağırma (tools), MCP, bellek, ajan iş akışları, guardrail'ler**\n\nKısacası: \"Java ekibi, Python'a geçmeden yapay zekâ özelliği üretebilsin\" diye var.",
+        "tech": "- **Java 17+ ve arayüz tabanlı tasarım:** En dikkat çekici fikir *AI Services*. `interface Asistan { Fatura cikar(String metin); }` gibi bir arayüz yazıyorsun; kütüphane çalışma anında bir proxy üretip istemi (prompt) kuruyor, modeli çağırıyor ve JSON yanıtını `Fatura` nesnesine çeviriyor. Java geliştiricisine tanıdık gelen, Spring Data repository'lerine benzeyen bir deneyim.\n- **Modüler yapı + BOM:** Çekirdek küçük; her sağlayıcı ve vektör deposu ayrı bir Maven modülü. `langchain4j-bom` sürümleri hizalıyor. Böylece sadece kullandığın entegrasyonu projeye ekliyorsun.\n- **Ajan katmanı:** Sıralı, döngüsel, paralel ve koşullu iş akışları; denetçi (supervisor) ajanlar; insan onayı (human-in-the-loop) adımları; A2A protokolü desteği ve **duraklatılıp kalıcı hale getirilip sonra devam ettirilebilen** çalıştırmalar. Uzun süren kurumsal süreçler için önemli.\n- **Araçlar ve MCP:** Model, `@Tool` ile işaretlenmiş Java metotlarını ya da MCP sunucularının araçlarını çağırabiliyor. Bu, mevcut servis katmanını yapay zekâya açmanın en kısa yolu.\n- **Guardrail ve test:** Girdi/çıktı kontrolleri, araç çağrısı doğrulama, sahte (mock) modellerle birim test ve \"model hakem\" (LLM-as-judge) kontrolleri.\n- **Gözlemlenebilirlik:** Model, araç ve RAG olaylarını dinleyen listener'lar ve Micrometer metrikleri — üretim ortamı izleme araçlarına doğrudan bağlanıyor.\n- **Çerçeve entegrasyonları:** Quarkus eklentisi, Spring Boot 3.5+/4 starter'ları, Helidon, Micronaut, Jakarta EE CDI ve Kotlin coroutine desteği.\n\nYaklaşık üç haftada bir yeni sürüm çıkıyor; deneysel API'ler `@Experimental` ile açıkça işaretleniyor.",
+        "why": "- **Kurumsal yapay zekâ dalgası Java'ya ulaştı:** 2026'da ajanlar artık deneme değil, üretim konusu. Bankalar, sigorta şirketleri, ERP üreticileri gibi Java ağırlıklı kurumlar kendi yığınlarından çıkmadan ajan kurmak istiyor.\n- **Büyük projelerin altyapısı oldu:** Apache Camel, Camunda, Kestra ve WildFly gibi projeler LangChain4j'yi sürümlerinde kullanıyor. Bu, \"denenmiş ve güvenilir\" sinyali veriyor.\n- **Microsoft'un ücretsiz kursu:** \"LangChain4j for Beginners\" kursu yeni bir öğrenci kitlesi getiriyor.\n- **Ajan özelliklerinin olgunlaşması:** Duraklatılabilir ajan çalıştırmaları, A2A ve MCP desteği gibi son eklemeler, kütüphaneyi \"LLM sarmalayıcısı\" olmaktan çıkarıp ciddi bir ajan çatısına dönüştürdü.\n\n**Kime hitap ediyor?** Spring Boot / Quarkus ile çalışan backend ekipleri; mevcut iş servislerini sohbet arayüzüne veya ajanlara açmak isteyen kurumsal geliştiriciler. **ERP / IFS / Oracle dünyası açısından** da ilginç: Oracle veritabanına bağlanan Java orta katmanlarına doğal dil sorgulama, belge çıkarma (fatura, irsaliye) ya da destek asistanı eklemek için en kestirme yollardan biri.",
+        "evolve": "- **Kurumsal veri kaynağı bağlayıcıları:** JDBC üzerinden şemaları otomatik tanıyan, Oracle/PL-SQL paketlerini `@Tool` olarak sunan hazır modüller ERP entegrasyonlarını çok hızlandırırdı.\n- **Daha iyi hata ayıklama arayüzü:** Ajan akışlarını, araç çağrılarını ve token tüketimini görsel olarak gösteren bir geliştirici paneli eksik; şu an bu iş harici izleme araçlarına bırakılmış.\n- **Maliyet ve kota yönetimi:** Çok kiracılı (multi-tenant) kurumsal uygulamalarda kullanıcı/departman bazlı bütçe sınırları yerleşik olarak gelebilir.\n- **Sürüm kararlılığı:** Üç haftalık yayın döngüsü hızlı ama kurumsal ekipler uzun süreli destek (LTS) sürümü bekler; 770 açık issue da bakım yükünün büyüdüğünü gösteriyor.\n- **Dokümantasyonun derinleşmesi:** Özellikle ajan katmanında gerçek dünya örnekleri (onay akışlı satın alma, müşteri destek botu vb.) benimsemeyi hızlandırır."
+      },
+      "glossary": [
+        {
+          "term": "LLM (Büyük Dil Modeli)",
+          "def": "Çok büyük metin verisiyle eğitilmiş, insan dilini anlayıp üretebilen yapay zekâ modeli; ChatGPT veya Claude bunun örnekleridir."
+        },
+        {
+          "term": "JVM",
+          "def": "Java Sanal Makinesi; Java, Kotlin gibi dillerde yazılmış programları çalıştıran ortam."
+        },
+        {
+          "term": "Interface (Arayüz)",
+          "def": "Java'da bir sınıfın hangi metotlara sahip olacağını tanımlayan, ama nasıl çalışacağını söylemeyen sözleşme."
+        },
+        {
+          "term": "Proxy",
+          "def": "Gerçek nesnenin yerine geçip çağrıları araya girerek işleyen ara nesne; burada arayüz çağrılarını LLM isteğine çevirir."
+        },
+        {
+          "term": "RAG",
+          "def": "Retrieval-Augmented Generation; modelin cevap vermeden önce ilgili belgeleri bir veri kaynağından bulup bağlam olarak kullanması."
+        },
+        {
+          "term": "Vektör deposu",
+          "def": "Metinlerin anlamını temsil eden sayı dizilerini (vektörleri) saklayıp benzerlik araması yapan veritabanı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin harici araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "A2A",
+          "def": "Agent-to-Agent; farklı yapay zekâ ajanlarının birbirleriyle standart bir biçimde haberleşmesini sağlayan protokol."
+        },
+        {
+          "term": "Guardrail",
+          "def": "Modelin girdi ve çıktılarını kontrol eden, istenmeyen ya da hatalı içeriği engelleyen güvenlik kuralları."
+        },
+        {
+          "term": "Human-in-the-loop",
+          "def": "Otomatik bir sürecin kritik adımlarında insan onayı veya müdahalesi beklenmesi."
+        },
+        {
+          "term": "Maven / BOM",
+          "def": "Maven Java projelerinde bağımlılık yönetim aracıdır; BOM (Bill of Materials) birlikte kullanılan modüllerin uyumlu sürümlerini tek yerden belirler."
+        },
+        {
+          "term": "Spring Boot / Quarkus",
+          "def": "Java'da web servisi ve kurumsal uygulama geliştirmeyi hızlandıran popüler çatılar (framework)."
+        },
+        {
+          "term": "Micrometer",
+          "def": "Java uygulamalarından performans ölçümleri (metrik) toplayıp Prometheus gibi izleme sistemlerine aktaran kütüphane."
+        },
+        {
+          "term": "LLM-as-judge",
+          "def": "Bir modelin ürettiği cevabın kalitesini başka bir modelin değerlendirmesi yöntemi."
+        },
+        {
+          "term": "Multi-tenant",
+          "def": "Tek bir uygulama kurulumunun, verileri birbirinden ayrı birden çok müşteri ya da birime hizmet vermesi."
+        },
+        {
+          "term": "LTS",
+          "def": "Long-Term Support; uzun süre güvenlik ve hata düzeltmesi alacağı garanti edilen kararlı sürüm."
+        }
+      ]
+    },
+    {
+      "name": "czlonkowski/n8n-skills",
+      "url": "https://github.com/czlonkowski/n8n-skills",
+      "stars": "6.8k",
+      "language": "Markdown / Shell",
+      "sections": {
+        "serves": "n8n-skills, **Claude Code (ve diğer SKILL.md destekleyen ajanlar) için n8n iş akışı kurma uzmanlığı paketleyen bir beceri (skill) koleksiyonu**. n8n, sürükle-bırak ile otomasyon akışları kurduğun açık kaynak bir iş akışı aracı (Zapier'in kendi sunucunda çalışan versiyonu gibi düşünebilirsin).\n\nÇözdüğü problem: Yapay zekâ ajanlarına \"bana şu otomasyonu n8n'de kur\" dediğinde, model n8n'in ifade sözdizimini, düğüm (node) ayarlarının birbirine bağımlılığını ya da Code düğümündeki Python kısıtlarını bilmediği için **çalışmayan akışlar** üretiyordu. Bu paket, ayrı bir proje olan **n8n-mcp** sunucusuyla birlikte çalışarak ajana n8n'i \"öğretiyor\":\n\n- 14 uzman beceri: ifade sözdizimi, doğrulama hatalarını okuma, düğüm yapılandırma, JavaScript/Python Code düğümleri, hata yönetimi, alt akışlar, AI Agent düğümleri, çoklu n8n örneği yönetimi...\n- Bir **self-hosting** becerisi: Boş bir Linux sunucuya Docker Compose + Caddy ile n8n kurulumu\n- Bir **yönlendirici (router)** beceri ve araç çağrısı öncesi/sonrası çalışan **hook**'lar\n\nKısacası: Üretkenlik otomasyonunu \"sohbetle\" kurmak isteyenler için ajanı n8n uzmanına çeviren bir eğitim paketi.",
+        "tech": "- **SKILL.md tabanlı içerik:** Çekirdek, Markdown dosyalarından oluşuyor. Her beceri, açıklaması kullanıcının isteğiyle eşleştiğinde otomatik yükleniyor — bağlam penceresi gereksiz bilgiyle dolmuyor.\n- **n8n-mcp ile iş bölümü:** MCP sunucusu *araçları* (düğüm arama, akış oluşturma, doğrulama) sağlıyor; beceriler ise *hangi aracı, hangi sırayla, hangi parametre formatıyla* kullanacağını öğretiyor. Bilgi ile eylem ayrılmış.\n- **Zorlama (enforcement) katmanı — asıl yenilik:** Beceriler sadece açıklama eşleşmesine güvenmiyor:\n  - Oturum başında ve bağlam sıkıştırma (compaction) sonrasında yeniden yüklenen bir **router beceri**\n  - Yüksek etkili MCP çağrılarından (akış oluştur/güncelle) önce hatırlatma gösteren **PreToolUse hook**'ları; Code ve HTTP Request düğümlerinde gerekçe notu eksikse uyarıyorlar\n  - `validate_workflow` sonrası kalan riskleri gösteren **PostToolUse hook**\n  - Hook'lar **fail-open**: Hata olursa araç çağrısını asla engellemiyor\n- **\"Önce yerel düğüm\" felsefesi:** Ajan, her şeyi Code düğümüyle çözmek yerine n8n'in 525+ hazır düğümünü tercih etmeye yönlendiriliyor; bu da bakımı kolay akışlar demek.\n- **Değerlendirme (eval) seti:** Her beceri için en az üç test senaryosu var — becerilerin gerçekten işe yarayıp yaramadığı ölçülüyor.\n- **Çoklu dağıtım:** Claude Code eklentisi, Claude.ai'ye zip yükleme, ChatGPT ve diğer SKILL.md uyumlu ortamlar için `.skill` dosyaları. MIT lisanslı.",
+        "why": "- **\"Skills\" ekosisteminin patlaması:** Son aylarda trending'in büyük kısmı ajan becerilerinden oluşuyor. n8n-skills bu dalganın **dikey (alan uzmanlığı) örneklerinden** biri ve n8n'in devasa kullanıcı tabanına dokunuyor.\n- **n8n'in ajan çağına geçişi:** n8n artık kendi AI Agent düğümlerine sahip; insanlar hem \"ajanla akış kur\" hem de \"akış içinde ajan çalıştır\" senaryolarını deniyor.\n- **Kanıtlanmış ikili:** n8n-mcp zaten popüler bir MCP sunucusu; aynı yazarın beceri paketi doğal tamamlayıcı oldu.\n- **Hook ile zorlama fikri:** Becerilerin bazen hiç tetiklenmemesi bilinen bir sorun. Karar anlarında devreye giren hook tasarımı, diğer beceri yazarlarına da örnek olacak bir desen.\n\n**Kime hitap ediyor?** Süreç otomasyonu yapan operasyon ekipleri, kendi sunucusunda n8n çalıştıran KOBİ'ler ve danışmanlar, ERP verisini (sipariş, stok, fatura) e-posta/Slack/tablo gibi sistemlere taşıyan entegrasyon geliştiricileri.",
+        "evolve": "- **Kurumsal sistem becerileri:** SAP, IFS, Oracle EBS gibi ERP'lerin REST/SOAP API'leri ve veritabanı düğümleri için özel beceriler, ERP entegrasyonu yapanlar için büyük kazanç olurdu.\n- **Akış testleri:** Ajanın kurduğu akışı örnek verilerle otomatik çalıştırıp çıktıyı doğrulayan bir \"test becerisi\" eksik; şu an doğrulama daha çok yapısal.\n- **Sürüm yükseltme rehberi:** n8n sürümleri arasında kırılan düğümleri tespit edip akışları güncelleyen bir göç (migration) becerisi faydalı olurdu.\n- **Güvenlik denetimi:** Kimlik bilgilerinin akış içine gömülmesi, herkese açık webhook'lar gibi riskleri tarayan bir denetim becerisi.\n- **Bağımlılık riski:** Paket n8n-mcp'ye sıkı bağlı; MCP sunucusu olmadan değeri sınırlı. Ayrıca README'deki danışmanlık tanıtımı, projenin ticari bir vitrin olduğunu da hatırlatıyor."
+      },
+      "glossary": [
+        {
+          "term": "n8n",
+          "def": "Uygulamaları birbirine bağlayan otomasyon akışlarını görsel olarak kurmaya yarayan, kendi sunucunda da çalıştırılabilen açık kaynak araç."
+        },
+        {
+          "term": "Skill (Beceri)",
+          "def": "Bir yapay zekâ ajanına belirli bir konuda talimat ve örnekler veren, gerektiğinde otomatik yüklenen paketlenmiş bilgi dosyası."
+        },
+        {
+          "term": "SKILL.md",
+          "def": "Ajan becerilerini tanımlamak için kullanılan, açıklama ve talimatları içeren standart Markdown dosyası."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "Yapay zekâ modeline Model Context Protocol üzerinden araçlar ve veri sağlayan servis."
+        },
+        {
+          "term": "Node (Düğüm)",
+          "def": "n8n akışındaki her bir adım; örneğin e-posta gönderme, HTTP isteği yapma veya veriyi dönüştürme."
+        },
+        {
+          "term": "Hook",
+          "def": "Belirli bir olay gerçekleştiğinde (örneğin bir araç çağrılmadan önce) otomatik çalışan küçük betik."
+        },
+        {
+          "term": "PreToolUse / PostToolUse",
+          "def": "Claude Code'da bir araç çağrısından hemen önce ve hemen sonra tetiklenen hook türleri."
+        },
+        {
+          "term": "Fail-open",
+          "def": "Bir kontrol mekanizması hata verdiğinde işlemi durdurmak yerine geçişe izin vermesi."
+        },
+        {
+          "term": "Bağlam penceresi",
+          "def": "Modelin tek seferde dikkate alabildiği toplam metin miktarı."
+        },
+        {
+          "term": "Compaction (Bağlam sıkıştırma)",
+          "def": "Uzun sohbetlerde bağlam penceresi dolunca eski kısımların özetlenip kısaltılması."
+        },
+        {
+          "term": "Self-hosting",
+          "def": "Bir yazılımı bulut servisi olarak kullanmak yerine kendi sunucunda kurup çalıştırmak."
+        },
+        {
+          "term": "Docker Compose",
+          "def": "Birden fazla konteyneri tek bir yapılandırma dosyasıyla birlikte tanımlayıp çalıştırmaya yarayan araç."
+        },
+        {
+          "term": "Caddy",
+          "def": "Otomatik HTTPS sertifikası alabilen, kurulumu kolay bir web sunucusu ve ters vekil (reverse proxy)."
+        },
+        {
+          "term": "Webhook",
+          "def": "Bir sistemde olay olduğunda başka bir sisteme otomatik HTTP isteği göndererek haber verme yöntemi."
+        },
+        {
+          "term": "Eval (Değerlendirme)",
+          "def": "Bir yapay zekâ bileşeninin beklenen davranışı gösterip göstermediğini ölçen test senaryoları."
+        }
+      ]
+    },
+    {
+      "name": "keycloak/keycloak",
+      "url": "https://github.com/keycloak/keycloak",
+      "stars": "38.2k",
+      "language": "Java",
+      "sections": {
+        "serves": "Keycloak, **açık kaynak kimlik ve erişim yönetimi (IAM) sunucusu**. Uygulamalarına giriş ekranı, kullanıcı yönetimi, tek oturum açma (SSO) ve yetkilendirme eklemek istediğinde bunları sıfırdan yazmak yerine Keycloak'a devrediyorsun.\n\nÇözdüğü problem: Her uygulamanın kendi kullanıcı tablosunu, şifre sıfırlama akışını, iki faktörlü doğrulamasını yazması hem zaman kaybı hem de güvenlik riski. Keycloak bunları merkezileştiriyor:\n\n- **Tek oturum açma (SSO):** Bir kez giriş yap, şirketteki tüm uygulamalara eriş\n- **Standart protokoller:** OpenID Connect, OAuth 2.0 ve SAML\n- **Kullanıcı federasyonu:** Mevcut LDAP / Active Directory kullanıcılarını taşımadan kullanma\n- **Güçlü doğrulama:** İki faktör (OTP), WebAuthn / passkey\n- **İnce taneli yetkilendirme:** Rol, grup ve politika tabanlı erişim kuralları\n- **Sosyal giriş ve kimlik aracılığı:** Google, GitHub ya da kurumsal başka bir kimlik sağlayıcıyla giriş\n\nKısacası: Auth0 / Okta gibi ticari servislerin kendi sunucunda çalışan, ücretsiz ve olgun alternatifi.",
+        "tech": "- **Java + Quarkus:** Keycloak eskiden WildFly uygulama sunucusu üzerinde çalışıyordu; birkaç yıl önce **Quarkus**'a taşındı. Sonuç: çok daha hızlı açılış, daha az bellek ve konteyner dostu yapı. `bin/kc.sh start-dev` ile saniyeler içinde ayağa kalkıyor.\n- **Build-time optimizasyonu:** Quarkus sayesinde yapılandırmanın bir kısmı derleme aşamasında sabitleniyor (`kc.sh build`); üretimde başlangıç maliyeti düşüyor.\n- **İlişkisel veritabanı:** Kullanıcılar, oturumlar ve yapılandırma PostgreSQL, MySQL, Oracle, MSSQL gibi veritabanlarında tutuluyor. Oturum önbelleği için Infinispan kullanılıyor; birden çok veri merkezine yayılan kurulumlar destekleniyor.\n- **Realm modeli:** Her \"realm\" kendi kullanıcıları, istemcileri ve kurallarıyla izole bir kiracı gibi davranıyor — tek kurulumla birçok şirket ya da ortam yönetilebiliyor.\n- **Genişletilebilirlik (SPI):** Özel doğrulama adımları, kullanıcı depoları ya da tema eklemek için Java tabanlı Service Provider Interface'ler var. Giriş sayfaları temalarla tamamen özelleştirilebiliyor.\n- **Kubernetes operatörü:** Kubernetes/OpenShift üzerinde kurulum, ölçekleme ve güncellemeyi otomatikleştiren resmi operatör.\n- **CNCF projesi ve Apache 2.0 lisansı:** Bağımsız bir vakıf çatısı altında, tedarikçi bağımlılığı riski düşük.",
+        "why": "- **Ajan çağında kimlik yeniden gündemde:** Yapay zekâ ajanları kullanıcı adına API çağırmaya başladıkça \"bu ajan kim adına, hangi yetkiyle çalışıyor?\" sorusu kritik hale geldi. MCP'nin yetkilendirme modeli OAuth 2.1'e dayanıyor ve Keycloak, MCP sunucularını korumak için en sık önerilen kendi-sunucunda-çalışan kimlik sağlayıcılarından biri.\n- **SaaS kimlik maliyetleri:** Ticari kimlik servislerinin kullanıcı başı fiyatlandırması büyüdükçe şirketler açık kaynak alternatiflere yöneliyor.\n- **Veri egemenliği:** KVKK / GDPR gibi düzenlemeler, kullanıcı verisinin kurum içinde tutulmasını cazip kılıyor.\n- **Olgunluk:** 33 bine yakın commit, devasa topluluk ve kurumsal ürünlerde (Red Hat build of Keycloak) kullanım, \"güvenle seçilebilir\" algısı yaratıyor.\n\n**Kime hitap ediyor?** Birden çok iç uygulamayı tek girişte toplamak isteyen kurumsal BT ekipleri, mikroservis mimarisi kuran backend geliştiricileri, ve ERP portallarını (tedarikçi / müşteri portalları) Active Directory ile entegre etmek isteyen ekipler.",
+        "evolve": "- **Ajan kimlikleri için birinci sınıf destek:** Yapay zekâ ajanlarına kısa ömürlü, kapsamı daraltılmış, \"kim adına\" bilgisini taşıyan token'lar vermek için hazır akışlar ve yönetim ekranları büyük fırsat.\n- **Yönetim arayüzü sadeleştirmesi:** Keycloak güçlü ama öğrenme eğrisi dik; yeni başlayanlar için sihirbazlar ve hazır şablonlar (\"B2B portal\", \"iç uygulama SSO\") benimsemeyi hızlandırır.\n- **Yapılandırmanın kod olarak yönetimi:** Realm ayarlarını Git'te tutup ortamlar arası farkları gösteren yerleşik bir araç, şu an topluluk araçlarına bırakılmış bir eksik.\n- **Gözlemlenebilirlik ve denetim:** Şüpheli giriş tespiti, risk tabanlı doğrulama ve hazır güvenlik panoları kurumsal güvenlik ekiplerinin isteği.\n- **Bakım yükü:** ~3 bin açık issue, projenin ölçeğini ve katkıcı ihtiyacını gösteriyor."
+      },
+      "glossary": [
+        {
+          "term": "IAM (Kimlik ve Erişim Yönetimi)",
+          "def": "Kullanıcıların kim olduğunu doğrulayan ve neye erişebileceklerini yöneten sistemlerin genel adı."
+        },
+        {
+          "term": "SSO (Tek Oturum Açma)",
+          "def": "Kullanıcının bir kez giriş yaparak birden çok uygulamaya tekrar şifre girmeden erişebilmesi."
+        },
+        {
+          "term": "OpenID Connect (OIDC)",
+          "def": "OAuth 2.0 üzerine kurulu, kullanıcının kimliğini uygulamalara standart biçimde bildiren protokol."
+        },
+        {
+          "term": "OAuth 2.0",
+          "def": "Bir uygulamanın, kullanıcının şifresini görmeden onun adına başka bir servise sınırlı erişim almasını sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "SAML",
+          "def": "Özellikle kurumsal sistemlerde kullanılan, XML tabanlı eski ama yaygın tek oturum açma standardı."
+        },
+        {
+          "term": "LDAP / Active Directory",
+          "def": "Kurumlarda kullanıcı ve grup bilgilerini merkezi olarak tutan dizin servisleri; Active Directory Microsoft'un ürünüdür."
+        },
+        {
+          "term": "Federasyon",
+          "def": "Kullanıcıları başka bir sistemde (ör. LDAP) tutmaya devam edip kimlik doğrulamayı oradan yapma."
+        },
+        {
+          "term": "OTP",
+          "def": "One-Time Password; telefondaki uygulamanın ürettiği, kısa süre geçerli tek kullanımlık doğrulama kodu."
+        },
+        {
+          "term": "WebAuthn / Passkey",
+          "def": "Şifre yerine cihazdaki parmak izi, yüz tanıma veya güvenlik anahtarıyla giriş yapmayı sağlayan web standardı."
+        },
+        {
+          "term": "Quarkus",
+          "def": "Hızlı açılış ve düşük bellek kullanımı için tasarlanmış, konteyner odaklı modern Java çatısı."
+        },
+        {
+          "term": "Infinispan",
+          "def": "Verileri bellekte tutup birden çok sunucu arasında paylaşan dağıtık önbellek sistemi."
+        },
+        {
+          "term": "Realm",
+          "def": "Keycloak'ta kendi kullanıcıları, uygulamaları ve ayarları olan, diğerlerinden izole yönetim alanı."
+        },
+        {
+          "term": "SPI (Service Provider Interface)",
+          "def": "Bir yazılıma kendi kodunla yeni davranışlar eklemeni sağlayan genişletme noktaları."
+        },
+        {
+          "term": "Kubernetes operatörü",
+          "def": "Bir uygulamanın Kubernetes üzerinde kurulum, güncelleme ve bakım işlerini otomatikleştiren özel denetleyici."
+        },
+        {
+          "term": "CNCF",
+          "def": "Cloud Native Computing Foundation; Kubernetes gibi bulut yerlisi açık kaynak projelere ev sahipliği yapan vakıf."
+        },
+        {
+          "term": "Token",
+          "def": "Kimlik doğrulama sonrası verilen, belirli süre ve yetkiler için geçerli dijital erişim anahtarı."
+        },
+        {
+          "term": "KVKK / GDPR",
+          "def": "Türkiye'nin ve Avrupa Birliği'nin kişisel verilerin korunmasını düzenleyen yasaları."
+        }
+      ]
+    },
+    {
+      "name": "jiwoochris/artex-global",
+      "url": "https://github.com/jiwoochris/artex-global",
+      "stars": "5.9k",
+      "language": "Go",
+      "sections": {
+        "serves": "ARTEX Global Edition, **büyük dil modeli ajanlarıyla çalışan otonom bir sızma testi (penetration testing) sisteminin yerelleştirilmiş çatalı (fork)**. Asıl proje Çinli açık kaynak Autumn-27/ARTEX; bu sürüm Kore merkezli geliştiriciler tarafından İngilizce öncelikli hale getirilmiş, arayüze Korece, Çince, İspanyolca ve Japonca seçenekleri eklenmiş.\n\nNe işe yarıyor: Yetkili bir güvenlik ekibi, sahibi olduğu ya da yazılı izin aldığı bir hedef tanımlıyor; birden çok yapay zekâ ajanı bu hedefi adımlara bölüp gerçek araçları çalıştırarak varlıkları ve zafiyetleri bir graf üzerinde kayıt altına alıyor.\n\n**Önemli not:** README, aracın keşiften veri sızdırmaya kadar bir saldırı zincirini az insan müdahalesiyle yürütebildiğini açıkça yazıyor ve Kore basınında üst projenin finans kurumlarındaki veri ihlallerinde kullanıldığına dair haberlere atıf yapıyor (bu iddialar bağımsız olarak doğrulanmadı). Bu yüzden çatal, **savunma ve tespit materyallerini** de beraberinde getiriyor: Sigma ve Suricata kuralları, ATT&CK Navigator katmanı, IoC listesi ve salt-okunur bir sunucu inceleme betiği.\n\nKısacası: Hem kırmızı takım (saldırı simülasyonu) aracı hem de mavi takım (savunma) için \"bu araç size karşı kullanılırsa nasıl fark edersiniz\" rehberi.",
+        "tech": "- **Go backend + gömülü Next.js arayüzü:** Sunucu Go'nun standart `net/http` paketiyle yazılmış; JWT ile oturum, SSE ile canlı akış. Next.js ön yüzü `go:embed` ile **tek ikili dosyaya** gömülüyor — dağıtımı kolay.\n- **PostgreSQL (pgx):** Tüm görevler, bulgular ve graf verisi PostgreSQL'de.\n- **Çift graf mimarisi:** Görevler arasında paylaşılan bir *varlık grafı* (alan adları, servisler, uç noktalar) ve her göreve özel bir *keşif grafı* (hedefler, niyetler, olgular, bulgular). İkisi \"çapa\" (anchor) düğümlerle bağlanıyor. Bu, ajanların yaptığı işi yapılandırılmış bir bilgi tabanına dönüştürüyor.\n- **Olay güdümlü motor:** Graf değiştikçe *planner* ajanı uyanıp yeni \"niyetler\" üretiyor; *worker* ajanlar (varsayılan 3) bunları tek tek yürütüp sonucu grafa geri yazıyor. Planner tek niyet üreticisi olduğu için koordinasyon tek noktada.\n- **Süreçler arası bilgi paylaşımı:** Worker'lar birbirlerinin çalışma izlerini arayabiliyor; aynı keşfi tekrar yapmıyorlar.\n- **Model esnekliği:** Anthropic, OpenAI ya da OpenAI uyumlu herhangi bir uç nokta (yerel modeller dahil).\n- **Güvenlik önlemleri:** İlk kurulumda tek kullanımlık kurulum anahtarı, varsayılan olarak yalnızca `127.0.0.1`'e bağlanma, kısıtlı CORS ve araç çalıştırmadan önce onay kapısı (tool-approval gate).\n- **Lisans:** AGPL-3.0, ek kullanım kısıtları ve sorumluluk reddi ile.",
+        "why": "- **\"Ajan + güvenlik\" kesişimi en sıcak alanlardan biri:** Trending'de son haftalarda bug bounty ve kırmızı takım becerileri sık görülüyor. ARTEX, bunu tek tek komutlardan çıkarıp **çok ajanlı, kalıcı hafızalı bir platform** haline getirmesiyle ayrışıyor.\n- **Üst projeye erişilememesi:** README'ye göre orijinal depo erişilemez durumda; bu da ilgiyi \"erişilebilir kopyaya\" yönlendirmiş olabilir.\n- **Savunma tarafının merakı:** Güvenlik ekipleri, saldırganların kullanabileceği otonom araçları tanımak ve tespit kurallarını test etmek istiyor. Hazır Sigma/Suricata kuralları bu kitle için doğrudan değerli.\n- **Tartışmalı gündem:** Kötüye kullanım haberleri hem merak hem de endişe yaratıyor; yüksek çatal sayısı (4k+) dikkat çekici.\n\n**Kime hitap ediyor?** Yetkili sızma testi yapan güvenlik firmaları, kırmızı/mavi takımlar, SOC analistleri ve yapay zekâ güvenliği araştırmacıları. Sıradan geliştirici için doğrudan kullanım alanı yok; ancak **kendi sistemlerini bu tür otonom saldırılara karşı nasıl izleyeceğini** öğrenmek açısından savunma rehberi okunmaya değer.",
+        "evolve": "- **Daha sıkı kapsam denetimi:** Yazılı yetki belgesinin sisteme yüklenmesi, hedeflerin otomatik doğrulanması ve kapsam dışı isteklerin teknik olarak engellenmesi, aracın kötüye kullanımını zorlaştırırdı.\n- **Denetim izi (audit log):** Her ajan eyleminin değiştirilemez şekilde kaydedilmesi, hem yasal hem de kurumsal güvence sağlar.\n- **Savunma tarafının otomasyonu:** Mevcut tespit kurallarını, aracın kendi test çalıştırmalarıyla otomatik doğrulayan bir \"mor takım\" (purple team) modu en değerli yön olabilir.\n- **Raporlama:** Bulguları CVSS puanları ve düzeltme önerileriyle standart rapor formatlarına aktarmak, ticari kullanımı kolaylaştırır.\n- **Etik ve hukuki risk:** Otonom saldırı araçlarının açık kaynak olarak yayılması sektörde tartışma konusu; projenin sürdürülebilirliği büyük ölçüde bu tartışmanın nereye gideceğine bağlı."
+      },
+      "glossary": [
+        {
+          "term": "Sızma testi (Penetration testing)",
+          "def": "Bir sistemin güvenlik açıklarını, izin alınarak gerçek bir saldırganın yöntemleriyle test etme işi."
+        },
+        {
+          "term": "Fork (Çatal)",
+          "def": "Bir açık kaynak projenin kopyalanıp bağımsız olarak geliştirilmeye devam edilen versiyonu."
+        },
+        {
+          "term": "Kırmızı takım / Mavi takım",
+          "def": "Kırmızı takım saldırganı taklit ederek sistemleri test eder; mavi takım saldırıları tespit edip savunur."
+        },
+        {
+          "term": "Mor takım (Purple team)",
+          "def": "Kırmızı ve mavi takımın birlikte çalışarak saldırı tekniklerine karşı tespit yeteneklerini doğruladığı yaklaşım."
+        },
+        {
+          "term": "Sigma kuralları",
+          "def": "Şüpheli olayları log kayıtlarında tespit etmek için kullanılan, farklı güvenlik araçlarına çevrilebilen standart kural formatı."
+        },
+        {
+          "term": "Suricata",
+          "def": "Ağ trafiğini inceleyip saldırı belirtilerini tespit eden açık kaynak saldırı tespit sistemi."
+        },
+        {
+          "term": "MITRE ATT&CK",
+          "def": "Saldırganların kullandığı taktik ve teknikleri sınıflandıran, güvenlik dünyasında ortak dil olan bilgi tabanı."
+        },
+        {
+          "term": "IoC (Indicator of Compromise)",
+          "def": "Bir sistemin ele geçirildiğine işaret eden iz; örneğin şüpheli IP adresi, dosya özeti veya alan adı."
+        },
+        {
+          "term": "MISP",
+          "def": "Güvenlik ekiplerinin tehdit bilgilerini paylaşmak için kullandığı açık kaynak platform."
+        },
+        {
+          "term": "SOC",
+          "def": "Security Operations Center; bir kurumun güvenlik olaylarını 7/24 izleyen ekip veya merkez."
+        },
+        {
+          "term": "Go (Golang)",
+          "def": "Google'ın geliştirdiği, hızlı derlenen ve tek dosyalık program üretmeye uygun programlama dili."
+        },
+        {
+          "term": "go:embed",
+          "def": "Go'da dosyaları (ör. web arayüzü) derleme sırasında programın içine gömmeyi sağlayan özellik."
+        },
+        {
+          "term": "JWT",
+          "def": "JSON Web Token; kullanıcı oturum bilgisini imzalı ve taşınabilir bir biçimde tutan token formatı."
+        },
+        {
+          "term": "SSE (Server-Sent Events)",
+          "def": "Sunucunun tarayıcıya tek yönlü ve sürekli olarak canlı veri göndermesini sağlayan web teknolojisi."
+        },
+        {
+          "term": "CORS",
+          "def": "Bir web sayfasının hangi başka alan adlarına istek atabileceğini kontrol eden tarayıcı güvenlik mekanizması."
+        },
+        {
+          "term": "Graf (Graph)",
+          "def": "Varlıkları düğümler, aralarındaki ilişkileri bağlantılar olarak tutan veri yapısı."
+        },
+        {
+          "term": "CVSS",
+          "def": "Bir güvenlik açığının ciddiyetini 0-10 arası puanlayan standart değerlendirme sistemi."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Yazılımı ağ üzerinden hizmet olarak sunanların da değiştirdikleri kaynak kodu paylaşmasını zorunlu kılan açık kaynak lisans."
+        }
+      ]
+    }
+  ]
+}
