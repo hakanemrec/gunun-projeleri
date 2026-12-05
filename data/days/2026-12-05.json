@@ -1,0 +1,405 @@
+{
+  "date": "2026-12-05",
+  "projects": [
+    {
+      "name": "andrewyng/openworker",
+      "url": "https://github.com/andrewyng/openworker",
+      "stars": "20.5k",
+      "language": "Python",
+      "sections": {
+        "serves": "OpenWorker, **bilgisayarında yerel olarak çalışan bir yapay zekâ \"iş arkadaşı\" (AI coworker)** ve bu tür uygulamaları kendin kurabilmen için bir **Harness SDK**'sı. Proje, Andrew Ng'nin ekibinden çıkıyor ve ilk olarak aisuite kütüphanesinin içinde geliştirilip sonra kendi deposuna taşınmış.\n\nÇözdüğü problem: \"Ajan\" denen araçların çoğu ya sadece kod yazıyor ya da tamamen bulutta çalışıyor; dosyalarına, takvimine, Slack'ine dokunan ama **ne yaptığını denetleyebildiğin** bir masaüstü asistanı az. OpenWorker şunları vaat ediyor:\n\n- **Araştırma ve doküman üretimi:** Bir isteği brife, düzenli bir klasöre ya da incelenmiş bir PR'a dönüştürme\n- **25+ bağlayıcı (connector):** GitHub, Slack, e-posta, takvim; eksik olanlar MCP ile eklenebiliyor\n- **Slack'ten görev devri:** Slack'te uygulamayı etiketliyorsun, iş senin masaüstünde çalışıyor, yanıt thread'e dönüyor\n- **Zamanlanmış görevler:** Tekrarlayan işler, incelenebilir dökümlerle (transcript)\n- **Model seçimi serbest:** OpenAI, Anthropic, Gemini, OpenRouter ya da Ollama / LM Studio / llama.cpp / vLLM ile tamamen yerel model\n\nKısacası: \"Ajan bilgisayarımda çalışsın, anahtarlarım bende kalsın, ama her riskli adımı ben onaylayayım\" diyenler için.",
+        "tech": "Proje üç katmanlı ve **her katmanda farklı bir dil** kullanıyor — bu bilinçli bir seçim:\n\n- **Python ajan sunucusu (`coworker/`):** Ajan motoru, model sağlayıcıları, bağlayıcılar, MCP istemcisi, bellek ve otomasyonlar burada. Yerelde 8765 portunda çalışıyor. Python seçimi mantıklı: LLM ekosisteminin (aisuite dahil) ana dili, bağlayıcı yazmak hızlı.\n- **Rust çalışma zamanı (`harness/`):** Ajan döngüsü, araç çağrıları, onaylar, akış (streaming) ve **kalıcı oturumlar** için gömülebilir bir motor. Üzerine TypeScript SDK'sı (`@openworkerai/harness-sdk`, npm) inşa edilmiş. Yani masaüstü uygulamasını çalıştıran altyapı, başkalarının kendi ajan uygulamalarını yazması için de paketlenmiş.\n- **React + Tauri arayüzü (`surfaces/gui/`):** Tauri, Electron'a göre çok daha hafif bir masaüstü kabuğu; burada ayrıca Python sunucusunu başlatıp izleyen \"süpervizör\" görevi görüyor.\n- **Rust STT yan servisi (`stt/`):** Sesli komut için ayrı bir konuşmadan-metne süreci.\n\n**Yönetişim (governance) tasarımı** projenin asıl farkı:\n\n- Onay kapıları varsayılan olarak açık; bazı tehlikeli işlemler **otomatik onay modunda bile** insana soruluyor\n- Onaylanan işlemler kalıcı kurallara / izin listelerine dönüşebiliyor\n- Otomatik modda rutin işleri bir **gözden geçiren (reviewer) model** onaylıyor, emin olmadıklarını insana yükseltiyor; art arda retlerde bir **devre kesici (circuit breaker)** onu durduruyor\n- Gözetimsiz çalışmalar kendi isteklerini asla onaylamıyor, bir gelen kutusunda insanı bekliyor\n- Her araç çağrısı, onay kaynağıyla birlikte kaydediliyor\n- **Sandbox:** NVIDIA OpenShell, macOS'un yerleşik sandbox'ı ve Windows'ta gizli bir yerel hesap; komutlar yalnızca oturumun klasörlerini görebiliyor\n\nGizlilik tarafında anahtarlar ve konuşmalar yerel bir gizli depoda tutuluyor; tek bulut bileşeni bağlayıcılar için OAuth aracılığı yapan küçük bir servis.",
+        "why": "- **İsim etkisi:** Andrew Ng, yapay zekâ eğitimi dünyasının en tanınan isimlerinden. Onun ekibinden gelen açık kaynak bir ajan uygulaması doğal olarak büyük ilgi çekiyor; depo kısa sürede 20k yıldızı geçti ve bugün de ~300 yıldızla trend listesinin üst sıralarında.\n- **Zamanlama:** 2026 sonu, \"masaüstü ajanı\" kategorisinin kızıştığı dönem. Ticari ürünlere karşı **MIT lisanslı, model bağımsız ve yerel öncelikli** bir alternatif arayan çok kişi var.\n- **Güvenlik kaygısına cevap:** Ajanların dosya silmesi, istem enjeksiyonu (prompt injection) ile yanlış iş yapması gibi korkular yaygın. OpenWorker'ın onay kapıları, reviewer model ve sandbox kombinasyonu bu korkuya doğrudan hitap ediyor.\n- **İki kitle birden:** Son kullanıcı hazır masaüstü uygulamasını indiriyor; geliştirici ise Harness SDK ile kendi ajan uygulamasını kuruyor. Bu ikili konum depoyu hem ürün hem altyapı olarak ilginç kılıyor.\n- **Kime hitap ediyor:** Bilgi çalışanları, küçük ekipler, kendi modelini (Ollama vb.) kullanmak isteyen gizlilik odaklı kullanıcılar ve ajan uygulaması yazmak isteyen geliştiriciler.",
+        "evolve": "- **Linux desteği:** Şu an macOS (Apple Silicon) ve Windows var; geliştirici kitlesinin önemli kısmı Linux'ta. Tauri bunu kolaylaştırır.\n- **Windows imzalama:** Windows derlemeleri henüz kod imzalı değil, SmartScreen uyarısı çıkıyor. Kurumsal benimseme için bu kritik.\n- **Kurumsal bağlayıcılar:** 25+ bağlayıcı çoğunlukla genel SaaS. ERP dünyası için (ör. IFS, SAP, Oracle) MCP sunucuları eklenirse \"satınalma siparişlerini özetle\", \"PL/SQL paketini incele ve PR aç\" gibi senaryolar mümkün olur; onay kapıları bu tür hassas sistemler için zaten uygun bir zemin.\n- **Ekip modu:** Şu an kişisel bir asistan; ortak politika dosyaları, merkezi denetim kayıtları ve paylaşılan otomasyonlarla takım ürününe dönüşebilir.\n- **Harness SDK ekosistemi:** Rust motorunun Python bağlaması (binding) ve hazır şablonlar gelirse, SDK tek başına ajan çalışma zamanı standardı adaylarından biri olabilir.\n- **Açık konular:** 220 açık issue ve 241 PR, projenin hızına topluluğun yetişemediğini gösteriyor; katkı süreçlerinin olgunlaşması gerekecek."
+      },
+      "glossary": [
+        {
+          "term": "AI coworker (yapay zekâ iş arkadaşı)",
+          "def": "Sadece soru yanıtlamakla kalmayıp dosya düzenleme, araştırma, mesaj atma gibi işleri senin adına adım adım yapan yapay zekâ asistanı."
+        },
+        {
+          "term": "Ajan (agent)",
+          "def": "Bir hedefe ulaşmak için kendi başına plan yapıp araç çağıran, sonuçlara bakıp sonraki adımı seçen yapay zekâ programı."
+        },
+        {
+          "term": "Harness SDK",
+          "def": "Ajan uygulaması yazmak için hazır altyapı: ajan döngüsü, araç çağrıları, onaylar ve oturum kaydı gibi tekrar eden parçaları senin yerine çözen kütüphane."
+        },
+        {
+          "term": "Ajan döngüsü (agent loop)",
+          "def": "Modelin düşünmesi, bir araç çağırması, sonucu okuması ve bunu görev bitene kadar tekrarlaması döngüsü."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ uygulamalarının harici araç ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Bağlayıcı (connector)",
+          "def": "Uygulamanın GitHub, Slack, takvim gibi bir dış servise erişmesini sağlayan entegrasyon modülü."
+        },
+        {
+          "term": "aisuite",
+          "def": "Andrew Ng'nin ekibinin farklı LLM sağlayıcılarını tek bir arayüzle kullanmayı sağlayan Python kütüphanesi."
+        },
+        {
+          "term": "Tauri",
+          "def": "Web teknolojileriyle (HTML/JS) masaüstü uygulaması yapmayı sağlayan, Rust tabanlı ve Electron'dan çok daha hafif bir çatı."
+        },
+        {
+          "term": "Streaming (akış)",
+          "def": "Model yanıtının tamamı bitmeden, üretildikçe parça parça ekrana gönderilmesi."
+        },
+        {
+          "term": "Kalıcı oturum (durable session)",
+          "def": "Uygulama kapansa ya da çökse bile kaldığı yerden devam edebilen, diske kaydedilmiş ajan çalışması."
+        },
+        {
+          "term": "Onay kapısı (approval gate)",
+          "def": "Ajanın riskli bir işlem yapmadan önce durup insandan izin istediği kontrol noktası."
+        },
+        {
+          "term": "Reviewer model",
+          "def": "Otomatik modda ana ajanın isteklerini inceleyip rutin olanları onaylayan, şüphelileri insana yönlendiren ikinci bir yapay zekâ modeli."
+        },
+        {
+          "term": "Devre kesici (circuit breaker)",
+          "def": "Bir şey art arda ters gittiğinde sistemi otomatik olarak durduran güvenlik mekanizması."
+        },
+        {
+          "term": "Sandbox (korumalı alan)",
+          "def": "Programın yalnızca izin verilen dosya ve kaynaklara erişebildiği, sistemin geri kalanından yalıtılmış çalışma ortamı."
+        },
+        {
+          "term": "Ollama",
+          "def": "Açık kaynak dil modellerini kendi bilgisayarında tek komutla indirip çalıştırmayı sağlayan araç."
+        },
+        {
+          "term": "Prompt injection (istem enjeksiyonu)",
+          "def": "Bir web sayfası ya da belgeye gizlenmiş talimatlarla yapay zekâyı kullanıcının istemediği bir şeyi yapmaya kandırma saldırısı."
+        },
+        {
+          "term": "OAuth",
+          "def": "Şifreni paylaşmadan bir uygulamaya başka bir servisteki hesabına sınırlı erişim izni vermeni sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "STT (speech-to-text)",
+          "def": "Konuşmayı yazıya çeviren teknoloji."
+        }
+      ]
+    },
+    {
+      "name": "Infisical/infisical",
+      "url": "https://github.com/Infisical/infisical",
+      "stars": "31.5k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Infisical, **açık kaynak bir güvenlik altyapısı platformu**: uygulama sırlarını (API anahtarları, veritabanı şifreleri), sertifikaları, şifreleme anahtarlarını, ayrıcalıklı erişimi ve son olarak **yapay zekâ ajanlarının erişimini** tek yerden yönetiyor.\n\nÇözdüğü problem: Çoğu ekipte şifreler `.env` dosyalarında, Slack mesajlarında, CI ayarlarında dağınık duruyor; kim neye erişiyor bilinmiyor, şifre değiştirmek kâbus. Infisical bunları şöyle topluyor:\n\n- **Sır yönetimi:** Proje/ortam bazlı panel, sürümleme ve zamanda geri dönme, GitHub/Vercel/AWS'ye senkronizasyon, Kubernetes operatörü\n- **Rotasyon ve dinamik sırlar:** PostgreSQL, MySQL, AWS IAM gibi sistemlerde şifreleri otomatik değiştirme ya da **talep anında kısa ömürlü kimlik bilgisi üretme**\n- **Sır tarama:** Git geçmişinde 140+ tür sızmış sırrı bulan CLI ve commit'i engelleyen pre-commit hook\n- **PKI / sertifikalar:** Dahili CA, Let's Encrypt/DigiCert entegrasyonu, ACME/EST/SCEP ile otomatik yenileme\n- **KMS:** Anahtar oluşturma, döndürme, şifreleme/imzalama, KMIP desteği\n- **PAM:** Veritabanı, SSH, Kubernetes ve Active Directory'ye SSO kimliğiyle **tam zamanında (JIT) erişim**, oturum kaydı\n- **Agent Vault:** Yapay zekâ ajanlarının gerçek şifreyi hiç görmeden servislere erişmesi\n\nKısacası: HashiCorp Vault + sertifika yöneticisi + PAM aracını tek, açık kaynak, modern bir pakette sunmaya çalışıyor.",
+        "tech": "- **TypeScript monorepo:** Ayrı `backend/` ve `frontend/` dizinleri; ana dil TypeScript. Tek dil hem ekip verimliliğini hem de katkı eşiğini düşürüyor.\n- **PostgreSQL merkezli:** Depoda okuma replikası (read replica) için ayrı bir compose dosyası bile var. Sırlar gibi kritik veriler için olgun, işlemsel (transactional) ve yaygın bilinen bir veritabanı seçmek, kendi depolama motorunu yazmaktan çok daha güvenli bir tercih.\n- **WebAssembly RDP çözücü (`wasm/ironrdp-decoder`):** PAM tarafındaki tarayıcıdan uzak masaüstü erişimi için Rust'taki IronRDP'nin WASM'a derlenmiş hali olduğu anlaşılıyor; yani ayrı bir istemci kurmadan tarayıcıda Windows sunucuya bağlanma.\n- **Gözlemlenebilirlik:** Prometheus ve OpenTelemetry yapılandırmaları hazır geliyor; denetim kayıtları dış sağlayıcılara akıtılabiliyor.\n- **Agent Vault mimarisi:** En ilginç fikir burada. Ajan isteğini bir **proxy** üzerinden gönderiyor, proxy gerçek kimlik bilgisini **ağ sınırında** ekliyor. Ajan şifreyi hiç tutmadığı için, istem enjeksiyonuyla kandırılsa bile sızdıramıyor. Erişim paketleri (access bundles), süreli oturumlar ve kendi S3'ünde şifreli oturum kayıtları ile destekleniyor.\n- **Makine kimlikleri:** Kubernetes, AWS, GCP, Azure, OIDC ile kimlik doğrulama — yani sunucuların ve CI işlerinin de statik şifre yerine platform kimliğiyle giriş yapması.\n- **Gateway:** Özel ağlara gelen (inbound) bağlantı açmadan ulaşma; güvenlik duvarında delik açmadan şirket içi veritabanlarını yönetebilme.\n- **Dağıtım:** Docker Compose, Helm, Swarm, CloudFormation, FIPS uyumlu imaj; 9 dilde SDK (Node, Python, Go, Java, .NET, Rust...).\n- **Lisans modeli:** Çekirdek MIT, `ee` dizinleri ticari lisanslı (open-core).",
+        "why": "- **Ajan çağının yeni güvenlik sorusu:** Claude Code, Codex gibi kodlama ajanları artık terminalde çalışıp API anahtarlarına erişiyor. \"Ajana şifre vermeden iş yaptırabilir miyim?\" sorusu 2026'nın en sıcak güvenlik konularından biri ve Agent Vault buna somut bir cevap. Bugünkü ilgi büyük ölçüde bu konumlanmadan geliyor.\n- **Vault alternatifi arayışı:** HashiCorp'un lisans değişikliği ve satın alınma sürecinden sonra pek çok ekip açık kaynak, kolay kurulan bir sır yöneticisi arıyor. Infisical bu boşluğu yıllardır dolduruyor; 31k+ yıldız ve 34 binden fazla commit, olgun ve aktif bir proje olduğunu gösteriyor.\n- **Platform genişlemesi:** Sadece sır yöneticisi olmaktan çıkıp PKI, KMS ve PAM'e uzanması, güvenlik araç sayısını azaltmak isteyen şirketlere çekici geliyor.\n- **Kime hitap ediyor:** DevOps / platform ekipleri, güvenlik ekipleri, uyumluluk (compliance) yükü olan şirketler ve ajanlarını güvenli şekilde üretime almak isteyen yapay zekâ ekipleri.",
+        "evolve": "- **MCP entegrasyonu:** Agent Vault proxy tabanlı; Infisical'ın kendisini bir MCP sunucusu olarak sunması (ör. ajanın \"bu ortam için hangi sırlar tanımlı?\" diye sorabilmesi, ama değerleri görememesi) doğal bir sonraki adım.\n- **Veritabanı kapsamı:** Dinamik sır ve rotasyon PostgreSQL/MySQL odaklı. **Oracle Database** desteğinin derinleşmesi, ERP sistemlerinin (IFS, Oracle EBS) arkasındaki şema şifrelerini ve uygulama kullanıcılarını otomatik döndürmek için çok değerli olur; bu dünyada şifreler genellikle yıllarca değişmeden kalıyor.\n- **Ajan politikaları:** Erişim paketlerine \"sadece okuma\", \"saatte en fazla N istek\", \"şu tablolara dokunamaz\" gibi içerik farkındalıklı kurallar eklenebilir.\n- **Open-core gerilimi:** Önemli özelliklerin `ee` tarafında kalması topluluk tarafında tartışma yaratabilir; hangi özelliğin ücretsiz kalacağının net yol haritası güveni artırır.\n- **Karmaşıklık riski:** Sır + PKI + KMS + PAM + ajan erişimi tek üründe büyük bir yüzey. Küçük ekipler için \"sadece sır yönetimi\" gibi sade bir kurulum profili benimsemeyi kolaylaştırır."
+      },
+      "glossary": [
+        {
+          "term": "Sır (secret)",
+          "def": "API anahtarı, veritabanı şifresi, token gibi uygulamanın çalışması için gereken ama kimsenin görmemesi gereken gizli bilgi."
+        },
+        {
+          "term": "Secrets management (sır yönetimi)",
+          "def": "Bu gizli bilgileri tek, güvenli bir yerde saklama, kimin erişeceğini kontrol etme ve uygulamalara güvenle dağıtma işi."
+        },
+        {
+          "term": "Secret rotation (sır rotasyonu)",
+          "def": "Şifre ve anahtarların düzenli aralıklarla otomatik olarak değiştirilmesi; sızan bir şifrenin ömrünü kısaltır."
+        },
+        {
+          "term": "Dinamik sır (dynamic secret)",
+          "def": "Sabit bir şifre yerine, istendiği anda üretilen ve kısa süre sonra kendiliğinden geçersiz olan kimlik bilgisi."
+        },
+        {
+          "term": "Honey token",
+          "def": "Gerçekmiş gibi görünen sahte bir şifre; biri kullanmaya kalkarsa alarm çalar ve sızıntı fark edilir."
+        },
+        {
+          "term": "Pre-commit hook",
+          "def": "Git'te bir değişiklik kaydedilmeden (commit) hemen önce otomatik çalışan kontrol betiği; burada içinde şifre olan commit'leri engelliyor."
+        },
+        {
+          "term": "PKI (Public Key Infrastructure)",
+          "def": "Dijital sertifikaların üretilmesi, dağıtılması, yenilenmesi ve iptal edilmesini sağlayan altyapı; HTTPS'in temelidir."
+        },
+        {
+          "term": "CA (Certificate Authority)",
+          "def": "Dijital sertifikaları imzalayıp \"bu sunucu gerçekten o\" diye onaylayan güvenilir otorite."
+        },
+        {
+          "term": "ACME",
+          "def": "Let's Encrypt'in de kullandığı, sertifikaların otomatik olarak alınması ve yenilenmesi için standart protokol."
+        },
+        {
+          "term": "KMS (Key Management Service)",
+          "def": "Şifreleme anahtarlarını üreten, saklayan ve onlarla şifreleme/imzalama işlemi yapan servis; anahtar hiçbir zaman dışarı çıkmaz."
+        },
+        {
+          "term": "KMIP",
+          "def": "Depolama cihazları ve veritabanlarının anahtar yönetim sunucusuyla konuşması için kullanılan standart protokol."
+        },
+        {
+          "term": "PAM (Privileged Access Management)",
+          "def": "Sunucu, veritabanı gibi kritik sistemlere yönetici seviyesinde erişimi kontrol eden, kaydeden ve sınırlayan güvenlik yaklaşımı."
+        },
+        {
+          "term": "JIT erişim (just-in-time)",
+          "def": "Kalıcı yetki yerine, sadece ihtiyaç anında ve kısa süreliğine verilen erişim izni."
+        },
+        {
+          "term": "SSO (Single Sign-On)",
+          "def": "Tek bir kurumsal hesapla birçok uygulamaya giriş yapabilme."
+        },
+        {
+          "term": "SCIM",
+          "def": "Şirket dizinindeki kullanıcıların uygulamalara otomatik eklenip çıkarılmasını sağlayan standart."
+        },
+        {
+          "term": "RBAC (Role-Based Access Control)",
+          "def": "Yetkilerin kişilere tek tek değil, \"geliştirici\", \"yönetici\" gibi rollere göre verilmesi."
+        },
+        {
+          "term": "Proxy",
+          "def": "İstemci ile hedef servis arasında duran ve istekleri aktarırken üzerinde değişiklik yapabilen aracı sunucu."
+        },
+        {
+          "term": "Makine kimliği (machine identity)",
+          "def": "İnsan yerine bir sunucunun, CI işinin ya da uygulamanın sisteme kendini tanıtmak için kullandığı kimlik."
+        },
+        {
+          "term": "Okuma replikası (read replica)",
+          "def": "Ana veritabanının kopyası olan ve sadece okuma sorgularını karşılayarak yükü hafifleten ikinci veritabanı."
+        },
+        {
+          "term": "WebAssembly (WASM)",
+          "def": "Rust, C++ gibi dillerde yazılmış kodun tarayıcıda neredeyse yerel hızda çalışmasını sağlayan ikili format."
+        },
+        {
+          "term": "RDP",
+          "def": "Windows bilgisayarlara uzaktan masaüstü bağlantısı kurmak için kullanılan protokol."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Uygulamalardan iz (trace), metrik ve log toplamak için kullanılan açık standart."
+        },
+        {
+          "term": "Open-core",
+          "def": "Çekirdeği açık kaynak olan, bazı gelişmiş/kurumsal özellikleri ise ücretli lisansla sunan iş modeli."
+        },
+        {
+          "term": "FIPS",
+          "def": "ABD hükümetinin kriptografik modüller için belirlediği güvenlik standardı; regüle sektörlerde sıkça şart koşulur."
+        }
+      ]
+    },
+    {
+      "name": "ravindu644/Droidspaces-OSS",
+      "url": "https://github.com/ravindu644/Droidspaces-OSS",
+      "stars": "3.2k",
+      "language": "Kotlin",
+      "sections": {
+        "serves": "Droidspaces, **Android telefonlarda ve Linux bilgisayarlarda tam Linux dağıtımlarını konteyner olarak çalıştıran hafif, LXC benzeri bir konteyner çalışma zamanı**.\n\nÇözdüğü problem: Telefonda \"gerçek\" Linux çalıştırmak için bugüne kadar iki yaygın yol vardı: **chroot** (sadece dosya sistemini değiştirir, servisler ve init yok) ve **PRoot** (root gerektirmez ama sistem çağrılarını taklit ettiği için yavaş ve sınırlı). Droidspaces kendini açıkça \"chroot değil, PRoot değil, sanal makine değil\" diye tanımlıyor:\n\n- **Gerçek init PID 1 olarak:** Ubuntu, Debian, Fedora, Arch, Alpine, NixOS kendi systemd ya da OpenRC'siyle açılıyor\n- **Emülasyon yok:** Programlar host çekirdeği üzerinde doğrudan, performans kaybı olmadan çalışıyor\n- **Ağ:** NAT, OpenWrt gibi bir yönlendirici konteyner üzerinden geçit modu ve LAN'a doğrudan çıkış için macvlan\n- **Grafik ve ses:** Termux:X11 ya da Anland ile ekran, VirGL/Turnip ile GPU hızlandırma, PulseAudio ile ses\n- **İç içe konteyner:** Konteynerin içinde Docker, Podman, Flatpak çalıştırabilme\n- **Donanım erişimi:** Tek anahtarla host'un `/dev`'ini (GPU, USB, disk) açma\n- **Açılışta başlatma:** Telefon kilidi açılmadan konteynerin ayağa kalkması\n\nKısacası: Eski bir Android telefonu cebinde taşınan bir Linux sunucusuna ya da tam bir masaüstüne çevirmek isteyenler için.",
+        "tech": "- **Tek statik ikili (~450 KB):** Konteyner işinin tamamını küçük, bağımlılıksız bir çalıştırılabilir dosya yapıyor. Android'de dinamik kütüphane uyumsuzlukları baş ağrısı olduğu için statik derleme doğru tercih; aynı ikili Linux masaüstünde de kullanılıyor (yapılandırma dosyası ve JSON çıktısıyla).\n- **Kotlin Android uygulaması:** İkiliyi süren bir ön yüz; Containers, Panel ve Terminal ekranları sayesinde terminal bilmeden konteyner kurulabiliyor. Terminal tarafında ReTerminal, Termux ve LXC-Manager'dan yararlanılmış.\n- **Linux namespace'leri:** LXC'den ilham alan mimari; süreç, ağ, mount gibi izolasyonları çekirdeğin namespace özellikleriyle sağlıyor. Bu yüzden konteyner içindeki init kendini PID 1 sanıyor ve gerçek bir sistem gibi servis başlatabiliyor.\n- **BusyBox (statik):** Dağıtım imajlarını açma ve kurulum adımları için; Android'de standart Unix araçları eksik olduğundan.\n- **Gereksinimler:** Root (KernelSU önerilen, Magisk ve APatch da çalışıyor) ve **gerekli çekirdek seçenekleri açık bir kernel** — çoğu stok kernel bunları içermiyor. Minimum kernel 3.10, ama güncel systemd daha yeni bir çekirdek istiyor. Linux'ta `sudo droidspaces check` sistemi doğruluyor.\n- **Güvenlik modeli:** Proje kendini dürüstçe **ayrıcalıklı (privileged) konteyner çalışma zamanı** olarak tanımlıyor: Konteynerdeki kötü niyetli bir root süreci host'a ulaşabilir; donanım erişimi ve ayrıcalıklı mod bariyerleri daha da zayıflatır. Yani izolasyon değil, **kolaylık ve performans** öncelikli.\n- **Lisans:** GPL-3.0.",
+        "why": "- **Eski telefonlara ikinci hayat:** Çekmecede duran güçlü ARM telefonları ev sunucusu, Pi-hole, Home Assistant ya da küçük bir CI makinesine çevirme fikri çok popüler. Droidspaces bunu chroot hack'lerinden daha düzgün yapıyor.\n- **ARM Linux ivmesi:** ARM dizüstüler ve sunucular yaygınlaştıkça, \"telefonun zaten güçlü bir ARM Linux bilgisayarı\" fikri daha çok kişiye mantıklı geliyor.\n- **systemd ile tam dağıtım:** PRoot/chroot tabanlı çözümlerde systemd servisleri çalışmaz; Docker gibi araçlar sorun çıkarır. Gerçek init ve iç içe Docker desteği, geliştiricilerin en çok istediği özellik.\n- **Root/custom kernel topluluğu:** XDA, KernelSU ve özel ROM toplulukları aktif ve projeyi hızla yayıyor; bugün ~135 yıldızla 3k barajını aşması bu topluluk etkisinin göstergesi.\n- **Kime hitap ediyor:** Root'lu Android kullanıcıları, homelab meraklıları, ARM üzerinde test yapmak isteyen geliştiriciler ve telefonunu taşınabilir bir Linux iş istasyonu olarak kullanmak isteyenler.",
+        "evolve": "- **Stok kernel engeli:** En büyük bariyer, çekirdek seçeneklerinin çoğu stok kernelde kapalı olması. Popüler cihazlar için hazır kernel/modül paketleri ya da GKI cihazlarda yüklenebilir modüller yaklaşımı kitleyi çok büyütür.\n- **Daha güçlü izolasyon seçeneği:** Şu an ayrıcalıklı model. User namespace ile root'suz (unprivileged) konteyner modu, seccomp profilleri ve cgroup kaynak sınırları opsiyonel olarak eklenirse \"güvenilmeyen\" yükler için de kullanılabilir.\n- **İmaj ekosistemi:** OCI/Docker imajlarından doğrudan dağıtım çekebilmek, hazır şablonlar (ör. \"Home Assistant konteyneri\", \"PostgreSQL sunucusu\") kurulumu tek tıka indirir.\n- **Uzak yönetim:** Panel ekranının bir web arayüzü/API olarak açılması, birden çok telefonu küçük bir küme gibi yönetmeyi mümkün kılar.\n- **Geliştirici senaryosu:** Telefonda çalışan bir Linux konteynerine Oracle XE / PostgreSQL gibi bir veritabanı kurup sahada demo veya çevrimdışı test ortamı olarak kullanmak; ARM uyumlu veritabanı imajlarıyla ilginç bir taşınabilir laboratuvar fikri."
+      },
+      "glossary": [
+        {
+          "term": "Konteyner (container)",
+          "def": "Bir uygulamayı ya da tüm bir işletim sistemi ortamını, ana sistemle aynı çekirdeği paylaşarak ama ondan yalıtılmış şekilde çalıştırma yöntemi."
+        },
+        {
+          "term": "Container runtime (konteyner çalışma zamanı)",
+          "def": "Konteynerleri oluşturan, başlatan ve durduran düşük seviyeli yazılım."
+        },
+        {
+          "term": "LXC (Linux Containers)",
+          "def": "Linux çekirdeğinin izolasyon özelliklerini kullanarak hafif \"sistem konteynerleri\" çalıştıran klasik araç; Docker'dan önce de vardı."
+        },
+        {
+          "term": "chroot",
+          "def": "Bir programa farklı bir klasörü kök dizin gibi gösteren eski Unix özelliği; dosya sistemini değiştirir ama süreçleri ya da ağı yalıtmaz."
+        },
+        {
+          "term": "PRoot",
+          "def": "Root yetkisi olmadan chroot benzeri ortam sağlayan, sistem çağrılarını yakalayıp taklit eden araç; esnek ama yavaştır."
+        },
+        {
+          "term": "Init / PID 1",
+          "def": "Linux açılırken ilk başlayan ve diğer tüm servisleri başlatıp yöneten süreç; numarası her zaman 1'dir."
+        },
+        {
+          "term": "systemd",
+          "def": "Modern Linux dağıtımlarının çoğunda kullanılan init sistemi ve servis yöneticisi."
+        },
+        {
+          "term": "OpenRC",
+          "def": "Alpine gibi dağıtımlarda kullanılan, systemd'ye göre daha sade bir init sistemi."
+        },
+        {
+          "term": "Namespace",
+          "def": "Linux çekirdeğinin bir süreç grubuna kendi süreç listesini, ağını, dosya sistemini ayrı görmesini sağlayan izolasyon özelliği."
+        },
+        {
+          "term": "cgroup",
+          "def": "Linux'ta bir süreç grubunun kullanabileceği CPU, bellek gibi kaynakları sınırlayan çekirdek özelliği."
+        },
+        {
+          "term": "Kernel (çekirdek)",
+          "def": "İşletim sisteminin donanımla konuşan ve süreçleri yöneten en temel parçası; Android de Linux çekirdeği kullanır."
+        },
+        {
+          "term": "Root",
+          "def": "Android/Linux'ta sistem üzerinde tam yetkiye sahip yönetici hesabı; telefonu \"root'lamak\" bu yetkiyi açmak demektir."
+        },
+        {
+          "term": "KernelSU / Magisk",
+          "def": "Android cihazlara root yetkisi kazandırmak için kullanılan popüler araçlar."
+        },
+        {
+          "term": "Statik ikili (static binary)",
+          "def": "İhtiyaç duyduğu tüm kütüphaneleri içine gömülü taşıyan, başka bir şey kurmadan çalışan program dosyası."
+        },
+        {
+          "term": "BusyBox",
+          "def": "Yüzlerce temel Unix komutunu tek küçük dosyada toplayan araç seti; gömülü sistemlerde çok yaygındır."
+        },
+        {
+          "term": "NAT",
+          "def": "Birçok cihazın tek bir IP adresi arkasından internete çıkmasını sağlayan ağ adresi çevirme yöntemi."
+        },
+        {
+          "term": "macvlan",
+          "def": "Konteynere fiziksel ağda kendi MAC ve IP adresini vererek onu ağdaki ayrı bir cihaz gibi gösteren Linux ağ sürücüsü."
+        },
+        {
+          "term": "VirGL / Turnip",
+          "def": "Konteyner ya da sanal ortamlardan GPU'yu kullanarak 3D hızlandırma sağlayan açık kaynak grafik sürücüleri."
+        },
+        {
+          "term": "Privileged container (ayrıcalıklı konteyner)",
+          "def": "Host sistem üzerinde geniş yetkilerle çalışan konteyner; kolaylık sağlar ama içindeki root ana sisteme zarar verebilir."
+        },
+        {
+          "term": "GPL-3.0",
+          "def": "Türev çalışmaların da aynı açık kaynak lisansla paylaşılmasını zorunlu kılan \"copyleft\" yazılım lisansı."
+        },
+        {
+          "term": "GKI (Generic Kernel Image)",
+          "def": "Google'ın Android cihazlarda ortak bir çekirdek imajı ve üreticiye özel yüklenebilir modüller kullanma yaklaşımı."
+        }
+      ]
+    },
+    {
+      "name": "BitterSecurity/Decepticon",
+      "url": "https://github.com/BitterSecurity/Decepticon",
+      "stars": "7.3k",
+      "language": "Python",
+      "sections": {
+        "serves": "Decepticon, **yetkili sızma testleri ve Red Team tatbikatları için tasarlanmış otonom bir yapay zekâ ajan sistemi**. Amacı, sadece port tarayıp rapor çıkaran araçların ötesine geçip gerçek bir saldırganın izleyeceği zinciri — keşif, istismar, yetki yükseltme, yanal hareket, komuta-kontrol — uçtan uca simüle etmek.\n\nÇözdüğü problem: Profesyonel Red Team çalışmaları pahalı, uzun ve uzman insan gücüne bağlı. Şirketler savunmalarını yılda bir kez test ettirebiliyor. Decepticon şunları sunuyor:\n\n- **16 uzman ajan:** Orkestrasyon, keşif, istismar, istismar sonrası, zafiyet araştırması ve Active Directory, bulut, akıllı kontrat, tersine mühendislik gibi alan uzmanları\n- **Operasyon planı (OPPLAN):** Her tatbikat, operatörün onayladığı hedef ve **angajman kuralları (RoE)** ile başlıyor\n- **Blue Cell:** Caddy ve Fluent Bit ile yerel savunma izleme; saldırıyı savunma tarafından da görebilme\n- **Planlanan \"Offensive Vaccine\" döngüsü:** Saldır, savun, doğrula\n\n**Önemli not:** Proje açıkça, sistem sahibinin **yazılı izni olmadan** hiçbir sistemde kullanılmaması gerektiğini belirtiyor. Bu bir savunma ekibi / yetkili test aracı.",
+        "tech": "- **LangGraph + Deep Agents (Python):** Çok ajanlı orkestrasyon LangGraph üzerine kurulu. Her hedef (objective) için **taze bir bağlam penceresi** açılıyor — uzun operasyonlarda bağlamın şişip modelin \"unutmasını\" önleyen akıllıca bir karar.\n- **İki ağlı mimari:** Yönetim düzlemi (`decepticon-net`) LiteLLM, PostgreSQL, Neo4j, LangGraph ve CLI'yi barındırıyor; operasyonlar ise ayrı bir ağdaki (`sandbox-net`) **Kali Linux sandbox**'ında, C2 sunucusu ve hedeflerle birlikte çalışıyor. Bu ayrım, ajanın kendi altyapısına zarar vermesini ve kapsam dışına çıkmasını zorlaştırıyor.\n- **İstek üzerine uzman konteynerler:** BloodHound CE, Sliver C2, Ghidra gibi ağır araçlar sadece gerektiğinde `ops_start(...)` ile ayağa kalkıyor.\n- **tmux ile etkileşimli araçlar:** msfconsole gibi interaktif araçlar kalıcı tmux oturumlarında çalışıyor, istem (prompt) otomatik algılanıyor. LLM ajanlarının en zorlandığı konulardan biri olan \"interaktif terminal\" sorununa pratik bir çözüm.\n- **Neo4j bilgi grafı:** Keşfedilen makineler, kullanıcılar, ilişkiler graf olarak tutuluyor; saldırı yolu analizi için doğal bir yapı.\n- **LiteLLM ile katmanlı model yönlendirme:** Anthropic, OpenAI, Gemini, DeepSeek, Mistral, yerel Ollama dahil çok sayıda sağlayıcı; \"eco\", \"max\", \"test\" profilleri ve kimlik bilgisi farkındalıklı yedekleme zincirleri.\n- **Diğer:** Docker Compose, Playwright ile tarayıcı incelemesi, Ink/Bubble Tea tabanlı CLI, Claude Code ve Codex için MCP sunucusu.\n- **Lisans:** Apache-2.0.",
+        "why": "- **Benchmark iddiası:** Proje XBOW doğrulama benchmark'larında **104'te 102 (%98)** başarı bildiriyor. Bu tür bir sayı güvenlik topluluğunda hızla dolaşıma giriyor (bağımsız doğrulama tabii önemli).\n- **\"Ajan + güvenlik\" kesişimi:** 2026'da yapay zekâ ajanlarının saldırı ve savunmada kullanımı hem en çok konuşulan hem en çok tartışılan konulardan. Açık kaynak, kurulabilir ve mimarisi şeffaf bir örnek, araştırmacılar için değerli.\n- **Sürekli test ihtiyacı:** Yılda bir pentest yerine sürekli, otomatik saldırı simülasyonu (BAS) fikri kurumsal tarafta ilgi görüyor; Decepticon bunu Red Team derinliğinde yapmaya çalışıyor.\n- **Mühendislik kalitesi:** Ağ ayrımı, istek üzerine konteynerler, bilgi grafı ve tmux çözümü, sadece güvenlikçilere değil genel ajan mimarisiyle ilgilenen geliştiricilere de ilham veriyor.\n- **Kime hitap ediyor:** Red/Blue Team ekipleri, sızma testi firmaları, güvenlik araştırmacıları, CTF oyuncuları ve kendi altyapısını yetkili şekilde test etmek isteyen şirketler.",
+        "evolve": "- **Bağımsız doğrulama:** Benchmark sonuçlarının üçüncü taraflarca tekrarlanması ve gerçekçi kurumsal ağlarda (lab ortamında) karşılaştırmalı testler, aracın güvenilirliğini belirleyecek.\n- **Kapsam koruma mekanizmaları:** RoE'nin teknik olarak zorlanması (izinli IP aralığı dışına çıkan paketlerin ağ seviyesinde engellenmesi, her kritik adımda insan onayı) projenin sorumlu kullanımını güçlendirir; bu tür araçlar için en kritik geliştirme alanı.\n- **Offensive Vaccine döngüsü:** Saldır → savun → doğrula döngüsü hayata geçerse, bulunan her açık için savunma kuralı önerip düzeltmeyi tekrar test eden bir \"otomatik sertleştirme\" aracına dönüşebilir — savunma ekipleri için asıl değer burada.\n- **Raporlama ve uyumluluk:** Bulguların MITRE ATT&CK eşlemesiyle, yönetime ve denetçiye uygun raporlara dönüştürülmesi kurumsal kullanım için şart.\n- **Kurumsal uygulama katmanı:** ERP sistemleri (ör. IFS, SAP) ve veritabanı yapılandırma hataları için yetkili denetim senaryoları eklenebilir; bu sistemler genellikle klasik pentest kapsamının dışında kalıyor."
+      },
+      "glossary": [
+        {
+          "term": "Red Team",
+          "def": "Bir kurumun savunmasını test etmek için, izinli olarak gerçek saldırganlar gibi davranan güvenlik ekibi."
+        },
+        {
+          "term": "Blue Team",
+          "def": "Saldırıları tespit edip savunan, izleme ve müdahale yapan güvenlik ekibi."
+        },
+        {
+          "term": "Sızma testi (pentest)",
+          "def": "Sistem sahibinin izniyle, güvenlik açıklarını bulmak için yapılan kontrollü saldırı testi."
+        },
+        {
+          "term": "Kill chain (saldırı zinciri)",
+          "def": "Bir siber saldırının keşiften hedefe ulaşmaya kadar izlediği aşamaların modeli."
+        },
+        {
+          "term": "Yetki yükseltme (privilege escalation)",
+          "def": "Sınırlı bir hesapla ele geçirilen sistemde yönetici (root/admin) yetkisi elde etme adımı."
+        },
+        {
+          "term": "Yanal hareket (lateral movement)",
+          "def": "Bir makineye erişim sağlandıktan sonra ağdaki diğer makinelere yayılma."
+        },
+        {
+          "term": "C2 (Command and Control)",
+          "def": "Ele geçirilmiş makineleri uzaktan yönetmek için kullanılan sunucu ve iletişim altyapısı; Red Team tatbikatlarında da simüle edilir."
+        },
+        {
+          "term": "RoE (Rules of Engagement)",
+          "def": "Bir güvenlik testinde neyin, ne zaman ve nasıl test edilebileceğini belirleyen yazılı angajman kuralları."
+        },
+        {
+          "term": "OPPLAN",
+          "def": "Bir operasyonun hedeflerini ve adımlarını tanımlayan operasyon planı."
+        },
+        {
+          "term": "LangGraph",
+          "def": "LLM ajanlarını durum makinesi/graf şeklinde, çok adımlı ve çok ajanlı akışlar olarak kurmayı sağlayan kütüphane."
+        },
+        {
+          "term": "Bağlam penceresi (context window)",
+          "def": "Bir dil modelinin tek seferde \"aklında tutabildiği\" metin miktarı."
+        },
+        {
+          "term": "LiteLLM",
+          "def": "Farklı LLM sağlayıcılarını tek bir OpenAI uyumlu arayüz arkasında toplayan yönlendirme katmanı."
+        },
+        {
+          "term": "Kali Linux",
+          "def": "Güvenlik testleri için yüzlerce aracı hazır içeren Linux dağıtımı."
+        },
+        {
+          "term": "tmux",
+          "def": "Tek terminalde birden fazla kalıcı oturum açmayı ve bağlantı kopsa bile oturumların sürmesini sağlayan araç."
+        },
+        {
+          "term": "Neo4j",
+          "def": "Verileri düğümler ve ilişkiler (graf) olarak saklayan veritabanı."
+        },
+        {
+          "term": "Bilgi grafı (knowledge graph)",
+          "def": "Varlıkların ve aralarındaki ilişkilerin bağlantılı bir ağ olarak tutulduğu veri yapısı."
+        },
+        {
+          "term": "BloodHound",
+          "def": "Active Directory ortamlarındaki yetki ilişkilerini graf olarak gösterip olası saldırı yollarını bulan araç; savunmacılar da kullanır."
+        },
+        {
+          "term": "Active Directory",
+          "def": "Microsoft'un kurumsal ağlarda kullanıcı, bilgisayar ve yetkileri merkezi olarak yöneten dizin hizmeti."
+        },
+        {
+          "term": "Ghidra",
+          "def": "NSA tarafından açık kaynak yapılmış tersine mühendislik (derlenmiş programı çözümleme) aracı."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Bir aracın performansını ölçmek için kullanılan standart test seti."
+        },
+        {
+          "term": "BAS (Breach and Attack Simulation)",
+          "def": "Saldırı senaryolarını otomatik ve sürekli çalıştırarak savunmanın işe yarayıp yaramadığını ölçen yaklaşım."
+        },
+        {
+          "term": "MITRE ATT&CK",
+          "def": "Saldırganların kullandığı taktik ve teknikleri sınıflandıran, sektörde standart kabul edilen bilgi tabanı."
+        },
+        {
+          "term": "CTF (Capture the Flag)",
+          "def": "Katılımcıların güvenlik açıklarını çözerek \"bayrak\" topladığı siber güvenlik yarışması."
+        }
+      ]
+    }
+  ]
+}
