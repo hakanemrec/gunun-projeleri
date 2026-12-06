@@ -1,0 +1,325 @@
+{
+  "date": "2026-12-06",
+  "projects": [
+    {
+      "name": "VoltAgent/awesome-design-md",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "stars": "135.1k",
+      "language": "Markdown",
+      "sections": {
+        "serves": "awesome-design-md, ünlü markaların ve geliştirici sitelerinin **tasarım sistemlerini düz metin olarak özetleyen DESIGN.md dosyalarının** derlendiği bir koleksiyon. 130'dan fazla giriş var: Stripe, Linear, Notion, Vercel, Supabase, Apple, Spotify, hatta 1996 Dell ve 2001 Nintendo.com gibi \"retro web\" örnekleri.\n\nÇözdüğü problem şu: Kodlama ajanından bir arayüz istediğinde, sonuç genellikle **jenerik** çıkıyor. Hep aynı mor gradyan, aynı yuvarlatılmış kartlar, aynı \"AI'ın yaptığı belli\" görünüm. Ajana \"Linear gibi olsun\" demek de yetmiyor, çünkü model o sitenin renklerini, yazı tiplerini ve boşluk ritmini net hatırlamıyor.\n\nDESIGN.md bu boşluğu dolduruyor:\n\n- **Proje köküne kopyala**, ajana \"bu dosyaya göre bir fiyat sayfası yap\" de\n- Figma dışa aktarımı, JSON şeması ya da özel bir araç gerekmiyor; **sadece markdown**\n- Her girişin yanında `preview.html` ve `preview-dark.html` ile görsel bir önizleme kataloğu var\n\nREADME'deki ayrım akılda kalıcı: **AGENTS.md ajana projeyi nasıl inşa edeceğini**, **DESIGN.md ise projenin nasıl görünüp hissettireceğini** söyler.",
+        "tech": "Projenin \"teknolojisi\" kod değil, **bir format kararı**. Ve bu karar bilinçli:\n\n- **Markdown, LLM'lerin en rahat okuduğu biçim.** Tasarım token'larını JSON'a gömmek yerine düz yazıya dökmek, modele hem değerleri (renk kodları, piksel aralıkları) hem de **niyeti** (\"sakin, yoğun, bilgi odaklı\") aynı anda veriyor.\n- **Google Stitch'in DESIGN.md formatı temel alınmış**, üzerine genişletilmiş bölümler eklenmiş. Her dosyada aynı 9 başlık var:\n  1. Görsel tema ve atmosfer\n  2. Renk paleti ve rolleri\n  3. Tipografi kuralları\n  4. Bileşen stilleri (buton, kart, input, navigasyon)\n  5. Yerleşim ilkeleri\n  6. Derinlik ve gölge (elevation)\n  7. Yapılması / yapılmaması gerekenler\n  8. Responsive davranış\n  9. **Ajan prompt rehberi**\n- **Sabit şema = karşılaştırılabilirlik.** Ajan hangi markayı alırsa alsın aynı yerde aynı bilgiyi bulur; iki markayı karıştırmak (\"Stripe renkleri, Linear tipografisi\") bile kolaylaşır.\n- **Değerler herkese açık CSS'ten çıkarılıyor.** README bunu açıkça yazıyor ve markaların görsel kimliği üzerinde sahiplik iddia etmiyor.\n\nBazı girişler depoda değil, **getdesign.md** sitesinde barındırılıyor; site aynı zamanda özel DESIGN.md talepleri ve ücretli bir \"pro\" sürüm sunuyor. Yani açık koleksiyon, bir hizmetin vitrini işlevi de görüyor.",
+        "why": "Bugün **1.600 yıldızla listenin en hızlı yükseleni** ve toplamda 135 bin yıldızı geçmiş durumda. Sebepleri:\n\n- **\"AI slop\" yorgunluğu.** Ajanların ürettiği arayüzlerin birbirine benzemesi artık herkesin fark ettiği bir sorun. DESIGN.md en ucuz çözüm: bir dosya kopyala, sonuç anında farklılaşsın.\n- **Bağlam mühendisliğinin (context engineering) somut örneği.** AGENTS.md, SKILL.md, CLAUDE.md derken geliştiriciler \"ajana doğru metni vermek\" fikrine alıştı. DESIGN.md bu ailenin tasarım üyesi gibi duruyor.\n- **Sıfır kurulum.** Paket yok, CLI yok, hesap yok. Bu kadar düşük giriş eşiği, sosyal medyada paylaşılmayı kolaylaştırıyor.\n- **Marka isimleri merak uyandırıyor.** \"Ajanıma Apple gibi site yaptırdım\" türü paylaşımlar yıldızı katlıyor; retro web serisi gibi eğlenceli eklemeler ilgiyi canlı tutuyor.\n\nKitle: ön yüz geliştiriciler, hızlı prototip yapan kurucular, tasarımcısı olmayan küçük ekipler ve kendi şirket tasarım sistemini ajanlara öğretmek isteyen platform ekipleri.",
+        "evolve": "Koleksiyon güçlü ama bir **liste**; bir standarda dönüşmesi için eksikler var:\n\n- **Doğrulama aracı yok.** DESIGN.md'deki renk ve tipografi kurallarına üretilen arayüzün uyup uymadığını ölçen bir linter (ör. kontrast, token dışı renk kullanımı) büyük boşluk.\n- **Makinece okunabilir eş.** Markdown'un yanında aynı bilgiyi W3C Design Tokens formatında veren bir dosya, Tailwind/CSS değişkenlerine otomatik dönüşümü mümkün kılar.\n- **Kendi DESIGN.md'ni üret.** Bir URL ya da Figma dosyasından taslak DESIGN.md çıkaran açık bir araç, ekiplerin kendi markalarını kodlamasını kolaylaştırır (şu an bu kısım getdesign.md'nin ücretli hizmetine kayıyor).\n- **Sürümleme ve güncellik.** Markalar sitelerini yeniler; dosyaların hangi tarihte hangi sürümden çıkarıldığı belirtilmeli.\n- **Hukuki çerçeve.** Marka kimliğini birebir taklit eden sayfalar üretmek ticari markalar açısından riskli; \"ilham al, kopyalama\" rehberi eklemek projeyi daha sürdürülebilir kılar.\n- **Kurumsal kullanım.** ERP/iç uygulama ekipleri için en değerli kullanım muhtemelen markaları kopyalamak değil, **kendi iç tasarım sistemlerini DESIGN.md olarak yazmak**; bunun için bir şablon ve örnek çok işe yarar."
+      },
+      "glossary": [
+        {
+          "term": "DESIGN.md",
+          "def": "Bir projenin görsel dilini (renkler, yazı tipleri, bileşenler, boşluklar) düz markdown metniyle anlatan dosya. AI ajanları arayüz üretirken bunu referans alır."
+        },
+        {
+          "term": "AGENTS.md",
+          "def": "Kodlama ajanlarına projenin nasıl kurulacağını, test edileceğini ve hangi kurallara uyulacağını anlatan talimat dosyası."
+        },
+        {
+          "term": "Tasarım sistemi (design system)",
+          "def": "Bir ürünün tüm ekranlarında tutarlılık sağlayan renk, tipografi, bileşen ve kural bütünü."
+        },
+        {
+          "term": "Design token",
+          "def": "Renk kodu, yazı boyutu, boşluk gibi tasarım kararlarının isimlendirilmiş, tekrar kullanılabilir değerleri (ör. `color-primary = #635BFF`)."
+        },
+        {
+          "term": "Tipografi",
+          "def": "Yazı tipi seçimi, boyutları, satır aralıkları ve hiyerarşisi gibi metnin görünüşüne dair kurallar."
+        },
+        {
+          "term": "Elevation (derinlik)",
+          "def": "Arayüz öğelerinin gölge ve katman kullanarak ne kadar \"yukarıda\" göründüğünü belirleyen tasarım kuralı."
+        },
+        {
+          "term": "Responsive tasarım",
+          "def": "Sayfanın telefon, tablet ve masaüstü gibi farklı ekran boyutlarına kendini uyarlaması."
+        },
+        {
+          "term": "Kodlama ajanı (coding agent)",
+          "def": "Doğal dilde verilen görevi dosya okuyup yazarak, komut çalıştırarak kendi başına yerine getiren AI aracı (Claude Code, Cursor, Codex gibi)."
+        },
+        {
+          "term": "Bağlam mühendisliği (context engineering)",
+          "def": "Bir LLM'e iyi sonuç verdirmek için ona hangi bilgiyi, hangi biçimde ve ne zaman vereceğini tasarlama pratiği."
+        },
+        {
+          "term": "AI slop",
+          "def": "AI tarafından üretilmiş, özensiz ve birbirine benzeyen içerik için kullanılan argo ifade."
+        },
+        {
+          "term": "Google Stitch",
+          "def": "Google'ın metinden arayüz tasarımı üreten AI aracı; DESIGN.md formatı ilk olarak burada tanımlandı."
+        },
+        {
+          "term": "Linter",
+          "def": "Kod ya da içeriği belirli kurallara göre otomatik denetleyip hataları/uyumsuzlukları raporlayan araç."
+        },
+        {
+          "term": "Kontrast oranı",
+          "def": "Metin ile arka plan rengi arasındaki parlaklık farkı; okunabilirlik ve erişilebilirlik için belirli eşiklerin üstünde olmalı."
+        }
+      ]
+    },
+    {
+      "name": "Niko1221/Strata",
+      "url": "https://github.com/Niko1221/Strata",
+      "stars": "52.3k",
+      "language": "C++",
+      "sections": {
+        "serves": "Strata, **büyük açık yapay zekâ modellerini kendi bilgisayarında tek tıkla çalıştırmanı sağlayan** ücretsiz, açık kaynak (MIT) bir masaüstü ve terminal uygulaması. Windows (`.exe`), Linux (`.AppImage`) ve macOS (`.dmg`) için kurulum dosyası sunuyor; hesap gerektirmiyor.\n\nÇözdüğü problem: Yerel LLM çalıştırmak hâlâ **yorucu bir deneme-yanılma** işi. Hangi model, hangi kuantizasyon, kartımın VRAM'i yeter mi, CUDA mı ROCm mu, hangi motor? Strata bu kararları senin yerine veriyor:\n\n- **Donanımı algılıyor**, ilk açılışta ekran kartına uygun motoru indiriyor\n- Modelleri **\"pack\"** hâlinde sunuyor: 12, 24 ve 32 GiB GPU'lar için Compact / Balanced / Ultra; bazı modellerde sistem RAM'ine göre paketler\n- **OpenAI ve Anthropic uyumlu API** açıyor; böylece Claude Code, Codex CLI veya OpenCode gibi kodlama ajanlarını **yerel modele bağlayabiliyorsun** (`strata connect`)\n- Sohbet, kodlama ve görsel işleri tek arayüzde topluyor\n\nKısacası: \"Ollama + LM Studio + doğru quant seçimi + ajan bağlantısı\" zincirini tek kurulumda toplamaya çalışan bir paket.",
+        "tech": "Depo yapısı (`app`, `engine`, `terminal`, `tools`) üç katmanlı bir mimariye işaret ediyor:\n\n- **Engine (C++)**: Çıkarım motoru. Model dosyaları Hugging Face üzerinden **GGUF** olarak dağıtılıyor; bu da llama.cpp ekosistemiyle akraba bir yapı olduğunu gösteriyor. Motor, kurulumda değil **ilk çalıştırmada GPU türüne göre** indiriliyor; böylece tek kurulum dosyası NVIDIA, AMD ve Apple için ayrı derlemeler taşımak zorunda kalmıyor.\n- **Geniş donanım matrisi**: NVIDIA RTX 20–50, AMD Radeon RX 6000/7000/9000 (6000 deneysel), Intel Arc (Linux), Apple Silicon M1+, AMD Ryzen AI Max (Strix Halo) ve NVIDIA DGX Spark. Bu kadar geniş destek, motorun birden fazla GPU arka ucunu (CUDA, ROCm/Vulkan, Metal) soyutladığını düşündürüyor.\n- **Pack kavramı**: Ham model yerine, belirli bir bellek bütçesine göre **önceden ayarlanmış kuantizasyon + yapılandırma** paketleri. Unsloth, ISTA-DASLab gibi topluluk kuantizasyonları da seçilebiliyor. Öne çıkan modeller **MoE** mimarili (ör. 35B toplam / 3B aktif parametre); bu modeller tüketici donanımında büyük ama hızlı çalışabildiği için seçilmiş.\n- **API uyumluluk katmanı**: OpenAI ve Anthropic protokollerini taklit etmek, ajan araçlarının hiçbir değişiklik yapmadan yerel modele yönlendirilmesini sağlıyor.\n\n**Dikkat edilmesi gerekenler:**\n- Ana dağıtım yolu **hazır ikili dosyalar ve `curl ... | sh` / `irm ... | iex` betikleri**; uygulama çalışırken de çalıştırılabilir kod indiriyor. Kaynaktan derleme belgelenmiş (`SOURCE_INSTALL.md`) ama kurumsal ortamda kurmadan önce imza ve kaynak doğrulaması yapılmalı.\n- README'deki bazı model adlarını bağımsız olarak doğrulayamadık; kullanmadan önce orijinal model sağlayıcısının sayfasından kontrol etmek iyi olur.",
+        "why": "Bugün **804 yıldız** aldı ve 52 bini aşmış durumda. Neden ilgi görüyor:\n\n- **Ajanlar pahalı.** Kodlama ajanları çok token tüketiyor; aynı işi yerel modelle bedavaya yaptırmak giderek daha cazip. Strata'nın en önemli özelliği belki de `strata connect`: Claude Code veya Codex'i tek komutla yerel modele bağlamak.\n- **Açık MoE modelleri yeterince iyi.** 35B-A3B sınıfı modeller 24 GB'lık bir oyuncu kartında makul hızda çalışıp gerçek kodlama işlerinde işe yarar hâle geldi. Kullanıcıların aradığı şey artık \"çalıştırabilir miyim\" değil \"en kolay nasıl çalıştırırım\".\n- **AMD ve Strix Halo kitlesi.** Çoğu araç NVIDIA öncelikli; AMD Radeon ve Ryzen AI Max desteğini açıkça listeleyen bir tek tık kurulum, ihmal edilmiş bir kitleye hitap ediyor.\n- **Bu hafta yerel çıkarım haftası.** Aynı listede omlx, llama.cpp ve unsloth da var; dün mlx-serve'ü incelemiştik. Konu sıcak.\n\nKitle: yerel LLM meraklıları, maliyet bilinçli geliştiriciler, verisini buluta göndermek istemeyen şirketler.\n\n**Not:** 1,3 bin açık issue ve 980 açık PR'a karşın yalnızca 241 izleyici (watcher) olması, bakım kapasitesi açısından soru işareti. Popülerlik ile olgunluğu karıştırmamak lazım.",
+        "evolve": "- **Tedarik zinciri güveni.** İmzalı sürümler, tekrarlanabilir derlemeler (reproducible build) ve motor indirmeleri için hash doğrulaması eklenirse kurumsal kullanım önü açılır. Şu an \"internetten betik indir, çalıştır\" modeli BT ekiplerini ürkütür.\n- **Şeffaf benchmark.** Her pack için donanım başına token/sn ve kalite ölçümleri yayınlamak, \"hangi paketi seçeyim\" sorusunu verilerle cevaplar.\n- **Çoklu kullanıcı / sunucu modu.** Ofisteki tek güçlü makinede çalışıp ekibe API sunan, kullanıcı ve kota yönetimi olan bir mod, küçük şirketler için \"kendi ChatGPT'miz\" çözümüne dönüşür.\n- **Bakım yükü.** Binlerce açık PR, katkıcılar için hayal kırıklığı demek; otomatik sınıflandırma ve daha net bir katkı rehberi gerekli.\n- **Kurumsal veriyle entegrasyon.** Yerel modelin şirket veritabanına (ör. Oracle üzerindeki ERP şeması) salt okunur bir MCP sunucusuyla bağlanması, \"veri dışarı çıkmadan SQL asistanı\" senaryosunu mümkün kılar; Strata gibi bir paket bunun en kolay giriş noktası olabilir."
+      },
+      "glossary": [
+        {
+          "term": "LLM (Büyük Dil Modeli)",
+          "def": "Çok büyük metin verileriyle eğitilmiş, metin anlayıp üretebilen yapay zekâ modeli."
+        },
+        {
+          "term": "Yerel çıkarım (local inference)",
+          "def": "Modelin bulutta değil, kullanıcının kendi bilgisayarında çalıştırılarak cevap üretmesi."
+        },
+        {
+          "term": "VRAM",
+          "def": "Ekran kartının kendi belleği. Bir modelin GPU'da hızlı çalışabilmesi için büyük ölçüde buraya sığması gerekir."
+        },
+        {
+          "term": "Kuantizasyon (quantization)",
+          "def": "Model ağırlıklarını daha az bitle (ör. 16 bit yerine 4 bit) saklayarak boyutu küçültme ve hızlandırma tekniği; biraz kalite kaybına yol açabilir."
+        },
+        {
+          "term": "GGUF",
+          "def": "llama.cpp ekosisteminde kullanılan, kuantize edilmiş modelleri tek dosyada saklayan dosya formatı."
+        },
+        {
+          "term": "llama.cpp",
+          "def": "LLM'leri CPU ve GPU'da verimli çalıştıran, yerel çıkarımın temel taşı olmuş açık kaynak C/C++ projesi."
+        },
+        {
+          "term": "MoE (Mixture of Experts)",
+          "def": "Modelin her token için tüm parametreleri değil, yalnızca birkaç \"uzman\" alt ağı çalıştırdığı mimari. \"35B-A3B\" 35 milyar toplam, 3 milyar aktif parametre demektir."
+        },
+        {
+          "term": "CUDA",
+          "def": "NVIDIA ekran kartlarında genel amaçlı hesaplama yapmayı sağlayan programlama platformu."
+        },
+        {
+          "term": "ROCm",
+          "def": "AMD'nin CUDA'ya karşılık gelen GPU hesaplama platformu."
+        },
+        {
+          "term": "Metal",
+          "def": "Apple cihazlarında GPU'ya erişim için kullanılan grafik ve hesaplama arayüzü."
+        },
+        {
+          "term": "Apple Silicon",
+          "def": "Apple'ın M1, M2, M3 gibi kendi tasarladığı, CPU ve GPU'nun aynı belleği paylaştığı işlemcileri."
+        },
+        {
+          "term": "Strix Halo",
+          "def": "AMD'nin güçlü entegre GPU'ya ve büyük paylaşımlı belleğe sahip Ryzen AI Max dizüstü/mini PC işlemci ailesi."
+        },
+        {
+          "term": "OpenAI uyumlu API",
+          "def": "OpenAI'ın API biçimini taklit eden arayüz; böylece OpenAI için yazılmış araçlar başka bir modele değişiklik yapmadan bağlanabilir."
+        },
+        {
+          "term": "Hugging Face",
+          "def": "Açık yapay zekâ modellerinin ve veri setlerinin paylaşıldığı en büyük platform."
+        },
+        {
+          "term": "Tedarik zinciri güvenliği (supply chain security)",
+          "def": "Kullandığın yazılımın ve bağımlılıklarının yolda değiştirilmediğinden, kötü amaçlı kod içermediğinden emin olma pratiği."
+        },
+        {
+          "term": "Reproducible build (tekrarlanabilir derleme)",
+          "def": "Aynı kaynak koddan herkesin bit bit aynı ikili dosyayı üretebilmesi; dağıtılan dosyanın gerçekten o koddan geldiğini kanıtlar."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI uygulamalarının harici araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        }
+      ]
+    },
+    {
+      "name": "figma/mcp-server-guide",
+      "url": "https://github.com/figma/mcp-server-guide",
+      "stars": "2.4k",
+      "language": "Python",
+      "sections": {
+        "serves": "Bu depo, **Figma'nın resmi MCP sunucusunun kullanım rehberi ve eklenti paketi**. Figma MCP sunucusu (`https://mcp.figma.com/mcp`), AI kodlama ajanlarına bir Figma tasarımının **yapılandırılmış hâlini** veriyor: bileşenler, değişkenler, yerleşim bilgileri. Böylece ajan ekran görüntüsüne bakıp tahmin yürütmek yerine tasarımın \"kaynağını\" okuyarak kod üretiyor.\n\nRehberin anlattığı başlıca yetenekler:\n\n- **Seçili frame'den kod üretme**\n- **Tasarım bağlamını çekme:** değişkenler, bileşenler, yerleşim verisi IDE'ye geliyor\n- **Code Connect:** Figma bileşenlerini kod tabanındaki gerçek bileşenlere bağlıyor; ajan yeni buton yazmak yerine **senin `<Button>` bileşenini kullanıyor**\n- **Kanvasa yazma (beta):** Ajan artık sadece okumuyor, Figma'da **yerel tasarım öğeleri oluşturup düzenleyebiliyor**\n- **Web sayfasından Figma tasarımı üretme** (kademeli olarak açılıyor)\n\nDepo ayrıca VS Code, Cursor, Claude Code, Gemini CLI ve Antigravity için **hazır eklenti klasörleri**, örnek kural setleri ve iki bağımsız skill içeriyor: UI kayıtlarını açıklamalı Figma storyboard'larına dönüştüren `video-interaction-mapper` ve bir PRD'yi FigJam proje planına çeviren `generate-project-plan`.",
+        "tech": "Depo bir yazılım değil, **bir entegrasyon kiti**; teknik kararlar MCP sunucusunun nasıl tüketileceği üzerine:\n\n- **Uzak (remote) sunucu + Streamable HTTP:** Yerel bir süreç kurmak yerine Figma'nın barındırdığı tek bir URL. Streamable HTTP destekleyen her istemci aynı adresi kullanabiliyor; kimlik doğrulama OAuth ile yapılıyor (Gemini CLI'da `/mcp auth figma`). Bu, kurulumu tek satıra indiriyor: `claude mcp add --transport http figma https://mcp.figma.com/mcp`.\n- **Araç tasarımı:**\n  - `get_design_context`: Seçimi **React + Tailwind** temsiline çeviriyor. Neden React? Çünkü LLM'ler bu ikiliyi en iyi bilen hedef; ajan buradan Vue, SwiftUI veya başka bir çatıya çeviri yapabiliyor. Yani React burada bir **ara dil (lingua franca)** işlevi görüyor.\n  - `get_variable_defs`: Seçimde kullanılan değişkenleri ve stilleri (design token'ları) çıkarıyor.\n  - `get_metadata` ve `get_screenshot`: Büyük seçimlerde önce hafif bir yapı haritası, gerekirse görsel doğrulama.\n- **Kurallar ve skill'ler:** Örnek kural setleri ajana \"önce design system bileşenlerini kullan, sabit renk yazma, token kullan\" gibi talimatlar veriyor. Bu, aracın çıktısını **projenin kurallarına bağlayan** katman.\n- **Görsel üretimi:** Uygun görsel yoksa `generate_image` ile Figma AI kredisi harcanıyor ve kullanıcıya bildiriliyor; kredi yoksa ajan başka sağlayıcı için **izin istiyor**. Maliyetli adımlarda insan onayı tasarımın parçası.\n\n**Kısıtlar:** Okuma araçlarında oran sınırı var; Starter planı ve View/Collab koltukları **ayda yalnızca 6 araç çağrısı** ile sınırlı. Yani ciddi kullanım ücretli Dev/Full koltuk gerektiriyor.",
+        "why": "Bugün 14 yıldızla mütevazı görünüyor ama **trending'e girmesi sinyal**:\n\n- **Tasarım–kod arası köprü, ajan çağının en çok konuşulan sorunlarından biri.** Bugünkü listede awesome-design-md'nin 1.600 yıldızla zirvede olması aynı ihtiyacın göstergesi: ajanlar kod yazabiliyor ama **tasarıma sadık** kod yazmakta zorlanıyor.\n- **\"Kanvasa yazma\" çift yönlülük getiriyor.** Şimdiye kadar MCP'ler genelde tasarımı okuyordu; artık ajan Figma'da tasarım da üretebiliyor. Bu, tasarımcı ile geliştirici arasındaki el değiştirme sürecini kökten değiştirebilir.\n- **Resmî eklentiler.** Claude Code'un resmî eklenti kataloğunda ve Cursor'da tek komutla kurulabilmesi, rehberi geniş bir kitleye taşıyor.\n- **Skill ekosistemi.** PRD'den FigJam planı çıkaran skill gibi örnekler, Figma'nın kendini sadece bir tasarım aracı değil, **ajan iş akışlarının bir durağı** olarak konumlandırdığını gösteriyor.\n\nKitle: ön yüz geliştiriciler, tasarım sistemi ekipleri, ürün yöneticileri ve tasarımcılar.",
+        "evolve": "- **Ücretsiz katman çok dar.** Ayda 6 çağrı, denemek için bile az; öğrenciler ve açık kaynak projeler için daha cömert bir kota benimsemeyi hızlandırır.\n- **React dışı ara temsil.** React + Tailwind çıktısı web için harika ama mobil (SwiftUI, Jetpack Compose) veya kurumsal UI çatıları için **çatıdan bağımsız bir yapısal format** (bileşen ağacı + token) seçeneği çeviri kaybını azaltır.\n- **Görsel regresyon döngüsü.** Ajanın ürettiği kodun ekran görüntüsünü Figma tasarımıyla otomatik karşılaştırıp farkları raporlayan bir skill, \"tasarıma sadakat\" sorununu kapatır.\n- **DESIGN.md köprüsü.** Figma değişkenlerinden otomatik DESIGN.md üretmek, Figma'ya erişimi olmayan ajanlar ve ekipler için de tasarım sistemini taşınabilir yapar.\n- **Kurumsal iç uygulamalar.** ERP ekranları gibi form ağırlıklı iç uygulamalarda Code Connect ile şirket bileşen kütüphanesini eşlemek, yüzlerce ekranın tutarlı biçimde yeniden yazılmasını hızlandırabilir; bunun için form ve tablo odaklı örnek kural setleri faydalı olur."
+      },
+      "glossary": [
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI uygulamalarının harici araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "Bir aracın veya verinin yeteneklerini MCP üzerinden AI ajanlarına sunan servis."
+        },
+        {
+          "term": "Remote (uzak) MCP sunucusu",
+          "def": "Kullanıcının bilgisayarında değil, hizmet sağlayıcının sunucusunda çalışan ve internet üzerinden bağlanılan MCP sunucusu."
+        },
+        {
+          "term": "Streamable HTTP",
+          "def": "MCP'nin, istemci ile sunucu arasında HTTP üzerinden istek gönderip gerektiğinde cevabı parça parça akıtmayı sağlayan taşıma yöntemi."
+        },
+        {
+          "term": "OAuth",
+          "def": "Şifreni paylaşmadan bir uygulamaya başka bir hizmetteki hesabına sınırlı erişim izni vermeni sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "Frame",
+          "def": "Figma'da bir ekranı veya bileşeni çevreleyen, içindeki öğelerin yerleşimini belirleyen kapsayıcı."
+        },
+        {
+          "term": "Code Connect",
+          "def": "Figma'daki bir tasarım bileşenini kod tabanındaki gerçek bileşenle eşleyen Figma özelliği."
+        },
+        {
+          "term": "Design token",
+          "def": "Renk, yazı boyutu, boşluk gibi tasarım kararlarının isimlendirilmiş, tekrar kullanılabilir değerleri."
+        },
+        {
+          "term": "Auto layout",
+          "def": "Figma'da öğelerin içerik değiştikçe kendiliğinden hizalanıp yeniden boyutlandığı yerleşim özelliği; CSS flexbox'a benzer."
+        },
+        {
+          "term": "React",
+          "def": "Kullanıcı arayüzlerini bileşenler hâlinde oluşturmaya yarayan, Meta kökenli popüler JavaScript kütüphanesi."
+        },
+        {
+          "term": "Tailwind CSS",
+          "def": "Stilleri hazır küçük sınıf isimleriyle (ör. `p-4`, `text-lg`) doğrudan HTML'de yazmayı sağlayan CSS çatısı."
+        },
+        {
+          "term": "FigJam",
+          "def": "Figma'nın beyaz tahta tarzı, ekip içi beyin fırtınası ve planlama aracı."
+        },
+        {
+          "term": "PRD (Product Requirements Document)",
+          "def": "Bir ürün veya özelliğin ne yapması gerektiğini, kime hitap ettiğini ve başarı ölçütlerini anlatan ürün gereksinim dokümanı."
+        },
+        {
+          "term": "Skill (beceri)",
+          "def": "Bir AI ajanına belirli bir görevi nasıl yapacağını öğreten, talimat ve yardımcı dosyalardan oluşan paket."
+        },
+        {
+          "term": "Rate limit (oran sınırı)",
+          "def": "Bir hizmete belirli bir süre içinde yapılabilecek istek sayısına konulan üst sınır."
+        },
+        {
+          "term": "Görsel regresyon testi",
+          "def": "Arayüzün ekran görüntülerini referansla karşılaştırarak istenmeyen görsel değişiklikleri yakalayan test türü."
+        }
+      ]
+    },
+    {
+      "name": "ArnasDon/wacrm",
+      "url": "https://github.com/ArnasDon/wacrm",
+      "stars": "3.3k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "wacrm, **kendi sunucunda barındırabileceğin bir WhatsApp CRM şablonu**. README'nin kendi tanımıyla \"bir ürün değil, bir şablon\": fork'luyorsun, markanı giydiriyorsun, kendin barındırıyorsun (MIT lisansı).\n\nÇözdüğü problem: Birçok küçük işletmenin müşteriyle asıl konuştuğu yer WhatsApp. Ama tek bir telefonda dönen yazışmalar ekip işine dönüşünce kaos başlıyor: kim cevap verdi, hangi müşteri hangi aşamada, toplu duyuru nasıl yapılır? Hazır SaaS çözümleri de aylık kullanıcı başı ücretle pahalılaşıyor.\n\nwacrm'in sundukları:\n\n- **Ortak gelen kutusu:** Bir WhatsApp numarasını birden fazla temsilci kullanıyor; konuşma bazında atama, durum ve notlar\n- **Kişiler:** Etiketler, özel alanlar, CSV içe aktarma, mükerrer kayıt temizliği\n- **Satış hunisi:** Konuşmalara bağlı fırsatlarla Kanban panoları\n- **Toplu mesaj:** Meta onaylı şablonlar, iletildi/okundu takibi, kişiye özel değişkenler\n- **Kodsuz otomasyonlar:** Gelen mesaj, yeni kişi, anahtar kelime veya zamanlamayla tetiklenen, dallanan görsel akışlar\n- **AI yanıt asistanı:** Kendi OpenAI/Anthropic anahtarınla taslak cevaplar, sınırlı otomatik yanıt botu ve **insana devretme**\n- **REST API ve MCP sunucusu:** Claude veya Cursor gibi asistanlar CRM verisine bağlanabiliyor (varsayılan salt okunur)",
+        "tech": "Yığın, 2026'nın \"hızlı SaaS\" reçetesinin tam örneği:\n\n- **Next.js 16 (App Router) + React 19 + TypeScript + Tailwind v4:** Sunucu aksiyonları (server actions) ile ayrı bir backend yazmadan form ve veri işlemleri; ISR ile panoların hızlı yüklenmesi.\n- **Supabase:** Postgres, kimlik doğrulama ve dosya depolama tek pakette. **Her tabloda satır düzeyi güvenlik (RLS)** açık; bu, çok kullanıcılı bir CRM'de \"temsilci yalnızca yetkili olduğu veriyi görsün\" kuralını uygulama kodundan önce **veritabanı seviyesinde** zorunlu kılıyor.\n- **Resmî WhatsApp Business API (Meta Cloud API):** Gayriresmî WhatsApp Web kütüphaneleri yerine resmî API seçilmiş. Bu, numaranın banlanma riskini ortadan kaldırıyor ama toplu mesajlarda **Meta onaylı şablon** zorunluluğunu ve mesaj başı ücretlendirmeyi beraberinde getiriyor.\n- **Hibrit arama ile bilgi tabanı:** AI asistanın cevap verirken baktığı dokümanlar için Postgres tam metin araması; embedding anahtarı verilirse **pgvector** ile anlamsal arama. Ayrı bir vektör veritabanı gerektirmemesi, kurulumu sade tutuyor.\n- **Güvenlik:** API token'ları AES-256-GCM ile şifreli, webhook'lar HMAC imzasıyla doğrulanıyor, CSP ve oran sınırlama var; her PR'da CI ile tip kontrolü ve derleme.\n- **Ayrı MCP sunucusu (`mcp-server/`):** Yazma yetkisi açıkça etkinleştirilmedikçe salt okunur. Ajanların müşteri verisine kontrolsüz yazmasını engelleyen mantıklı bir varsayılan.\n\nDağıtım için önerilen yol Hostinger Managed Node.js; Vercel, Railway, kendi VPS'in veya Docker Compose da destekleniyor.",
+        "why": "Bugün **167 yıldız**, toplamda 3,3 bin yıldız; ama asıl dikkat çekici rakam **7,4 bin fork**. Yıldızdan fazla fork, insanların projeyi beğenmekle kalmayıp **gerçekten kendi işletmeleri için kopyalayıp kurduğunu** gösteriyor; şablon modelinin doğal sonucu.\n\n- **WhatsApp, dünyanın büyük kısmında (Türkiye dahil) fiilî iş iletişim kanalı.** Ama açık kaynak, modern ve kendi sunucunda çalışan iyi bir WhatsApp CRM'i yok denecek kadar az.\n- **SaaS faturasına tepki.** Kullanıcı başı aylık ücret yerine, tek seferlik kurulum + Supabase'in ücretsiz katmanı küçük işletmeler için cazip.\n- **AI ama kontrollü.** Otomatik yanıt botu konuşma başına sınırlı ve insana devretme var; \"botum müşteriye saçmaladı\" korkusunu azaltan bir tasarım.\n- **Ajanların erişebildiği CRM trendi.** Geçen pazartesi incelediğimiz Relaticle gibi, wacrm de MCP sunucusuyla geliyor; CRM'ler artık AI asistanların okuduğu bir veri kaynağına dönüşüyor.\n- **Çok dilli arayüz** (İngilizce, Korece, Portekizce, İspanyolca) uluslararası kitleye hitap ediyor.\n\nKitle: KOBİ'ler, ajanslar, e-ticaret satıcıları ve bu müşterilere kurulum hizmeti veren serbest geliştiriciler.",
+        "evolve": "- **Türkçe yerelleştirme.** WhatsApp'ın Türkiye'deki yaygınlığı düşünülürse, Türkçe arayüz ve KVKK uyumluluk rehberi (açık rıza, saklama süreleri, veri silme) eklemek büyük bir pazar açar.\n- **Çok kanallılık.** Instagram DM, Telegram ve e-posta gibi kanalları aynı gelen kutusuna toplamak, ürünü \"WhatsApp aracı\"ndan gerçek bir müşteri iletişim merkezine dönüştürür.\n- **ERP / muhasebe entegrasyonu.** Fırsat \"kazanıldı\"ya geçtiğinde ERP'de (IFS, Odoo, Logo vb.) teklif veya sipariş açan, sipariş durumunu müşteriye WhatsApp şablonuyla bildiren hazır webhook akışları; kurumsal kullanım için en değerli eklenti olur.\n- **Şablon güncellemesi sorunu.** Fork'lanan binlerce kopya, ana depodaki güvenlik yamalarını nasıl alacak? Bir yükseltme rehberi veya özelleştirmeleri çekirdekten ayıran bir eklenti mimarisi gerekli.\n- **Maliyet görünürlüğü.** Meta'nın mesaj başı ücretlerini toplu gönderim öncesi tahmin eden bir panel, sürpriz faturaları önler.\n- **AI değerlendirme.** Bot yanıtlarının kalitesini ve insana devretme oranlarını ölçen bir analitik ekranı, otomasyonu güvenle genişletmeyi sağlar."
+      },
+      "glossary": [
+        {
+          "term": "CRM (Müşteri İlişkileri Yönetimi)",
+          "def": "Müşteri bilgilerini, yazışmalarını ve satış süreçlerini tek yerde takip etmeye yarayan yazılım."
+        },
+        {
+          "term": "Self-host (kendi sunucunda barındırma)",
+          "def": "Bir yazılımı üreticinin bulutunda kullanmak yerine kendi sunucunda veya hesabında çalıştırmak."
+        },
+        {
+          "term": "Fork",
+          "def": "Bir depoyu kendi hesabına kopyalayıp bağımsız olarak geliştirmeye başlamak."
+        },
+        {
+          "term": "WhatsApp Business API (Cloud API)",
+          "def": "Meta'nın işletmelere WhatsApp mesajlarını programatik olarak göndermesi ve alması için sunduğu resmî arayüz."
+        },
+        {
+          "term": "Mesaj şablonu (template)",
+          "def": "WhatsApp'ta müşteriye ilk mesajı veya toplu duyuruyu göndermek için Meta'nın önceden onayladığı, değişken alanlı metin kalıbı."
+        },
+        {
+          "term": "Kanban",
+          "def": "İşleri sütunlar (ör. Yeni → Görüşülüyor → Kazanıldı) arasında kart olarak taşıyarak süreci görselleştiren yöntem."
+        },
+        {
+          "term": "Next.js",
+          "def": "React tabanlı, sunucu tarafı işleme ve yönlendirme gibi özellikler sunan web uygulama çatısı."
+        },
+        {
+          "term": "Server actions",
+          "def": "Next.js'te tarayıcıdan doğrudan çağrılabilen, sunucuda çalışan fonksiyonlar; ayrı bir API katmanı yazma ihtiyacını azaltır."
+        },
+        {
+          "term": "ISR (Incremental Static Regeneration)",
+          "def": "Sayfaların önceden üretilip belirli aralıklarla arka planda yenilendiği, hızlı yükleme sağlayan Next.js tekniği."
+        },
+        {
+          "term": "Supabase",
+          "def": "Postgres veritabanı, kimlik doğrulama ve dosya depolamayı hazır sunan açık kaynak backend platformu."
+        },
+        {
+          "term": "RLS (Row Level Security / Satır Düzeyi Güvenlik)",
+          "def": "Veritabanının, hangi kullanıcının hangi satırları görüp değiştirebileceğini kendi seviyesinde zorunlu kıldığı güvenlik özelliği."
+        },
+        {
+          "term": "pgvector",
+          "def": "Postgres'e vektör (embedding) saklama ve benzerlik araması yeteneği kazandıran eklenti."
+        },
+        {
+          "term": "Embedding",
+          "def": "Bir metnin anlamını temsil eden sayı dizisi; benzer anlamlı metinlerin vektörleri birbirine yakın olur."
+        },
+        {
+          "term": "Hibrit arama",
+          "def": "Anahtar kelimeye dayalı tam metin aramasıyla anlam tabanlı vektör aramasını birleştiren yaklaşım."
+        },
+        {
+          "term": "Webhook",
+          "def": "Bir olay gerçekleştiğinde (ör. yeni mesaj) bir sistemin başka bir sisteme otomatik HTTP isteği göndermesi."
+        },
+        {
+          "term": "HMAC",
+          "def": "Gelen bir isteğin gerçekten beklenen kaynaktan geldiğini ve yolda değiştirilmediğini paylaşılan gizli anahtarla doğrulayan imza yöntemi."
+        },
+        {
+          "term": "AES-256-GCM",
+          "def": "Verinin hem gizliliğini hem de bütünlüğünü koruyan, yaygın ve güçlü bir simetrik şifreleme algoritması."
+        },
+        {
+          "term": "CSP (Content Security Policy)",
+          "def": "Tarayıcıya sayfanın hangi kaynaklardan script, stil vb. yükleyebileceğini söyleyen, XSS saldırılarını zorlaştıran güvenlik başlığı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI uygulamalarının harici araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "KVKK",
+          "def": "Türkiye'de kişisel verilerin işlenmesini düzenleyen 6698 sayılı Kişisel Verilerin Korunması Kanunu."
+        }
+      ]
+    }
+  ]
+}
