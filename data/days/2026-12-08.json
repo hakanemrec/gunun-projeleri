@@ -1,0 +1,365 @@
+{
+  "date": "2026-12-08",
+  "projects": [
+    {
+      "name": "jackwener/OpenCLI",
+      "url": "https://github.com/jackwener/OpenCLI",
+      "stars": "32.4k",
+      "language": "JavaScript",
+      "sections": {
+        "serves": "OpenCLI'nin sloganı iddialı: **“Her web sitesini bir CLI'a dönüştür ve oturum açmış tarayıcını bir AI ajanına kullandır.”**\n\nÇözdüğü problem iki taraflı:\n\n- **İnsanlar ve script'ler için:** Hacker News'in en popüler başlıklarını, Bilibili'nin gündemini ya da bir Twitter hesabının son gönderilerini almak için tarayıcı açmak gerekmesin. `opencli hackernews top --limit 5` yazarsın, **JSON** gelir.\n- **AI ajanları için:** Ajanın web'de iş yapması gerektiğinde sıfırdan, giriş yapılmamış bir **headless** tarayıcı açmak yerine, senin **zaten oturum açmış olduğun Chrome'u** kullanabilsin. Böylece giriş ekranları, captcha'lar ve iki adımlı doğrulama sorunu büyük ölçüde ortadan kalkar.\n\nHazırda **100'den fazla site** için **adapter** geliyor: Reddit, X, LinkedIn, Hacker News, Amazon, Upwork, Claude, Gemini, NotebookLM ve çok sayıda Çin platformu (Bilibili, Zhihu, Xiaohongshu, Douyin…). Adapter'ı olmayan siteler için de genel tarayıcı komutları var: `open`, `click`, `fill`, `extract`, `network`.\n\nKısacası OpenCLI, “web sitesi” ile “komut satırı aracı” arasına bir köprü kuruyor: bir yanda deterministik, script'lenebilir komutlar, öbür yanda ajanların serbestçe sürebildiği gerçek bir tarayıcı.",
+        "tech": "Mimari üç parçadan oluşuyor:\n\n- **Browser Bridge eklentisi:** Chrome Web Store'dan kurulan hafif bir Chrome/Chromium eklentisi. CLI'ın tarayıcıyla konuşmasını sağlayan kapı bu. Her **Chrome profili** kendi eklenti örneğini çalıştırıyor; `opencli profile use work` ile hangi profilin (yani hangi oturumların) kullanılacağını seçiyorsun.\n- **Yerel daemon:** Gerektiğinde kendiliğinden başlayan küçük bir arka plan süreci. Durumunu ve loglarını `localhost:19825` üzerinden gösteriyor. CLI komutları buna, o da eklentiye bağlanıyor.\n- **Adapter'lar:** Site başına yazılmış komut setleri. Yerleşik olanlar pakette geliyor; topluluk eklentileri `opencli plugin install github:kullanici/repo` ile kuruluyor.\n\nTeknik açıdan dikkat çeken kararlar:\n\n- **Makine dostu çıktı sözleşmesi:** Varsayılan çıktı, `ok` alanı içeren JSON. Hatalar *kod + mesaj + ipucu* olarak dönüyor, loglar **stderr**'e gidiyor, çıkış kodları Unix'in `sysexits.h` standardına uyuyor. Bu, hem shell script'leri hem de ajanlar için hatayı programatik olarak yakalamayı kolaylaştırıyor. İstenirse `table`, `yaml`, `md`, `csv` da var.\n- **Oturum (session) zorunluluğu:** Sayfa işlemleri `--session research` gibi adlandırılmış oturumlarla yapılıyor; böylece paralel çalışan ajanlar birbirinin sekmesine karışmıyor.\n- **Sekme hijyeni:** Adapter'lar arka plandaki bir pencerede çalışıp işi bitince sekmeyi bırakıyor; kullanıcının kendi açtığı sayfalara dokunulmuyor. `OPENCLI_SITE_SLOTS` ile sık kullanılan siteler “ılık” kalıcı sekmelerde havuzlanabiliyor, istenirse rastgele gecikmelerle (jitter) bot tespitine yakalanma riski azaltılıyor.\n- **Uzak tarayıcı:** **CDP (Chrome DevTools Protocol)** uç noktası üzerinden uzaktaki bir tarayıcıya da bağlanılabiliyor; CI ve sunucu senaryoları için önemli.\n- **Dağıtım:** Node.js 20.18.1+ ile `npm install -g @jackwener/opencli`, ya da macOS/Windows için çalışma ortamını içinde paketleyen, sistem tepsisinde duran bir masaüstü uygulaması. Sağlık kontrolü `opencli doctor` ile.\n\n**Ajan entegrasyonu** ayrı bir katman: `npx skills add jackwener/opencli` ile dört **agent skill** kuruluyor — tarayıcı kontrolü, **yeni adapter yazma** (keşiften teste kadar), **bozulan adapter'ı onarma** (autofix) ve kullanım referansı. Ajanın bir site hakkında öğrendikleri `~/.opencli/sites/` altında kalıcı tutuluyor; bir sonraki adapter bu birikimin üzerine kuruluyor.",
+        "why": "- **Ajanların en büyük ağrısına dokunuyor:** Bugün kodlama ajanları dosya ve terminalde rahat, ama iş “giriş gerektiren bir web sitesinden veri çek” noktasına gelince tıkanıyor. OpenCLI'nin cevabı basit: ajan senin tarayıcını, senin oturumlarınla kullansın. Bu, browser-use ya da agent-browser gibi araçlara göre çok daha az sürtünmeli bir yol.\n- **CLI, ajanların ana dili oldu:** Claude Code, Codex gibi ajanlar MCP'den çok **komut satırı araçlarını** kullanmakta usta. Bir siteyi `opencli x y --limit 5` biçiminde bir komuta indirgemek, ajana tıklama tıklama gezinmekten çok daha güvenilir ve ucuz (daha az token) bir arayüz veriyor.\n- **Kendi kendini onaran adapter fikri:** Web kazıma araçlarının bilinen derdi, site tasarımı değişince her şeyin kırılması. `opencli-autofix` skill'i bu bakımı ajana devrediyor — çok yeni ve dikkat çekici bir yaklaşım.\n- **Olgunluk sinyalleri:** 1.700'ü aşkın commit, 32k+ yıldız, 3.2k fork ve 255 açık PR; ayrıca yakın zamanda ajan komut sözleşmesinde kırıcı bir değişiklik yapılmış olması projenin hâlâ hızla evrildiğini gösteriyor.\n- **Kitle:** Veri toplayan geliştiriciler, sosyal medya/pazar araştırması yapanlar, Çin platformlarıyla çalışanlar (adapter listesinin büyük kısmı oradan) ve tarayıcıya erişen ajan iş akışları kuran herkes.",
+        "evolve": "- **Güvenlik ve izin katmanı:** Ajanın gerçek oturumlarınla (e-posta, bankacılık, kurumsal portallar) çalışabilmesi büyük bir yetki. Site bazında **izin listesi**, salt-okunur mod, “ödeme/gönderme” gibi kritik eylemlerde insan onayı ve ayrıntılı **denetim kaydı (audit log)** eklenmesi kurumsal kullanım için şart.\n- **Kurumsal web uygulamaları için adapter'lar:** Adapter yazma skill'i, ERP ve iş uygulamalarının web arayüzleri (örneğin IFS Aurena, SAP Fiori, Jira, Salesforce) için de kullanılabilir. API'si kısıtlı ya da pahalı sistemlerden rapor çekmek, kayıt durumunu sorgulamak gibi işlerde “ekran üzerinden entegrasyon” sağlayabilir. Tabii bu, resmî API'nin yerini değil, eksik kaldığı yeri doldurmalı.\n- **Kırılganlık takibi:** Adapter'ların hangi site değişikliğinde kırıldığını otomatik saptayan bir **sağlık panosu** ve CI'da düzenli çalışan duman testleri topluluk bakımını kolaylaştırır.\n- **Hizmet şartları ve etik:** Oturum açmış tarayıcıyla toplu veri çekmek, bazı sitelerin kullanım koşullarına aykırı olabilir ve hesap kapatılmasına yol açabilir. Proje bunu daha görünür biçimde belgelemeli; havuzlama ve jitter gibi özelliklerin “tespitten kaçma” değil “siteye nazik davranma” amacıyla kullanılması teşvik edilmeli.\n- **Firefox/Safari desteği:** Şu an yalnızca Chromium tabanlı tarayıcılar destekleniyor; diğer tarayıcılara açılmak kitleyi büyütür."
+      },
+      "glossary": [
+        {
+          "term": "CLI",
+          "def": "Command Line Interface; programın pencereler ve butonlar yerine terminale yazılan komutlarla kullanıldığı arayüz."
+        },
+        {
+          "term": "AI ajanı (agent)",
+          "def": "Bir hedefe ulaşmak için kendi başına adım planlayan, araç kullanan ve sonuçlara göre davranışını değiştiren yapay zekâ programı."
+        },
+        {
+          "term": "Headless tarayıcı",
+          "def": "Ekranda pencere açmadan arka planda çalışan tarayıcı; genelde otomasyon ve test için kullanılır."
+        },
+        {
+          "term": "Adapter",
+          "def": "Belirli bir sitenin yapısını bilen ve o siteyle konuşmayı standart komutlara çeviren ara katman kodu."
+        },
+        {
+          "term": "JSON",
+          "def": "Verileri anahtar-değer çiftleriyle düz metin olarak tutan, programların kolayca okuyup yazabildiği yaygın veri formatı."
+        },
+        {
+          "term": "Daemon",
+          "def": "Kullanıcı doğrudan etkileşmeden arka planda sürekli çalışan ve diğer programlara hizmet veren süreç."
+        },
+        {
+          "term": "Chrome profili",
+          "def": "Chrome'da ayrı yer imleri, çerezler ve oturumlar barındıran bağımsız kullanıcı alanı; örneğin iş ve kişisel hesaplar için ayrı profiller."
+        },
+        {
+          "term": "stderr",
+          "def": "Programların hata ve log mesajlarını yazdığı, asıl çıktıdan (stdout) ayrı tutulan çıktı kanalı."
+        },
+        {
+          "term": "sysexits.h",
+          "def": "Unix dünyasında program çıkış kodlarına anlam yükleyen (örneğin “kullanım hatası”, “servis yok”) standart bir kod listesi."
+        },
+        {
+          "term": "CDP (Chrome DevTools Protocol)",
+          "def": "Chrome'un geliştirici araçlarının kullandığı, tarayıcıyı dışarıdan programla kontrol etmeyi sağlayan iletişim protokolü."
+        },
+        {
+          "term": "Jitter",
+          "def": "İşlemler arasına bilerek eklenen küçük, rastgele gecikmeler; trafiğin daha doğal görünmesini ve sunucuyu yormamayı sağlar."
+        },
+        {
+          "term": "Agent skill",
+          "def": "Bir yapay zekâ ajanına belirli bir işi nasıl yapacağını anlatan talimat, script ve kaynaklardan oluşan paket."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parçalar; maliyet ve bağlam sınırı token sayısıyla ölçülür."
+        },
+        {
+          "term": "Audit log",
+          "def": "Sistemde kimin, ne zaman, hangi işlemi yaptığını sonradan incelenebilecek şekilde kaydeden günlük."
+        },
+        {
+          "term": "Duman testi (smoke test)",
+          "def": "Bir sistemin temel işlevlerinin hâlâ çalışıp çalışmadığını hızlıca kontrol eden yüzeysel test."
+        }
+      ]
+    },
+    {
+      "name": "flectar/mail",
+      "url": "https://github.com/flectar/mail",
+      "stars": "3.2k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Flectar Mail, e-posta istemcilerinin yıllardır süren şişkinliğine karşı bir tepki: **yerel (native), local-first** bir e-posta, takvim ve kişiler uygulaması.\n\nBugünkü e-posta uygulamalarının çoğu ya bir **web sayfasını paketleyen** (Electron/WebView tabanlı) uygulamalar ya da onlarca yıllık kod tabanları taşıyan ağır istemciler. Sonuç: sadece gelen kutusunu açık tutmak için yüzlerce megabayt RAM.\n\nFlectar'ın README'deki ölçümü (Linux, tek IMAP hesabı, açık gelen kutusu, boşta):\n\n- **Flectar Mail:** ~20 MiB özel bellek\n- **Geary:** ~126 MiB\n- **Evolution:** ~191 MiB\n- **Thunderbird:** ~245 MiB\n- **Aerion:** ~430 MiB\n\nWindows'ta 7 hesap ve ~69.000 okunmamış iletiyle pencere açıkken **37,8 MiB**, tepsiye küçültülünce **4,2 MiB** bildiriliyor.\n\nÖzellik listesi de az değil: konuşma görünümü (thread), tarayıcı tarzı **sekmeler**, hesapları gruplayan **profiller**, **CalDAV/CardDAV** ile takvim ve kişi senkronu, **JMAP** ve WebDAV, **OpenPGP** imzalama/şifreleme, Thunderbird, Apple Mail, mbox, maildir gibi kaynaklardan **içe aktarma**. Gizlilik varsayılanı da net: uzaktan yüklenen resimler (takip pikselleri dahil) siz izin verene kadar engelli.",
+        "tech": "Projenin asıl ilginç tarafı teknoloji seçimleri:\n\n- **Dil: Rust.** Bellek güvenliği ve çöp toplayıcı (GC) olmadan düşük bellek kullanımı için doğal tercih.\n- **Arayüz: Slint.** Web teknolojisi değil, gerçek bir **native UI toolkit**. Arayüz bildirimsel bir dille tanımlanıp doğrudan makine koduna derleniyor; arkada bir tarayıcı motoru çalışmıyor. 20 MiB rakamının ana sebebi bu.\n- **HTML e-postaları: Blitz.** E-posta bülteni gibi HTML iletileri göstermek için **WebView** kullanmak yerine, Rust ile yazılmış bir HTML/CSS render motoru olan Blitz kullanılıyor. Bu iki kazanç sağlıyor: **bellek** (koca bir Chromium motoru yüklenmiyor) ve **güvenlik** (e-postadaki JavaScript hiç çalıştırılmıyor). Render CPU'da ya da GPU'da yapılabiliyor.\n- **Local-first depolama:** Posta ve takvim verisi cihazda tutuluyor; senkronize edilen her şey çevrimdışı da erişilebilir. Veritabanı anlık görüntüleri (snapshot) ve hesap yedekleri de destekleniyor.\n- **Protokoller:** IMAP, POP3, SMTP, JMAP, CalDAV, CardDAV; Gmail ve Outlook/Microsoft 365 için **OAuth** ile giriş.\n- **Şifreleme:** Masaüstünde OpenPGP/MIME, sistemdeki **GnuPG** üzerinden; parolalar Linux'ta **Secret Service** anahtarlığında saklanıyor.\n- **Platformlar:** Windows (x64/arm64), macOS 14+, Linux (AppImage, .deb, .rpm, Flatpak), **Android 8+** ve yan yükleme (sideload) ile **iOS 17+**. Tek Rust kod tabanından masaüstü ve mobil çıkarmak Slint'in vaat ettiği en güçlü şeylerden biri; topluluk HarmonyOS portu bile yapmış.\n- **Lisans: AGPL-3.0.** “Topluluk sürümü / ücretli sürüm” ayrımı yok; tek açık kaynak uygulama.",
+        "why": "- **“Electron yorgunluğu”:** Geliştirici topluluğunda her uygulamanın bir tarayıcı taşıması artık açıkça eleştiriliyor. 20 MiB'lık bir e-posta istemcisi, bu tartışmada somut bir karşı örnek olarak çok paylaşılıyor.\n- **Ölçülebilir, karşılaştırmalı iddia:** “Hızlıyız” demek yerine yöntemiyle (platform, hesap sayısı, ölçüm zamanı, ölçülen metrik) birlikte bir tablo koyması güven veriyor ve tartışma başlatıyor.\n- **Thunderbird'e alternatif arayanlar:** Linux kullanıcılarının seçenekleri sınırlı ve hepsi ağır. Modern görünümlü, sekmeli, takvimi de içeren hafif bir istemci boşluğu dolduruyor.\n- **Rust GUI ekosisteminin vitrini:** Slint ve Blitz gibi genç projelerin gerçek dünyada, karmaşık bir uygulamada ne kadar ileri gidebildiğini gösteriyor; Rust meraklıları için ayrıca ilgi çekici.\n- **Gizlilik:** JavaScript çalıştırmayan render, varsayılan olarak engellenen uzak resimler ve yerel depolama, gizliliğe önem veren kitleye hitap ediyor.\n\nGünde ~270 yıldızla, 3,2k toplamlı genç bir proje için güçlü bir ivme.",
+        "evolve": "- **Kararlılık:** README dürüstçe “geliştirme aşamasında, henüz kararlı değil” diyor. En deneysel parça HTML render; karmaşık bültenler bozuk görünebilir. Blitz'in olgunlaşması projenin kaderini belirleyecek.\n- **Gmail erişimi:** Gmail OAuth'un resmî sürümde çalışması, Google'ın yıllık **CASA** güvenlik denetimine bağlı ve bu sponsorlarla finanse edilmek isteniyor. Bu aşılmadan kitlesel benimsenme zor.\n- **Arama:** README'de yalnızca ek (attachment) araması geçiyor. Binlerce iletide hızlı, tam metin arama (örneğin gömülü bir arama motoruyla) bir e-posta istemcisinin olmazsa olmazı.\n- **Kurumsal senaryolar:** Exchange/Microsoft 365 takvim davetleri, paylaşılan posta kutuları, S/MIME gibi kurumsal ihtiyaçlar ileride iş dünyasında kullanılabilirliği belirleyecek.\n- **İsteğe bağlı, yerel AI:** Şu an hiçbir AI özelliği yok — bu bir artı olarak da görülebilir. Ama yerel çalışan küçük bir modelle özetleme, öncelik sınıflandırma ya da önerilen yanıt gibi özellikler, gizliliği bozmadan eklenebilecek doğal bir sonraki adım.\n- **Dağıtım ve güven:** Windows ve iOS derlemeleri imzasız, macOS sürümü noter onaylı (notarized) değil. Kod imzalama ve Flathub'a geçiş, sıradan kullanıcının kurulum sürtünmesini azaltır."
+      },
+      "glossary": [
+        {
+          "term": "Native uygulama",
+          "def": "İşletim sisteminin kendi araçlarıyla ya da doğrudan makine koduna derlenen bir arayüz kütüphanesiyle yazılmış, içinde tarayıcı taşımayan uygulama."
+        },
+        {
+          "term": "Local-first",
+          "def": "Verinin öncelikle kullanıcının cihazında tutulduğu, sunucuya bağımlı olmadan çevrimdışı da çalışan yazılım yaklaşımı."
+        },
+        {
+          "term": "Electron",
+          "def": "Web teknolojileriyle (HTML, CSS, JavaScript) masaüstü uygulaması yapmayı sağlayan, içinde bir Chromium tarayıcısı paketleyen çerçeve."
+        },
+        {
+          "term": "WebView",
+          "def": "Bir uygulamanın içine gömülen, web içeriğini göstermek için kullanılan küçük tarayıcı bileşeni."
+        },
+        {
+          "term": "MiB",
+          "def": "Mebibayt; 1.048.576 bayta eşit bellek ölçü birimi, yaklaşık bir megabayt."
+        },
+        {
+          "term": "Rust",
+          "def": "Bellek hatalarını derleme aşamasında engelleyen, C/C++ kadar hızlı çalışan modern bir sistem programlama dili."
+        },
+        {
+          "term": "Slint",
+          "def": "Rust, C++ ve diğer dillerle masaüstü, mobil ve gömülü cihazlar için hafif native arayüz yapmaya yarayan araç takımı."
+        },
+        {
+          "term": "Blitz",
+          "def": "Rust ile yazılmış, HTML ve CSS'i tarayıcı motoru olmadan çizebilen hafif bir render motoru."
+        },
+        {
+          "term": "Render",
+          "def": "Kodla tanımlanmış bir içeriğin (örneğin HTML) ekranda görünen görüntüye dönüştürülmesi."
+        },
+        {
+          "term": "IMAP / POP3 / SMTP",
+          "def": "E-posta protokolleri: IMAP ve POP3 sunucudan e-posta okumak, SMTP ise e-posta göndermek için kullanılır."
+        },
+        {
+          "term": "JMAP",
+          "def": "IMAP'in yerini almak üzere tasarlanmış, JSON ve HTTP tabanlı modern e-posta protokolü."
+        },
+        {
+          "term": "CalDAV / CardDAV",
+          "def": "Takvim (CalDAV) ve kişi rehberi (CardDAV) verilerini farklı cihazlar arasında senkronize etmeyi sağlayan standart protokoller."
+        },
+        {
+          "term": "OpenPGP",
+          "def": "E-postaları ve dosyaları açık/özel anahtar çiftiyle şifrelemeye ve imzalamaya yarayan standart."
+        },
+        {
+          "term": "GnuPG",
+          "def": "OpenPGP standardının yaygın kullanılan, açık kaynak uygulaması."
+        },
+        {
+          "term": "OAuth",
+          "def": "Parolanızı uygulamaya vermeden, örneğin Google hesabınızla güvenli şekilde yetki vermenizi sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "CASA",
+          "def": "Cloud Application Security Assessment; Google'ın Gmail verisine erişen uygulamalardan istediği bağımsız güvenlik denetimi."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Yazılımı değiştirip ağ üzerinden hizmet olarak sunanların da kaynak kodunu paylaşmasını zorunlu kılan güçlü copyleft açık kaynak lisansı."
+        },
+        {
+          "term": "Çöp toplayıcı (GC)",
+          "def": "Kullanılmayan belleği otomatik olarak geri kazanan çalışma zamanı mekanizması; kolaylık sağlar ama ek bellek ve işlemci tüketir."
+        },
+        {
+          "term": "Takip pikseli",
+          "def": "E-postaya gömülen, açıldığında göndericiye haber veren görünmez küçük resim."
+        },
+        {
+          "term": "Notarization",
+          "def": "Apple'ın, macOS uygulamalarını zararlı yazılıma karşı tarayıp onayladığı dağıtım süreci."
+        }
+      ]
+    },
+    {
+      "name": "jaredpalmer/kev",
+      "url": "https://github.com/jaredpalmer/kev",
+      "stars": "10.5k",
+      "language": "Python",
+      "sections": {
+        "serves": "Kev, kendi sunucunda eğitip çalıştırabileceğin küçük **karar modelleri (decision models)** ailesi. Sohbet eden bir LLM değil; tek bir işe odaklanmış bir model: **bir metni okuyup ona sorulan sorulara olasılıklı cevap vermek.**\n\nNasıl çalıştığını bir örnekle düşünelim. Modele bir müşteri destek talebinin metnini (“state”) ve birkaç soru veriyorsun:\n\n- **noul (evet/hayır):** “Bu talep acil mi?” → evet olasılığı 0,87\n- **choice (çoktan seçmeli):** “Hangi ekibe gitmeli? Fatura / Teknik / Satış” → her seçenek için olasılık\n- **score (sıralı puan):** “Müşterinin öfke seviyesi 1-5?” → bir seviye ve dağılım\n\nKilit nokta **kalibre edilmiş güven**: Model “%95 eminim” dediğinde gerçekten ~%95 oranında doğru olması hedefleniyor. Böylece yüksek güvenli kararları otomatik işleyip, belirsiz olanları insana yönlendirebiliyorsun.\n\nKev, “Jev” adlı barındırılan (hosted) bir karar modelinin yerel, açık alternatifi olarak konumlanıyor ve **API'si TypeSafe'in System One'ıyla uyumlu**; yani o SDK'yı kullanan mevcut kod, sunucu adresini değiştirerek yerel Kev'e bağlanabiliyor.\n\nKullanım alanları: **ticket yönlendirme**, eskalasyon bayrakları, ton/aciliyet puanlama, sınıflandırma, politika ve son tarih kontrolleri.",
+        "tech": "**Model ailesi** (hepsi Apache-2.0 lisanslı Qwen tabanları üzerine):\n\n- **Kev-0.8B** (Qwen3.5-0.8B-Base) — 4 GB GPU ya da herhangi bir Apple Silicon Mac\n- **Kev-4B** (Qwen3.5-4B-Base) — önerilen başlangıç noktası\n- **Kev-9B** (Qwen3.5-9B-Base) — daha büyük GPU\n- **Kev-27B** (Qwen3.8-27B) — 80 GB GPU, tam ağırlık\n\n**Mimari kararlar:**\n\n- **LoRA + pointer head:** Küçük modellerde temel model **dondurulmuş**; üzerine rank-16 bir **LoRA adapter** ve bir **pointer head** ekleniyor. Pointer head, metin üretmek yerine her seçeneği sorunun “karar token'ı”na göre puanlıyor. Bu, modelin uydurma cevap üretmesini engelliyor: cevap her zaman verilen seçeneklerden biri ve her seçeneğin bir olasılığı var.\n- **Soru izolasyonu:** Aynı metne sorulan sorular birbirini göremiyor (**attention mask** ile). Böylece “acil mi?” sorusunun cevabı “hangi ekip?” sorusunu etkilemiyor. Qwen3.5'teki **Gated DeltaNet** katmanları nedeniyle her soru ayrı bir satır olarak çalıştırılıp izolasyon kesinleştiriliyor.\n- **Sıcaklık kalibrasyonu:** Her model için tek bir **temperature** değeri uydurulup olasılıklar ölçekleniyor; kazanan cevabı değiştirmeden güven değerlerini gerçeğe yaklaştırıyor (Kev-9B'de kalibrasyon hatası 0,103'ten 0,041'e iniyor).\n\n**Eğitim:** On halka açık veri setinden 10.000 örnek, üretilmiş politika örnekleri ve kural yapıları; doğru cevaba **çapraz entropi** ile denetimli öğrenme. README, Jev çıktılarının eğitimde **kullanılmadığını** vurguluyor.\n\n**Sonuçlar (yazarların kendi ölçümleri):** Bağımsız 14 veri setinde şansa göre düzeltilmiş “Decision Index”: Kev-4B **38,0**, Kev-27B **52,3**, Jev **54,0**. Kev-4B bir H100'de altı soruyu **18,1 ms**'de cevaplıyor (~101 istek/sn).\n\n**Çalıştırma:** Python 3.12/3.13 ve `uv`; `uv run --extra serve python -m kev.serve --run jaredpalmer/kev-4b --port 8009`. CUDA, ROCm, **MLX** (Apple Silicon) ve CPU destekleniyor. Modal ile tek komutla, kullanılmadığında sıfıra inen HTTPS dağıtımı ve bir `kev-finetune` skill'i de var.",
+        "why": "- **Sınıflandırma için dev LLM kullanmanın israfı:** Birçok şirket, basit “bu talep hangi kategoriye girer?” işleri için pahalı, yavaş ve her seferinde metin üreten büyük modelleri çağırıyor. Kev aynı işi küçük bir modelle, milisaniyeler içinde ve **olasılık** vererek yapıyor.\n- **“Ne kadar eminsin?” sorusuna cevap:** LLM'lerin en zayıf yanı, yanlışken de kendinden emin konuşmaları. Kev'de Kev-9B, yeni kaynaklarda yanlış cevaba ≥%0,9 olasılık verme oranında (%2,4) Jev'den (%3,7) daha iyi. Otomasyonun ne zaman insana devredileceğini belirlemek için bu kritik.\n- **Veri gizliliği ve maliyet:** Müşteri talepleri, şikâyetler, sözleşmeler gibi hassas veriyi dışarıya göndermeden kendi GPU'nda ya da Mac'inde işleyebilmek, özellikle regüle sektörlerde büyük avantaj.\n- **İnce ayar kolaylığı:** Kendi etiketli verinle eğitince ciddi kazanç bildiriliyor: tüketici finansı şikâyetlerinde doğruluk **0,804 → 0,904**.\n- **Tanınmış bir isim:** Jared Palmer, Formik, TSDX ve Turborepo gibi popüler açık kaynak araçlarla tanınan bir geliştirici; bu da ilk ilgiyi hızlandırıyor.\n\nGünde ~180 yıldızla 10k'yı geçmiş olması, “küçük, uzman, kalibre model” fikrinin karşılık bulduğunu gösteriyor.",
+        "evolve": "- **ERP ve iş süreçlerinde doğal kullanım:** Kev'in formatı ERP dünyasına çok uyuyor. Örneğin IFS ya da benzeri bir sistemde: gelen satınalma talebinin **onay akışına mı yoksa otomatik onaya mı** gideceği, bir servis talebinin **öncelik ve ekip** ataması, fatura açıklamasından **masraf kategorisi** tahmini. Güven eşiği altındaki kayıtlar bir PL/SQL iş akışıyla insan onay kuyruğuna düşürülebilir; yüksek güvenliler otomatik işlenir.\n- **Kalibrasyonun sınırı:** Tek bir sıcaklık değeri güven sıralamasını değiştiremiyor. %5 hata bütçesiyle Kev yeni kaynaklarda kararların **%52-69**'unu otomatikleştirebiliyor, Jev %70. Daha zengin kalibrasyon (örneğin isotonic regression) veya **conformal prediction** bu farkı kapatabilir.\n- **Seçenek sırası hassasiyeti:** Seçeneklerin sırasını değiştirmek cevabı değiştirebiliyor. Sıralar karıştırılarak ortalama alınması kolay bir iyileştirme.\n- **Uzun bağlam:** Küçük modeller yalnızca **8k token**'a kadar doğrulanmış; uzun sözleşme veya e-posta zincirleri için sınırlayıcı.\n- **Karşılaştırmanın kontrolsüzlüğü:** README'nin de kabul ettiği gibi Jev'in eğitim verisi bilinmediğinden kıyas tam adil değil ve bazı benchmark'ları yazarlar seçmiş. Bağımsız değerlendirmeler güveni artırır.\n- **Türkçe:** Eğitim verisi ağırlıkla İngilizce görünüyor; Türkçe metinlerde performans belirsiz. Yerel verilerle ince ayar burada da önemli."
+      },
+      "glossary": [
+        {
+          "term": "Karar modeli (decision model)",
+          "def": "Metin üretmek yerine, verilen bir metin hakkında sorulan sorulara seçenekler arasından olasılıklı cevap veren yapay zekâ modeli."
+        },
+        {
+          "term": "LLM",
+          "def": "Large Language Model; çok büyük metin verisiyle eğitilmiş, metin anlayıp üretebilen yapay zekâ modeli."
+        },
+        {
+          "term": "Kalibrasyon",
+          "def": "Modelin verdiği güven yüzdesinin gerçek isabet oranıyla örtüşmesi; “%80 eminim” dediği cevapların yaklaşık %80'inin doğru çıkması."
+        },
+        {
+          "term": "Qwen",
+          "def": "Alibaba'nın geliştirdiği, açık ağırlıklı olarak yayımlanan dil modelleri ailesi."
+        },
+        {
+          "term": "Parametre (0.8B, 4B…)",
+          "def": "Modelin öğrenilmiş sayısal değerleri; B milyar demektir ve genelde model büyüdükçe yetenek ve donanım ihtiyacı artar."
+        },
+        {
+          "term": "LoRA",
+          "def": "Büyük bir modeli tamamen yeniden eğitmek yerine üzerine küçük ek katmanlar ekleyip yalnızca onları eğiten verimli ince ayar yöntemi."
+        },
+        {
+          "term": "Pointer head",
+          "def": "Modelin sonuna eklenen, serbest metin üretmek yerine verilen seçeneklerden birini puanlayıp işaret eden çıktı katmanı."
+        },
+        {
+          "term": "Attention mask",
+          "def": "Bir dil modelinde hangi kelimelerin hangilerini “görebileceğini” belirleyen maske; burada soruların birbirini etkilemesini önler."
+        },
+        {
+          "term": "Gated DeltaNet",
+          "def": "Klasik attention'a göre daha verimli çalışan, uzun dizileri daha az bellekle işleyen yeni bir dil modeli katmanı türü."
+        },
+        {
+          "term": "Temperature (sıcaklık)",
+          "def": "Model olasılıklarının ne kadar keskin ya da yumuşak olacağını ayarlayan ölçekleme değeri."
+        },
+        {
+          "term": "Çapraz entropi (cross-entropy)",
+          "def": "Modelin tahmin ettiği olasılıklar ile doğru cevap arasındaki farkı ölçen ve eğitimde küçültülmeye çalışılan hata fonksiyonu."
+        },
+        {
+          "term": "Fine-tuning (ince ayar)",
+          "def": "Önceden eğitilmiş bir modeli, kendi özel verinizle kısa süre daha eğiterek belirli bir işe uyarlamak."
+        },
+        {
+          "term": "Brier skoru",
+          "def": "Olasılıklı tahminlerin ne kadar isabetli ve iyi kalibre olduğunu ölçen puan; düşük olması daha iyidir."
+        },
+        {
+          "term": "MMLU",
+          "def": "Dil modellerinin pek çok alandaki genel bilgi ve akıl yürütmesini çoktan seçmeli sorularla ölçen yaygın benchmark."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Farklı sistemleri aynı koşullarda karşılaştırmak için kullanılan standart test seti."
+        },
+        {
+          "term": "MLX",
+          "def": "Apple'ın, Apple Silicon çiplerinde makine öğrenmesi modellerini verimli çalıştırmak için geliştirdiği kütüphane."
+        },
+        {
+          "term": "ROCm",
+          "def": "AMD'nin, GPU'larında yapay zekâ ve bilimsel hesaplama yapmayı sağlayan yazılım platformu (NVIDIA CUDA'nın karşılığı)."
+        },
+        {
+          "term": "uv",
+          "def": "Python paketlerini ve sanal ortamları çok hızlı yöneten, Rust ile yazılmış modern araç."
+        },
+        {
+          "term": "Conformal prediction",
+          "def": "Bir modelin tahminlerine istatistiksel garantili güven aralıkları ekleyen yöntem."
+        },
+        {
+          "term": "Context (bağlam) uzunluğu",
+          "def": "Bir modelin tek seferde okuyup dikkate alabildiği en fazla metin miktarı, token cinsinden."
+        }
+      ]
+    },
+    {
+      "name": "anthropics/formal-math",
+      "url": "https://github.com/anthropics/formal-math",
+      "stars": "2.3k",
+      "language": "Lean",
+      "sections": {
+        "serves": "anthropics/formal-math, Anthropic'in yayımladığı **makine tarafından doğrulanmış Lean 4 ispatları** deposu. İçinde kod kütüphanesi, veri seti ya da model yok; yalnızca matematiksel teoremler ve onların **bilgisayarın adım adım kontrol ettiği** ispatları var.\n\nDepo altı bağımsız projeden oluşuyor ve iddia edilen sonuçlar sıradan değil:\n\n- **zeta23:** Riemann zeta fonksiyonunun sıfırlarının **üçte ikisinden fazlasının** basit ve kritik doğru üzerinde olduğu (Alpöge–Furman makalesi)\n- **3sum-apsp:** 3SUM ve tüm çiftler arası en kısa yol (APSP) problemleri için yeni üst sınırlar (Alman–Vassilevska Williams makalesi)\n- **eth:** k-CNF formüllerini sayan bir Turing makinesi ile **Üstel Zaman Hipotezi'nin (ETH) çürütüldüğü** iddiası (Claude'a atfedilmiş, makale klasörde)\n- **vp-vnp:** Cebirsel karmaşıklıkta **VP ≠ VNP** ayrımı (Claude'a atfedilmiş)\n- **lattices:** Kafes problemleri ve kafes tabanlı kriptografi üzerine dört makalenin ana teoremleri (Claude'a atfedilmiş)\n- **isp-hilbert-spaces:** ℓ² üzerinde yalnızca {0} ve tüm uzayı değişmez alt uzay olarak bırakan bir operatörle **değişmez alt uzay probleminin** olumsuz çözümü (Claude'a atfedilmiş)\n\nKısacası depo, “büyük matematik iddialarını doğal dil makalelerle değil, **hata payı bırakmayan biçimsel ispatlarla** yayımlamak” fikrine hizmet ediyor. Ama son derece büyük iddialar içerdiği için aşağıdaki teknik ayrıntıyı doğru okumak çok önemli.",
+        "tech": "**Lean 4 ve Mathlib:** Lean, hem bir programlama dili hem de bir **ispat asistanı**. Matematiksel bir ifadeyi kesin bir dille yazıyorsun, ispatı da adım adım veriyorsun; Lean'in **çekirdeği (kernel)** her adımın mantık kurallarına uyduğunu kontrol ediyor. **Mathlib** ise Lean'in topluluk tarafından yazılmış devasa matematik kütüphanesi.\n\n**Depo yapısı:** Her klasör, kendi Lean sürümünü sabitleyen (**toolchain pin**) bağımsız bir **Lake** projesi (Lean'in derleme aracı). Sürümler projeye göre değişiyor: v4.33.0-rc2, v4.33.1, v4.34.1; iki proje Mathlib'i belirli bir commit'e sabitliyor.\n\n**Challenge / Solution ayrımı — işin kalbi:**\n\n- `Challenge.lean`: Yalnızca Mathlib kullanan, **teoremin ifadesi**. İnsanların okuyup “evet, kanıtlanmak istenen şey bu” diye onaylaması gereken kısım.\n- `Solution.lean`: Bu ifadelerin ispatı. Ne kadar uzun ve karmaşık olursa olsun, makine kontrol ediyor.\n\nBu ayrım, Palomar adlı bir değerlendirme şablonunu izliyor. Doğrulama zinciri:\n\n- `lake build` hatasız geçmeli ve güvenilen Challenge dosyaları dışında hiçbir yerde **`sorry`** (ispatlanmamış boşluk) olmamalı.\n- **comparator** aracı, `lean4export` ile ispatı dışa aktarıp bağımsız bir çekirdek olan **nanoda** ile yeniden kontrol ediyor, işlemi **landrun** sandbox'ında çalıştırıyor ve “Your solution is okay!” çıktısını vermeli.\n\n**CI:** GitHub Actions iş akışı yalnızca değişen proje klasörlerini derliyor; PR'larda önbelleğe alınmış derlemeleri kullanıyor, `main`'e birleştirmede sıfırdan derliyor.\n\n**Kritik not:** Bu zincir şunu garanti ediyor: *Solution, Challenge'daki ifadeyi gerçekten ispatlıyor.* Şunu **garanti etmiyor:** Challenge'daki Lean ifadesinin, makaledeki ya da literatürdeki ünlü problemin tam olarak doğru formülasyonu olduğunu. “ETH çürütüldü” iddiasının değeri, bu ifadenin uzmanlarca incelenmesine bağlı.",
+        "why": "- **Olağanüstü iddialar:** ETH'nin çürütülmesi, VP ≠ VNP ve değişmez alt uzay probleminin çözümü, her biri kendi alanında on yıllardır açık olan sorular. Bunların bir yapay zekâya atfedilmesi, ister heyecan ister şüpheyle olsun, doğal olarak büyük ilgi çekiyor.\n- **Biçimsel doğrulama + yapay zekâ:** “Yapay zekâ matematik yapabilir mi?” tartışmasındaki en büyük itiraz, modellerin ikna edici ama yanlış ispatlar yazabilmesi. Lean ile doğrulanmış ispat bu itirazı büyük ölçüde (ama tamamen değil) ortadan kaldırıyor; çünkü ispatın kendisine güvenmek zorunda kalmıyorsun, yalnızca küçük bir çekirdeğe ve ifadeye güveniyorsun.\n- **Şeffaf, tekrarlanabilir yayın:** Her proje kendi sürüm sabitleri ve yerel kontrol script'iyle geliyor: `cd <proje> && bash ../.github/scripts/comparator-check.sh`. Herkes kendi makinesinde doğrulayabilir.\n- **Kitle:** Matematikçiler, teorik bilgisayar bilimciler, kriptografi araştırmacıları (kafes tabanlı kriptografi, post-kuantum şifrelemenin temeli) ve yapay zekânın akıl yürütme sınırlarını takip eden herkes.\n\nHaftalık **~1.000 yıldız**, 2,3k toplam ve 284 fork; matematik deposu için oldukça yüksek bir ivme.",
+        "evolve": "- **İfade denetimi en önemli adım:** Topluluğun asıl yapması gereken şey, `Challenge` dosyalarının bilinen problemleri **doğru** ifade edip etmediğini incelemek. Tanımlardaki küçük bir fark (örneğin model hesaplamanın kaynak ölçümü) bir “devrimi” önemsiz bir sonuca dönüştürebilir. Bağımsız uzman incelemeleri ve hakemli yayınlar olmadan bu sonuçlar kabul görmüş sayılmamalı.\n- **Ölçeklenen bir yayın modeli:** Challenge/Solution ayrımı, “insanlar ifadeyi, makine ispatı kontrol etsin” iş bölümünü standartlaştırıyor. Bu, dergiler ve konferanslar için yeni bir hakemlik modelinin çekirdeği olabilir.\n- **Sonuçların pratik etkisi:** Kafes problemleriyle ilgili sonuçlar gerçekten geçerliyse, **post-kuantum kriptografi** standartlarının güvenlik varsayımları yeniden değerlendirilmeli; bu yüzden kriptografi topluluğunun incelemesi özellikle acil.\n- **Yazılım doğrulamaya yansıması:** Aynı teknikler, matematik yerine yazılım için de kullanılabilir: kritik algoritmaların, veritabanı işlem mantığının ya da finansal hesaplamaların doğruluğunu makineye kontrol ettirmek. AI'ın hem kodu hem ispatını yazdığı bir gelecek, ERP gibi hata maliyeti yüksek sistemlerde de değer üretebilir.\n- **Süreç şeffaflığı:** README, Claude'un bu ispatları nasıl ürettiğini (ne kadar insan yönlendirmesi, ne kadar hesaplama) anlatmıyor. Sürecin belgelenmesi bilimsel değeri artırır.\n- **Sürüm birliği:** Projeler farklı Lean/Mathlib sürümlerine sabitlenmiş; ortak bir sürüme taşınmaları, ileride Mathlib'e katkı olarak aktarılmalarını kolaylaştırır."
+      },
+      "glossary": [
+        {
+          "term": "Lean 4",
+          "def": "Matematiksel ifadeleri ve ispatları bilgisayarın kontrol edebileceği kesin bir dille yazmayı sağlayan ispat asistanı ve programlama dili."
+        },
+        {
+          "term": "İspat asistanı",
+          "def": "Bir matematik ispatının her adımının mantık kurallarına uyup uymadığını otomatik kontrol eden yazılım."
+        },
+        {
+          "term": "Biçimsel doğrulama (formal verification)",
+          "def": "Bir ifadenin ya da programın doğruluğunu, insan okumasına değil matematiksel kurallarla makine kontrolüne dayanarak kanıtlama."
+        },
+        {
+          "term": "Mathlib",
+          "def": "Lean için topluluk tarafından yazılmış, cebirden analize binlerce tanım ve teorem içeren büyük matematik kütüphanesi."
+        },
+        {
+          "term": "Lake",
+          "def": "Lean projelerini derleyen ve bağımlılıklarını yöneten araç."
+        },
+        {
+          "term": "Toolchain pin",
+          "def": "Bir projenin hangi derleyici ve kütüphane sürümüyle derleneceğinin sabitlenmesi; sonuçların tekrarlanabilir olmasını sağlar."
+        },
+        {
+          "term": "Kernel (çekirdek)",
+          "def": "İspat asistanında her ispatın son kontrolünü yapan küçük ve güvenilir kod parçası; güven bu küçük parçaya indirgenir."
+        },
+        {
+          "term": "sorry",
+          "def": "Lean'de bir ispatın eksik bırakıldığını, yani “bunu şimdilik kabul et” dendiğini gösteren anahtar kelime."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın sistemin geri kalanına zarar veremeyeceği şekilde kısıtlanmış, yalıtılmış çalışma ortamı."
+        },
+        {
+          "term": "CI (Sürekli Entegrasyon)",
+          "def": "Koda yapılan her değişiklikte derleme ve testlerin otomatik olarak çalıştırıldığı süreç."
+        },
+        {
+          "term": "Riemann zeta fonksiyonu",
+          "def": "Asal sayıların dağılımıyla derin ilişkisi olan karmaşık değişkenli bir fonksiyon; sıfırlarının konumu matematiğin en ünlü açık problemlerinden biridir."
+        },
+        {
+          "term": "Üstel Zaman Hipotezi (ETH)",
+          "def": "Bazı mantık problemlerinin (3-SAT gibi) üstel süreden belirgin şekilde hızlı çözülemeyeceğini öne süren, karmaşıklık kuramında yaygın kabul gören varsayım."
+        },
+        {
+          "term": "CNF",
+          "def": "Conjunctive Normal Form; mantıksal bir formülün “VEYA'ların VE'si” biçiminde yazılmış standart hâli."
+        },
+        {
+          "term": "Turing makinesi",
+          "def": "Hesaplamanın matematiksel modelini veren soyut makine; bir problemin ne kadar adımda çözülebildiğini ölçmekte kullanılır."
+        },
+        {
+          "term": "VP ve VNP",
+          "def": "Cebirsel karmaşıklıkta P ve NP sınıflarının karşılıkları; VP ≠ VNP, verimli hesaplanabilen polinomların daha geniş bir sınıftan ayrıldığını söyler."
+        },
+        {
+          "term": "3SUM / APSP",
+          "def": "3SUM, bir listede toplamı sıfır olan üç sayı bulma; APSP, bir graftaki tüm nokta çiftleri arasındaki en kısa yolları bulma problemidir."
+        },
+        {
+          "term": "Kafes tabanlı kriptografi",
+          "def": "Çok boyutlu nokta ızgaralarındaki zor problemlere dayanan, kuantum bilgisayarlara dayanıklı olması beklenen şifreleme yöntemleri."
+        },
+        {
+          "term": "Post-kuantum kriptografi",
+          "def": "Kuantum bilgisayarlar geliştiğinde bile kırılamayacağı düşünülen yeni nesil şifreleme algoritmaları."
+        },
+        {
+          "term": "Değişmez alt uzay problemi",
+          "def": "Sonsuz boyutlu uzaylardaki her doğrusal operatörün önemsiz olmayan bir değişmez alt uzayı olup olmadığını soran, fonksiyonel analizin klasik açık problemi."
+        },
+        {
+          "term": "Hilbert uzayı (ℓ²)",
+          "def": "Sonsuz boyutlu, uzunluk ve açı kavramlarının tanımlı olduğu vektör uzayı; ℓ², kareleri toplamı sonlu olan sayı dizilerinden oluşur."
+        }
+      ]
+    }
+  ]
+}
