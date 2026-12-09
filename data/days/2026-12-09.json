@@ -1,0 +1,337 @@
+{
+  "date": "2026-12-09",
+  "projects": [
+    {
+      "name": "langbot-app/LangBot",
+      "url": "https://github.com/langbot-app/LangBot",
+      "stars": "20.2k",
+      "language": "Python",
+      "sections": {
+        "serves": "LangBot, kendini **“ajan tabanlı anlık mesajlaşma botları için üretim seviyesinde platform”** olarak tanımlıyor. Kısaca: bir **LLM**'i ya da hazır bir **AI ajanını** alıp ekibinin, müşterilerinin ya da topluluğunun zaten kullandığı sohbet uygulamasına bağlamanı sağlıyor.\n\nÇözdüğü problem çok tanıdık: Şirket içinde bir “soru-cevap asistanı” yaptın, güzel çalışıyor ama insanlar onu ayrı bir web sayfasında açmıyor. Herkes Slack'te, Telegram'da, Discord'da ya da WeCom/Lark'ta. Her platform için ayrı **bot** yazmak; kimlik doğrulama, hız sınırı, loglama ve hata yönetimini her seferinde yeniden kurmak demek.\n\nLangBot bu katmanı tek yerde topluyor:\n\n- **13+ mesajlaşma platformu:** Discord, Telegram, Slack, LINE, QQ, WeCom, WeChat, Lark, DingTalk, KOOK, E-posta, Matrix (Matrix köprüleriyle Signal/WhatsApp/IRC'ye bile uzanıyor).\n- **Onlarca model sağlayıcısı:** OpenAI, Anthropic, DeepSeek, Gemini, xAI, Ollama, LM Studio ve Çin bulut sağlayıcıları.\n- **Hazır ajan platformlarıyla entegrasyon:** Dify, Coze, n8n, Langflow — yani ajanı orada tasarlayıp LangBot'u sadece “dağıtım kanalı” olarak kullanabilirsin.\n- **Web yönetim paneli:** YAML dosyası düzenlemeden tarayıcıdan bot, model ve eklenti ayarı.\n\nKısacası LangBot, “AI beyni” ile “sohbet kanalları” arasındaki santral görevini görüyor.",
+        "tech": "Mimari, bir mesajın platformdan gelip modele gidip geri dönmesini **pipeline** (boru hattı) mantığıyla ele alıyor:\n\n- **Dil: Python 3.11–3.14.** AI ekosisteminin ana dili; model SDK'ları, RAG kütüphaneleri ve eklenti yazarları için en düşük giriş bariyeri. Bağımlılık yönetimi **uv** ile (`uv.lock`), testler pytest ile.\n- **Platform adaptörleri:** Her mesajlaşma uygulaması için ayrı bir **adapter** katmanı, gelen olayları ortak bir mesaj modeline çeviriyor. Böylece pipeline, mesajın Telegram'dan mı Lark'tan mı geldiğini bilmek zorunda kalmıyor.\n- **Çoklu pipeline:** Farklı senaryolar için farklı botlar — örneğin destek kanalında RAG'li bir asistan, geliştirici grubunda kod ajanı. Her pipeline'da erişim kontrolü, **rate limiting**, hassas kelime filtresi ve izleme ayrı ayarlanabiliyor.\n- **Olay güdümlü eklenti sistemi:** Eklentiler belirli olaylara (mesaj geldi, komut çalıştı vb.) abone oluyor. Ayrı bir `sdk` dizini ve bir eklenti pazarı var; README “yüzlerce eklentiden” söz ediyor.\n- **Bilgi tabanı (RAG):** Dahili bilgi tabanının yanında Dify, WeKnora gibi harici RAG sistemlerine bağlanabiliyor.\n- **İş akışları (Beta):** Mesaj, komut, zamanlayıcı ya da **webhook** ile tetiklenen görsel akış tuvali. İlginç detay: akışı tek cümlelik açıklamadan bir asistan kurabiliyor.\n- **Ajan dostu yönetim:** `/mcp` uç noktası HTTP API'nin aynısını **MCP** olarak sunuyor; yani Claude Code gibi bir ajan, LangBot örneğini kendisi yönetebiliyor (bot ekle, model değiştir, eklenti kur). Bunun yanında `lbctl` CLI, repo içinde `skills/` dizini ve `AGENTS.md` (→ `CLAUDE.md` sembolik bağlantısı) var.\n- **Dağıtım:** Tek satırlık kurulum betiği, **Docker Compose** profilleri, Kubernetes, Zeabur/Railway şablonları ve LangBot Cloud. Lisans **Apache-2.0**.\n\nBu tercihlerin ortak noktası: bot altyapısını “bir kere kur, her kanala dağıt” şeklinde kalıplaştırmak.",
+        "why": "LangBot yeni bir proje değil; 20 bin yıldıza yavaş yavaş, uzun soluklu bir topluluk projesi olarak ulaştı. Bugün günde ~280 yıldızla Python trending'e çıkmasının birkaç sebebi var:\n\n- **Ajanlar “sohbet penceresinden” çıkıyor.** 2026'nın genel eğilimi, ajanları kullanıcının zaten bulunduğu yere götürmek. Slack/Telegram botu, bunun en doğal yolu.\n- **MCP ile kendi kendini yöneten altyapı.** Platformun kendisinin bir MCP sunucusu olması, “ajanla ajan altyapısı kurma” fikrini somutlaştırıyor; bu son dönemde ilgi çeken bir yaklaşım.\n- **Asya pazarı + global pazar birlikte.** QQ, WeCom, Lark, DingTalk desteği Çin'deki büyük kullanıcı tabanını; Discord/Slack/Telegram ise global geliştiricileri kapsıyor. Az sayıda açık kaynak proje iki dünyayı bu kadar geniş kapsıyor.\n- **Self-host isteği.** Kurumlar sohbet verisini dış SaaS botlara göndermek istemiyor; Apache lisanslı, Docker ile kurulan bir platform bu ihtiyaca oturuyor.\n\n**Kime hitap ediyor?** Şirket içi asistan kurmak isteyen BT ekipleri, topluluk yöneten geliştiriciler, müşteri destek otomasyonu yapan küçük işletmeler ve Dify/n8n ile ajan tasarlayıp bunu kanallara dağıtmak isteyenler.",
+        "evolve": "- **Kurumsal sistemlere köprü:** Bugün odak sohbet platformlarında. Bir sonraki adım ERP/CRM gibi iş sistemlerine hazır bağlayıcılar olabilir. Örneğin bir **IFS** ya da Oracle tabanlı ERP için “sipariş durumu nedir?”, “bu stok kodunun bakiyesi?” sorularını yanıtlayan, salt-okunur **PL/SQL** görünümleri üzerinden çalışan bir eklenti; ekiplerin Teams/Slack'ten ERP'ye soru sormasını sağlar.\n- **Microsoft Teams ve WhatsApp Business:** Listede doğrudan yer almıyorlar (WhatsApp sadece Matrix köprüsüyle). Kurumsal dünyada en çok istenecek iki kanal bunlar.\n- **Değerlendirme (eval) ve gözlemlenebilirlik:** İzleme var ama yanıt kalitesini ölçen, RAG cevaplarını kaynağa göre puanlayan, maliyet/token takibini kanal bazında gösteren bir panel üretim kullanımını çok kolaylaştırır.\n- **İş akışlarının olgunlaşması:** Beta durumundaki görsel akışlar n8n'e rakip olacak düzeye gelirse, LangBot “bot platformu”ndan “sohbet merkezli otomasyon platformu”na dönüşebilir.\n- **Güvenlik sınırları:** Ajanın araç çağırabildiği bir bota grup sohbetinden herkes yazabiliyor; **prompt injection**'a karşı kullanıcı/rol bazlı araç izinleri ve onay adımları kritik bir gelişim alanı."
+      },
+      "glossary": [
+        {
+          "term": "LLM",
+          "def": "Büyük Dil Modeli. Çok büyük metin verisiyle eğitilmiş, metin anlayıp üretebilen yapay zekâ modeli (GPT, Claude, DeepSeek gibi)."
+        },
+        {
+          "term": "AI ajanı",
+          "def": "Sadece cevap vermekle kalmayıp araç çağırabilen, adım adım plan yapıp bir görevi kendi başına yürütebilen yapay zekâ programı."
+        },
+        {
+          "term": "Bot",
+          "def": "Bir mesajlaşma platformunda otomatik olarak mesaj okuyup yanıt veren program hesabı."
+        },
+        {
+          "term": "Pipeline",
+          "def": "Bir verinin sırayla birkaç işlem adımından geçtiği akış. Burada: mesajın alınması, filtrelenmesi, modele gönderilmesi ve yanıtın dönmesi."
+        },
+        {
+          "term": "Adapter",
+          "def": "Farklı sistemlerin konuştuğu formatı ortak bir formata çeviren ara katman; prizdeki dönüştürücü gibi düşünülebilir."
+        },
+        {
+          "term": "RAG",
+          "def": "Retrieval-Augmented Generation. Modelin cevap üretmeden önce bir bilgi tabanından ilgili belgeleri bulup bunlara dayanarak yanıt vermesi."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol. AI ajanlarının harici araçlara ve veri kaynaklarına standart bir yoldan bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Rate limiting",
+          "def": "Bir kullanıcının ya da sistemin belirli sürede yapabileceği istek sayısını sınırlama; kötüye kullanımı ve maliyet patlamasını önler."
+        },
+        {
+          "term": "Webhook",
+          "def": "Bir olay gerçekleştiğinde bir sistemin başka bir sisteme otomatik HTTP isteği göndermesi; “bir şey olunca bana haber ver” mekanizması."
+        },
+        {
+          "term": "Eklenti (plugin)",
+          "def": "Ana yazılımın koduna dokunmadan ona yeni özellik ekleyen, ayrı geliştirilip takılabilen yazılım parçası."
+        },
+        {
+          "term": "Olay güdümlü mimari",
+          "def": "Bileşenlerin birbirini doğrudan çağırmak yerine “mesaj geldi” gibi olaylara tepki verecek şekilde tasarlandığı yazılım yapısı."
+        },
+        {
+          "term": "Docker Compose",
+          "def": "Birden çok konteyneri (uygulama, veritabanı vb.) tek bir yapılandırma dosyasıyla birlikte ayağa kaldırmayı sağlayan araç."
+        },
+        {
+          "term": "Self-host",
+          "def": "Bir yazılımı üreticinin bulutunda değil, kendi sunucunda veya altyapında çalıştırmak."
+        },
+        {
+          "term": "uv",
+          "def": "Rust ile yazılmış, çok hızlı bir Python paket ve proje yöneticisi; pip ve virtualenv'in yerini alabiliyor."
+        },
+        {
+          "term": "Prompt injection",
+          "def": "Kötü niyetli birinin modele gönderilen metnin içine gizli talimatlar koyarak modeli istenmeyen bir şey yapmaya yönlendirmesi."
+        },
+        {
+          "term": "Apache-2.0",
+          "def": "Ticari kullanıma, değiştirmeye ve kapalı ürünlere dahil etmeye izin veren, patent korumalı serbest bir açık kaynak lisansı."
+        }
+      ]
+    },
+    {
+      "name": "kunkundi/crossdesk",
+      "url": "https://github.com/kunkundi/crossdesk",
+      "stars": "12.9k",
+      "language": "C++",
+      "sections": {
+        "serves": "CrossDesk, **hafif ve platformlar arası bir uzak masaüstü** uygulaması: TeamViewer, AnyDesk ya da RustDesk'in yaptığı işi yapıyor, yani bir bilgisayarın ekranını başka bir cihazdan görüp kontrol etmeni sağlıyor.\n\nAma farkını yaratan birkaç iddiası var:\n\n- **Her yerden kontrol:** Windows, macOS ve Linux masaüstlerini; başka bir bilgisayardan, iOS/Android uygulamasından, **kurulum gerektirmeyen bir tarayıcıdan** ve hatta **terminalden** (ANSI/Kitty/Sixel ile ekran görüntüsünü terminale çizerek) yönetebiliyorsun.\n- **Bulutsuz LAN modu:** Aynı ağdaysan IP + port + 6 haneli parola ile, hiçbir merkezi sunucuya uğramadan bağlanabiliyorsun.\n- **DeskHub:** Birden çok makineyi aynı anda canlı önizleme olarak görmek, gruplamak, gruba aynı anda tuş göndermek ve toplu dosya dağıtmak. Laboratuvar, sınıf ya da küçük bir sunucu filosu yönetenler için ciddi kolaylık.\n- **AI ajanı için uzak bilgisayar:** Yerel bir **MCP** servisiyle bir AI ajanı uzaktaki bilgisayarı görüp kullanabiliyor; sen istediğin an kontrolü devralabiliyorsun.\n\nKısacası CrossDesk, klasik uzak masaüstünü hem “çoklu cihaz yönetimi” hem de “ajanlara bilgisayar verme” yönünde genişletiyor.",
+        "tech": "- **Dil: C++, arayüz: Slint.** Uzak masaüstü, gecikmeye en duyarlı uygulama türlerinden biri. Ekran yakalama, video kodlama ve ağ gönderimi arasında milisaniyeler kritik; bu yüzden C++ seçimi mantıklı. Arayüz için web tabanlı bir kabuk yerine **native** bir UI kütüphanesi olan Slint kullanılmış. Derleme sistemi **Xmake**.\n- **Taşıma katmanı: WebRTC (MiniRTC).** Proje, kendi **MiniRTC** katmanı üzerine kurulu; repo etiketleri (webrtc, rtp, libdatachannel) taşımanın WebRTC olduğunu gösteriyor. Bu, tarayıcı istemcisinin eklentisiz çalışabilmesinin de anahtarı: tarayıcılar WebRTC'yi zaten yerleşik destekliyor.\n- **Bağlantı kurma:** Önce doğrudan **P2P** deneniyor; NAT/güvenlik duvarı engellerse **TURN** sunucusu üzerinden aktarılıyor. ID ile bağlanmak için bir **signaling** sunucusu gerekiyor; IP modu ise buna ihtiyaç duymuyor.\n- **Video codec'leri:** İki taraf destekliyorsa **H.265**, değilse **H.264**; ayrıca **AV1**. Bazı Windows/Linux sistemlerde donanımsal AV1 kodlama/çözme var. Destekleyen makinelerde 144 FPS'e kadar yakalama.\n- **Güvenlik:** Medya **SRTP** ile şifreleniyor. İsteğe bağlı “güvenilir cihazlar” modu, parolaya ek olarak sadece eşleştirme anahtarı onaylanmış cihazlara izin veriyor. Windows sürümleri SignPath ile kod imzalı.\n- **Self-hosting:** Signaling ve TURN sunucusunun kaynağı ayrı repoda (`crossdesk-server`) açık; ayarlardan kendi sunucunu girebiliyorsun.\n- **Kenar durumlar:** Windows'ta oturum açılmadan önce (kilit ekranında) erişim, Linux'ta ekransız (**headless**) çalışma, monitörsüz Mac'te sanal ekran oluşturma.\n- **Lisans: GPL-3.0.** Türev çalışmaların da açık kaynak kalmasını zorunlu kılıyor.",
+        "why": "CrossDesk bu hafta ~2.500 yıldız toplayarak haftalık trending'e girdi. Neden şimdi?\n\n- **Ajanlara “gerçek bilgisayar” verme yarışı.** Computer-use ajanları (ekranı görüp fare/klavye kullanan modeller) hızla yaygınlaşıyor. Çoğu çözüm bulutta sanal makine açıyor; CrossDesk ise ajana **senin kendi makinelerini**, canlı izleme ve elle devralma imkânıyla veriyor. README, 8 eşzamanlı cihaz oturumundan söz ediyor.\n- **Ticari araçlardan kaçış.** TeamViewer/AnyDesk'in ticari kullanım kısıtları ve lisans fiyatları, ekipleri sürekli açık kaynak alternatif aramaya itiyor. RustDesk bu alanın devi; CrossDesk ise tarayıcı istemcisi, terminal istemcisi ve DeskHub gibi farklılaşan özelliklerle öne çıkıyor.\n- **Modern codec desteği.** H.265 ve AV1, aynı görüntü kalitesini çok daha az bantla taşıyor; zayıf ağlarda fark edilir bir akıcılık sağlıyor.\n- **Tek geliştiricinin hızı.** Proje, ağırlıklı olarak tek bir geliştiricinin (Junkun Di) eseri; 2.000'den fazla commit ve dört dilde doküman, toplulukta güven yaratıyor.\n\n**Kime hitap ediyor?** Ev laboratuvarı ve küçük sunucu filosu yönetenler, BT destek ekipleri, eğitim kurumları ve AI ajanlarına güvenli şekilde masaüstü erişimi vermek isteyen geliştiriciler.",
+        "evolve": "- **Olgunluk ve kararlılık:** README, açıkça geliştirme dalını anlattığını ve CLI, MCP, HarmonyOS gibi özelliklerin hâlâ geliştirmede olduğunu söylüyor. 200'ü aşkın açık issue, kararlı sürüm disiplininin bir sonraki büyük adım olduğunu gösteriyor.\n- **Mobilde host olma:** iOS ve Android şu an yalnızca kontrol eden taraf. Android cihazların da yönetilebilmesi (destek senaryoları için) çok talep görür.\n- **Kurumsal yönetim:** Merkezi kullanıcı/grup yönetimi, **SSO**, oturum kaydı ve denetim (audit) logları eklenirse BT departmanlarında TeamViewer'ın gerçek bir alternatifi olabilir.\n- **Ajan güvenliği:** Ajan bir makineyi kullanırken hangi uygulamalara dokunabileceğini sınırlayan izin profilleri, kritik eylemlerde insan onayı ve eylem tekrar oynatma (replay) kayıtları; ajan kullanımını üretime taşımanın ön koşulu.\n- **DeskHub + otomasyon:** Toplu tuş gönderme ve dosya dağıtımı, betik/playbook çalıştırma ile birleşirse hafif bir **RMM** (uzaktan izleme ve yönetim) aracına dönüşebilir."
+      },
+      "glossary": [
+        {
+          "term": "Uzak masaüstü",
+          "def": "Bir bilgisayarın ekranını internet ya da yerel ağ üzerinden başka bir cihazda görüp fare ve klavyesini kontrol etmeyi sağlayan teknoloji."
+        },
+        {
+          "term": "WebRTC",
+          "def": "Tarayıcılar ve uygulamalar arasında, arada sunucu olmadan gerçek zamanlı ses, görüntü ve veri aktarımı sağlayan açık standart."
+        },
+        {
+          "term": "P2P",
+          "def": "Eşten eşe bağlantı. İki cihazın merkezi bir sunucu üzerinden geçmeden doğrudan birbirine bağlanması."
+        },
+        {
+          "term": "NAT",
+          "def": "Ev/ofis ağındaki birçok cihazın tek bir genel IP adresini paylaşmasını sağlayan yönlendirici özelliği; doğrudan bağlantıları zorlaştırır."
+        },
+        {
+          "term": "TURN sunucusu",
+          "def": "İki cihaz doğrudan bağlanamadığında trafiği aradan aktaran röle sunucusu; P2P'nin yedek planı."
+        },
+        {
+          "term": "Signaling",
+          "def": "İki cihazın bağlantı kurmadan önce birbirini bulmak ve bağlantı bilgilerini değiş tokuş etmek için kullandığı ön iletişim adımı."
+        },
+        {
+          "term": "Codec",
+          "def": "Video ya da sesi sıkıştırıp açan algoritma; aynı görüntüyü daha az veriyle taşımayı sağlar."
+        },
+        {
+          "term": "H.264 / H.265",
+          "def": "Yaygın video sıkıştırma standartları. H.265, H.264'e göre aynı kalitede yaklaşık yarı bant genişliği hedefler."
+        },
+        {
+          "term": "AV1",
+          "def": "Telif ücreti gerektirmeyen, yüksek verimli modern bir video codec'i."
+        },
+        {
+          "term": "SRTP",
+          "def": "Secure RTP. Gerçek zamanlı ses ve görüntü akışlarını şifreleyerek dinlenmeye karşı koruyan protokol."
+        },
+        {
+          "term": "Headless",
+          "def": "Ekran, monitör veya grafik arayüz olmadan çalışan sistem ya da program."
+        },
+        {
+          "term": "Slint",
+          "def": "Rust ve C++ ile kullanılabilen, arayüzü doğrudan makine koduna derleyen, tarayıcı motoru içermeyen hafif bir arayüz kütüphanesi."
+        },
+        {
+          "term": "Native UI",
+          "def": "İşletim sisteminin araçlarıyla ya da doğrudan derlenen bir kütüphaneyle çizilen, içinde web tarayıcısı barındırmayan arayüz."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol. AI ajanlarının araçlara ve servislere standart bir yoldan bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Computer-use ajanı",
+          "def": "Ekran görüntüsüne bakıp fare ve klavye eylemleri üreterek bilgisayarı bir insan gibi kullanan yapay zekâ ajanı."
+        },
+        {
+          "term": "GPL-3.0",
+          "def": "Yazılımı değiştirip dağıtanların, kendi değişikliklerini de aynı açık lisansla paylaşmasını zorunlu kılan açık kaynak lisansı."
+        },
+        {
+          "term": "RMM",
+          "def": "Remote Monitoring and Management. BT ekiplerinin çok sayıda bilgisayarı merkezden izleyip yönettiği araç kategorisi."
+        }
+      ]
+    },
+    {
+      "name": "yamadashy/repomix",
+      "url": "https://github.com/yamadashy/repomix",
+      "stars": "29.8k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Repomix'in sloganı tek cümle: **“Kod tabanını AI dostu formatlara paketle.”**\n\nSorun şu: Bir LLM'e “bu projeyi incele”, “şu modülü yeniden yaz” ya da “bu hatanın nedeni ne?” diye sormak istiyorsun. Ama model senin dosya sistemini göremez. Dosyaları tek tek kopyalayıp yapıştırmak hem yorucu, hem de modelin dosyalar arasındaki ilişkiyi (dizin yapısı, hangi dosya nerede) kaybetmesine yol açıyor.\n\nRepomix tek komutla (`npx repomix`) bütün repoyu tek bir dosyaya dönüştürüyor:\n\n- Başta modele yönelik bir **özet** ve **dizin ağacı**,\n- Ardından her dosyanın içeriği, net sınırlarla,\n- En sonda senin ekleyebileceğin özel talimatlar.\n\nBu dosyayı Claude, ChatGPT, Gemini gibi herhangi bir sohbet arayüzüne yükleyip “tüm projeyi gören” bir sohbet başlatabiliyorsun. Uzak GitHub repolarını da URL ile paketleyebiliyor; yani bir kütüphaneyi klonlamadan “bu nasıl çalışıyor?” diye sorabilirsin.\n\nSon sürümlerde iş “dosya üretmenin” ötesine geçti: **MCP sunucusu** ve **Claude Agent Skills** üretimi sayesinde ajanlar da Repomix'i doğrudan kullanabiliyor.",
+        "tech": "- **Dil: TypeScript / Node.js, dağıtım: npm.** Hedef kitle geliştiriciler; `npx` ile kurulumsuz çalıştırma, en düşük sürtünme.\n- **Çıktı formatları:** Varsayılan **XML**, ayrıca Markdown, JSON ve düz metin. XML'in tercih edilmesinin sebebi, etiketlerin modele dosya sınırlarını çok net göstermesi; Anthropic'in de uzun bağlamda XML etiketleri önermesi bu seçimi destekliyor.\n- **Token sayımı:** `gpt-tokenizer` ile (varsayılan `o200k_base` kodlaması) dosya başına ve toplam **token** sayısı. `--token-count-tree` hangi klasörün bağlamı yediğini gösteriyor; `--token-budget` sınır aşılırsa sıfır olmayan çıkış koduyla hata veriyor — **CI**'da kullanılabilir.\n- **Sıkıştırma:** `--compress`, **Tree-sitter** ile kodu ayrıştırıp fonksiyon/sınıf imzalarını ve yapıyı tutuyor, gövdeleri atıyor. Büyük repolarda bağlamı dramatik biçimde küçültüyor.\n- **Güvenlik:** **Secretlint** ile API anahtarı, parola gibi sırları tespit edip uyarıyor — paketlenen dosyayı bir buluta yüklemeden önce kritik. Uzak repoların yapılandırma dosyaları varsayılan olarak yüklenmiyor, çünkü config dosyası kod çalıştırabilir.\n- **Filtreleme:** `.gitignore`, `.ignore`, `.repomixignore` ve özel kalıplar; dosya listesini `git ls-files` ya da `rg` çıktısından `--stdin` ile de alabiliyor.\n- **Git bağlamı:** Son commit logları, staged/working-tree diff'leri ve değişim sıklığına göre sıralama — “son değişiklikleri incele” senaryoları için.\n- **Ajan entegrasyonları:** MCP sunucusu (yerel/uzak repo paketleme, çıktıda grep; `--sandbox` ile dosya erişimi çalışma dizinine kilitli), `.claude/skills/` altında **SKILL.md** üretimi, Claude Code eklentileri.\n- **Diğer yüzeyler:** Docker imajı, GitHub Action, web sitesi, tarayıcı eklentisi, izleme (watch) modu. Lisans **MIT**.",
+        "why": "Repomix trending'de patlama yapan değil, **sürekli akan** projelerden: bugün TypeScript listesinde, ~30 bin yıldıza istikrarlı bir eğriyle geldi. İlginin nedenleri:\n\n- **Bağlam mühendisliği ana beceri oldu.** Model pencereleri büyüdükçe “doğru bağlamı modele vermek” en kritik iş haline geldi. Repomix bunun en pratik aracı.\n- **Ajan dönemine uyum.** Ajanlı IDE'ler dosyaları kendileri okuyabildiği için Repomix'in gerekliliği sorgulanabilirdi; proje ise MCP sunucusu ve Agent Skills üretimiyle kendini ajanların **araç kutusuna** taşıdı. Özellikle “bir kütüphanenin tamamını skill olarak ajana öğret” fikri yeni bir kullanım alanı açtı.\n- **Sohbet arayüzleri hâlâ çok kullanılıyor.** Pek çok geliştirici kurumsal kısıtlar ya da maliyet nedeniyle IDE ajanı yerine tarayıcıdaki sohbeti kullanıyor; tek dosyalık paket orada vazgeçilmez.\n- **Güvenliğe verilen önem.** Sır taraması ve uzak config'leri varsayılan olarak çalıştırmama gibi kararlar, kurumların aracı onaylamasını kolaylaştırıyor.\n\n**Kime hitap ediyor?** Kod incelemesi, refactoring, dokümantasyon üretimi ya da yabancı bir kod tabanını anlama için LLM kullanan her geliştirici; ayrıca ajanlarına hazır bağlam sağlamak isteyen ekipler.",
+        "evolve": "- **Anlamsal seçim:** Şu an seçim dosya kalıplarına dayalı. “Bu hatayla ilgili dosyaları paketle” gibi bir istekten, **embedding** ya da bağımlılık grafiği ile ilgili dosyaları otomatik seçen bir mod, token bütçesini çok daha verimli kullanır.\n- **Veritabanı ve PL/SQL dünyası:** Tree-sitter sıkıştırmasının SQL/**PL/SQL** paketleri için desteklenmesi (paket spec'lerini tutup body'leri atma) ve bir şema dökümünü (tablolar, view'lar, ilişkiler) koda ek bağlam olarak ekleme seçeneği; ERP/IFS gibi büyük PL/SQL kod tabanlarında LLM kullanımı için çok değerli olur.\n- **Artımlı paketleme:** Büyük monorepolarda her seferinde baştan paketlemek yerine sadece değişenleri güncelleyen bir önbellek, ajan döngülerinde hız kazandırır.\n- **Paylaşılabilir “bağlam profilleri”:** Bir ekip için “backend incelemesi”, “frontend refactor” gibi hazır seçim + talimat setleri, repoda versiyonlanıp herkesçe kullanılabilir.\n- **Gizlilik katmanı:** Sırları sadece uyarmak yerine otomatik maskeleme ve kişisel veri (PII) tespiti, kurumsal kullanımda bir sonraki doğal adım."
+      },
+      "glossary": [
+        {
+          "term": "LLM",
+          "def": "Büyük Dil Modeli. Çok büyük metin verisiyle eğitilmiş, metin anlayıp üretebilen yapay zekâ modeli."
+        },
+        {
+          "term": "Bağlam penceresi",
+          "def": "Bir dil modelinin tek seferde “görüp” dikkate alabildiği maksimum metin miktarı."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlediği küçük parçalar; kabaca bir kelime ya da kelimenin bir kısmı. Fiyat ve sınırlar token ile ölçülür."
+        },
+        {
+          "term": "Tokenizer",
+          "def": "Metni modele uygun token'lara bölen bileşen; aynı metin farklı tokenizer'larda farklı sayıda token tutabilir."
+        },
+        {
+          "term": "Tree-sitter",
+          "def": "Kaynak kodu hızlıca ayrıştırıp sözdizim ağacına çeviren, birçok programlama dilini destekleyen kütüphane."
+        },
+        {
+          "term": "Secretlint",
+          "def": "Dosyalarda API anahtarı, parola, token gibi gizli bilgileri tespit eden açık kaynak tarama aracı."
+        },
+        {
+          "term": "XML",
+          "def": "Veriyi açılış ve kapanış etiketleri arasına iç içe yerleştirerek yapılandıran metin formatı."
+        },
+        {
+          "term": "npx",
+          "def": "Bir npm paketini bilgisayara kalıcı kurmadan tek seferlik indirip çalıştırmayı sağlayan Node.js komutu."
+        },
+        {
+          "term": "CI",
+          "def": "Sürekli Entegrasyon. Kod her gönderildiğinde testlerin ve kontrollerin otomatik çalıştırıldığı süreç."
+        },
+        {
+          "term": "Çıkış kodu",
+          "def": "Bir komutun bittiğinde döndürdüğü sayı; 0 başarı, sıfırdan farklı değerler hata anlamına gelir."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol. AI ajanlarının araçlara ve veri kaynaklarına standart yoldan bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Agent Skill",
+          "def": "Bir AI ajanına belirli bir işi nasıl yapacağını anlatan talimat ve kaynak dosyalarından oluşan paket (genellikle SKILL.md ile)."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın erişebileceği dosya ve kaynakları sınırlayan izole çalışma alanı."
+        },
+        {
+          "term": "Monorepo",
+          "def": "Birden çok proje veya paketin tek bir Git deposunda birlikte tutulduğu düzen."
+        },
+        {
+          "term": "Embedding",
+          "def": "Bir metnin anlamını sayılardan oluşan bir vektörle temsil etme; anlamca benzer metinler birbirine yakın vektörler üretir."
+        },
+        {
+          "term": "Diff",
+          "def": "Bir dosyanın iki sürümü arasındaki satır satır farkları gösteren çıktı."
+        },
+        {
+          "term": "PII",
+          "def": "Kişisel tanımlayıcı bilgi. Ad, e-posta, telefon, kimlik numarası gibi bir kişiyi tanımlayabilen veriler."
+        }
+      ]
+    },
+    {
+      "name": "GopeedLab/gopeed",
+      "url": "https://github.com/GopeedLab/gopeed",
+      "stars": "29.4k",
+      "language": "Go",
+      "sections": {
+        "serves": "Gopeed, **modern ve hızlı bir açık kaynak indirme yöneticisi**: masaüstünde, mobilde ve web'de aynı uygulama.\n\nİndirme yöneticisi kulağa 2005 yılından kalma bir kavram gibi gelebilir, ama ihtiyaç hiç bitmedi: Büyük dosyaları çok bağlantıyla hızlı indirmek, yarıda kalanı kaldığı yerden sürdürmek, torrent ve **magnet** linkleri, bir video sitesindeki **HLS** akışını tek oynatılabilir dosyaya çevirmek… Bunlar için genelde 3-4 farklı araç kullanılıyor.\n\nGopeed hepsini tek çatı altında topluyor:\n\n- **Protokoller:** HTTP/HTTPS (çoklu bağlantı), FTP/FTPS, HLS (`.m3u8`), BitTorrent, magnet ve ed2k.\n- **Görev yönetimi:** Duraklat/sürdür, yeniden dene, toplu işlemler, kategoriler ve uygulama yeniden başlasa bile görevlerin kurtarılması.\n- **Platformlar:** Windows, macOS, Linux, Android, iOS, web arayüzü, Docker ve QNAP NAS.\n- **Otomasyon:** REST API, CLI, webhook'lar, indirme sonrası betikler ve yeni olarak bir **MCP** uç noktası — yani bir AI ajanına “şu dosyayı indir, bitince haber ver” diyebiliyorsun.\n\nKısacası: hem son kullanıcı için temiz bir uygulama, hem de geliştirici için programlanabilir bir indirme motoru.",
+        "tech": "Gopeed'in mimarisi, “çekirdek bir kez, arayüz her yerde” prensibine dayanıyor:\n\n- **Çekirdek: Go.** İndirme motoru eşzamanlılık işi; Go'nun **goroutine**'leri binlerce bağlantıyı ve parçayı hafifçe yönetmeye çok uygun. Tek bir statik ikili dosyaya derlenmesi Docker/NAS dağıtımını da kolaylaştırıyor.\n- **Arayüz: Flutter.** README özellikle **Electron ya da WebView kabuğu kullanılmadığını** vurguluyor. Tek bir Dart kod tabanından masaüstü, mobil ve web arayüzü çıkıyor.\n- **Çekirdek ile arayüzün konuşması platforma göre değişiyor:**\n  - Masaüstünde Go çekirdeği **Dart FFI** ile doğrudan çağrılıyor,\n  - Android/iOS'ta **gomobile** ve platform kanalları kullanılıyor,\n  - Web'de ise Flutter Web, Go'nun **REST API**'sine bağlanıyor.\n  Bu, aynı motorun her yerde birebir aynı davranmasını sağlıyor.\n- **BitTorrent özellikleri:** **DHT**, uTP, web seed'ler, seçmeli dosya indirme, tracker yönetimi (WebTorrent dahil) ve oran/süre bazlı paylaşım (seed) sınırları.\n- **JavaScript eklentileri:** Video platformları, AI model depoları ya da bulut depolama gibi kaynaklar için link çözümleyen eklentiler yazılabiliyor; bir eklenti mağazası var. Dahili bir **WebAssembly FFmpeg** çalışma zamanı, ayrı gelen video ve ses izlerini yeniden kodlamadan birleştirebiliyor.\n- **Ajan ve otomasyon yüzeyi:** `resolve_task`, `create_task`, `list_tasks`, `pause_task` gibi MCP araçları; JSON çıktılı CLI; kimlik doğrulamalı web arayüzü.\n- **Lisans: GPL-3.0.**",
+        "why": "Gopeed bugün Go trending listesinde günde ~180 yıldızla öne çıkıyor; projenin kendisi uzun süredir var ama son dönemdeki ivmenin birkaç nedeni görülüyor:\n\n- **MCP ile ajanların aracı haline gelmesi.** Bir AI ajanının büyük bir model dosyasını, veri setini ya da torrent'i güvenilir şekilde indirmesi, `curl` ile yapılacak bir iş değil. Gopeed'in MCP uç noktası, ajanlara sürdürülebilir, duraklatılabilir indirme yeteneği kazandırıyor.\n- **AI model dosyalarının büyüklüğü.** Yerel LLM çalıştıranlar onlarca GB'lık dosyalar indiriyor; çoklu bağlantı, kaldığı yerden devam ve model depoları için eklentiler bu kitleye doğrudan hitap ediyor.\n- **Electron yorgunluğu.** “Native render, WebView yok” mesajı, hafif ve hızlı uygulama arayan kullanıcılar arasında güçlü bir satış argümanı.\n- **Self-host / NAS kültürü.** Docker ve QNAP desteği, evde 7/24 çalışan bir indirme sunucusu isteyenlere hitap ediyor.\n\n**Kime hitap ediyor?** İnternet Download Manager gibi ticari araçlara açık kaynak alternatif arayanlar, NAS kullanıcıları, yerel model çalıştıran AI meraklıları ve indirme işlerini otomatikleştirmek isteyen geliştiriciler.",
+        "evolve": "- **Doğrulama ve bütünlük:** İndirmelerin **checksum** (SHA-256) ya da imza ile otomatik doğrulanması; özellikle ajanların indirdiği dosyalar için güvenlik açısından önemli.\n- **Hugging Face gibi model depoları için birinci sınıf destek:** Eklentiler var ama yetkilendirme, sürüm seçimi ve parçalı model dosyalarının toplu indirilmesi çekirdek özellik olursa yerel AI kitlesinde çok güçlü bir konuma gelir.\n- **Bant genişliği planlaması:** Saat bazlı hız sınırları, ölçülü (metered) bağlantıyı algılama ve gece kuyruğu; NAS kullanıcıları için klasik ama hâlâ değerli özellikler.\n- **Ajan güvenlik sınırları:** MCP üzerinden indirme yapılabildiği için hedef klasör kısıtları, izinli alan adı listeleri ve dosya boyutu limitleri, kötüye kullanıma karşı önemli.\n- **Kurumsal kullanım:** Şirket içi yazılım dağıtımı (büyük kurulum paketleri, ERP güncelleme dosyaları gibi) için merkezi yönetilen, politikalı bir “indirme sunucusu” modu yeni bir kullanım alanı açabilir."
+      },
+      "glossary": [
+        {
+          "term": "İndirme yöneticisi",
+          "def": "Dosya indirmelerini hızlandıran, duraklatıp sürdürmeye ve sıraya koymaya izin veren uygulama."
+        },
+        {
+          "term": "Çoklu bağlantı",
+          "def": "Bir dosyayı parçalara bölüp her parçayı ayrı bağlantıyla aynı anda indirerek hızı artırma tekniği."
+        },
+        {
+          "term": "HLS",
+          "def": "HTTP Live Streaming. Videoyu küçük parçalara bölüp bir .m3u8 listesiyle sunan akış formatı."
+        },
+        {
+          "term": "BitTorrent",
+          "def": "Dosyanın merkezi bir sunucudan değil, onu indiren diğer kullanıcılardan parça parça alındığı eşten eşe paylaşım protokolü."
+        },
+        {
+          "term": "Magnet link",
+          "def": "Bir torrent'i dosya yerine benzersiz bir özet (hash) ile tanımlayan bağlantı."
+        },
+        {
+          "term": "DHT",
+          "def": "Distributed Hash Table. Torrent'te merkezi tracker olmadan, dosyayı paylaşan eşlerin bulunmasını sağlayan dağıtık dizin."
+        },
+        {
+          "term": "Seed",
+          "def": "İndirmesi bitmiş bir dosyayı diğer kullanıcılara yüklemeye devam etmek."
+        },
+        {
+          "term": "Goroutine",
+          "def": "Go dilindeki çok hafif eşzamanlı iş parçacığı; binlercesi aynı anda düşük maliyetle çalışabilir."
+        },
+        {
+          "term": "Flutter",
+          "def": "Google'ın, tek bir Dart kod tabanından mobil, masaüstü ve web uygulaması üretmeyi sağlayan arayüz çerçevesi."
+        },
+        {
+          "term": "Dart FFI",
+          "def": "Dart kodunun C uyumlu yerel kütüphanelerdeki fonksiyonları doğrudan çağırmasını sağlayan mekanizma."
+        },
+        {
+          "term": "gomobile",
+          "def": "Go kodunu Android ve iOS uygulamalarında kullanılabilecek kütüphanelere dönüştüren araç."
+        },
+        {
+          "term": "Electron",
+          "def": "İçinde bir Chromium tarayıcısı paketleyerek web teknolojileriyle masaüstü uygulaması yapmayı sağlayan çerçeve; genelde bellek tüketimiyle eleştirilir."
+        },
+        {
+          "term": "WebView",
+          "def": "Bir uygulamanın içine gömülü, web sayfası gösteren tarayıcı bileşeni."
+        },
+        {
+          "term": "REST API",
+          "def": "Programların HTTP istekleriyle (GET, POST vb.) bir servise erişip veri alışverişi yaptığı arayüz tarzı."
+        },
+        {
+          "term": "WebAssembly",
+          "def": "Tarayıcıda ve başka ortamlarda neredeyse yerel hızda çalışabilen, taşınabilir ikili kod formatı."
+        },
+        {
+          "term": "FFmpeg",
+          "def": "Video ve ses dosyalarını dönüştürmek, birleştirmek ve işlemek için kullanılan, çok yaygın açık kaynak araç."
+        },
+        {
+          "term": "NAS",
+          "def": "Ağa bağlı depolama. Evde veya ofiste sürekli açık duran, dosya saklama ve küçük servisler çalıştırma amaçlı cihaz."
+        },
+        {
+          "term": "Checksum",
+          "def": "Bir dosyadan hesaplanan kısa özet değer; dosyanın bozulmadan ve değiştirilmeden indirildiğini doğrulamaya yarar."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol. AI ajanlarının araçlara standart bir yoldan bağlanmasını sağlayan açık protokol."
+        }
+      ]
+    }
+  ]
+}
