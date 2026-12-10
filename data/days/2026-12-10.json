@@ -1,0 +1,477 @@
+{
+  "date": "2026-12-10",
+  "projects": [
+    {
+      "name": "openai/mcpfs",
+      "url": "https://github.com/openai/mcpfs",
+      "stars": "3.6k",
+      "language": "Rust",
+      "sections": {
+        "serves": "mcpfs, bir ya da birden fazla **MCP sunucusunu** sıradan bir **dosya sistemi** gibi bilgisayara “bağlamanı” (mount) sağlıyor. Yani bir MCP sunucusunun sunduğu her şey — araçlar (tools), kaynaklar (resources) ve beceriler (skills) — birer klasör ve dosya olarak karşına çıkıyor.\n\nÇözdüğü problem şu: Bugün bir AI ajanının MCP araçlarını kullanabilmesi için o ajanın **MCP istemcisi** olması gerekiyor. Oysa ajanların (ve insanların) en iyi bildiği arayüz zaten **kabuk (shell)**: `ls`, `cat`, `grep`, borular. mcpfs bu iki dünyayı birleştiriyor:\n\n- `resources/` altındaki dosyaları `cat` ile okuyorsun.\n- `skills/<ad>/SKILL.md` dosyası düz bir metin olarak duruyor.\n- `tools/` altındaki her araç **çalıştırılabilir bir Bash betiği**: `tools/search_openai_docs --query 'streaming' --limit=1` yazınca MCP çağrısı yapılıyor, sonuç stdout'a basılıyor.\n- Kök dizindeki `search` komutu tüm katalogda isim/açıklama araması yapıyor — hem de ağa gitmeden.\n\nBirden fazla sunucu aynı noktaya bağlanabiliyor; isim çakışmalarında `tools/docs:search` gibi önekler otomatik ekleniyor. Proje açıkça **“geliştirici demosu, üretime hazır değil”** uyarısıyla geliyor.",
+        "tech": "**Neden Rust?** Dosya sistemi sürücüsü yazmak; bellek güvenliği, düşük gecikme ve sistem çağrılarına yakınlık ister. Rust bu üçünü **çöp toplayıcı** olmadan veriyor.\n\nMimari beş **crate**'e bölünmüş ve her biri tek bir işten sorumlu:\n\n- **`mcpfs-vfs`** — işin kalbi. MCP oturumlarını, isim alanını, kaynak/beceri önbelleklerini ve açık dosya tanıtıcılarını yönetiyor. Bir **sanal dosya sistemi (VFS)** katmanı.\n- **`mcpfs-fusefs`** — VFS'i yerel Linux'a **FUSE** üzerinden bağlıyor. Kernel modülü yazmadan, kullanıcı alanında dosya sistemi.\n- **`mcpfs-virtiofs`** — aynı VFS'i **virtio-fs** ile bir sanal makinenin (ör. QEMU) içine sunuyor. Ajanı izole bir VM'de çalıştırıp araçları sadece salt-okunur bir paylaşım olarak vermek için ideal.\n- **`mcpfs-ioctl`** — araç çağrılarını Linux **ioctl** arayüzüne eşliyor; iki adaptör de aynı ABI'yi kullanıyor.\n- **`mcpfs`** — misafir (guest) tarafında araç betiklerinin kullandığı yardımcı ikili.\n\nDikkat çeken tasarım kararları:\n\n- **Salt-okunur** dosya sistemi: ajan bir şeyi “dosyaya yazarak” yanlışlıkla tetikleyemiyor; tek eylem yolu araç betiğini çalıştırmak.\n- **Keşif tek seferlik**: sunucu kataloğu mount anında taranıyor, 64 MiB'lık ortak bir bütçe ve 262.144 düğüm sınırı var. Yeni araç gelirse yeniden mount gerekiyor.\n- **Bütünlük kontrolü**: beceri dosyalarında sunucunun duyurduğu **SHA-256** özetleri ve boyutları açılışta doğrulanıyor.\n- URI → dosya yolu eşlemesi çok titiz: güvensiz karakterler **yüzde kodlamasıyla** kaçırılıyor, aşırı uzun yollar SHA-256 isimlere dönüşüyor, orijinal URI **xattr** olarak saklanıyor.\n- Kimlik doğrulama `MCPFS_BEARER_TOKEN` ile; README `http://` üzerinde token göndermenin açık metin olduğu konusunda uyarıyor.",
+        "why": "**İsim etkisi + zamanlama.** Reponun sahibi **OpenAI**; MCP ise artık sektörün ortak araç protokolü. OpenAI'ın MCP'ye “dosya sistemi” gözlüğüyle bakan bir referans uygulama yayınlaması doğal olarak çok dikkat çekti.\n\n**“Her şey dosyadır” felsefesinin geri dönüşü.** Son dönemde kodlama ajanları (Codex, Claude Code vb.) en verimli işi **terminalde** yapıyor. Ajanlara onlarca MCP aracını şema olarak bağlamak **bağlam penceresini** şişiriyor; oysa `ls tools/` ve `--help` ile ihtiyaç anında keşif çok daha ekonomik. mcpfs bu “ajana az şey göster, gerektiğinde keşfetsin” yaklaşımının somut hali.\n\n**Kime hitap ediyor?**\n- Ajan **sandbox**'ları kuran altyapı ekipleri (virtio-fs desteği tam olarak bunun için)\n- MCP sunucusu geliştirip “benim sunucum dışarıdan nasıl görünüyor?” diye test etmek isteyenler\n- Kabuk betikleriyle otomasyon yapan ve MCP araçlarını `cron`/CI içinde kullanmak isteyen geliştiriciler",
+        "evolve": "- **Yazılabilir mod:** Şu an tamamen salt-okunur. Kontrollü bir “yazma = araç çağrısı” eşlemesi (ör. bir dosyaya JSON yazınca aracın tetiklenmesi) bazı iş akışlarını sadeleştirebilir — tabii güvenlik modeli dikkatle düşünülerek.\n- **Canlı yenileme:** Katalog değişince yeniden mount gerekiyor. MCP'nin `list_changed` bildirimlerini dinleyip dizini anında güncellemek büyük bir kullanılabilirlik kazancı olur.\n- **macOS ve Windows:** Sadece Linux FUSE ve virtio-fs var. macFUSE/FUSE-T veya Windows için WinFsp adaptörü kitleyi ciddi büyütür.\n- **OAuth akışları:** Etkileşimli OAuth ve **elicitation** dosya sistemine eşlenmiyor; kurumsal sunucuların çoğu OAuth kullandığı için bir “token yardımcısı” entegrasyonu şart.\n- **Kurumsal veri tarafı:** Bir ERP veya veritabanı MCP sunucusunu (ör. IFS / Oracle sorgu araçları) mcpfs ile bağlamak, eski usul **PL/SQL** ve shell betikleriyle çalışan ekiplerin AI araçlarına hiç yeni istemci öğrenmeden erişmesini sağlayabilir.\n- **Üretim olgunluğu:** Zaman aşımı yönetimi, yavaş bir sunucunun tüm mount'u bekletmemesi ve denetim (audit) loglaması eklenirse demo olmaktan çıkar."
+      },
+      "glossary": [
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI modellerinin dış araçlara, veri kaynaklarına ve servislere standart bir şekilde bağlanmasını sağlayan açık protokol. Bir nevi AI uygulamaları için “USB girişi”."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "MCP protokolüyle araç, kaynak veya beceri sunan program. AI istemcisi ona bağlanıp sunduğu işlevleri çağırır."
+        },
+        {
+          "term": "MCP istemcisi",
+          "def": "MCP sunucularına bağlanıp onların araçlarını kullanan uygulama; örneğin bir AI sohbet uygulaması veya kodlama ajanı."
+        },
+        {
+          "term": "Mount (bağlama)",
+          "def": "Bir disk, ağ paylaşımı ya da sanal kaynağı işletim sistemindeki bir klasöre iliştirerek içeriğini normal dosyalar gibi erişilebilir kılma işlemi."
+        },
+        {
+          "term": "Dosya sistemi",
+          "def": "İşletim sisteminin verileri dosya ve klasör yapısında düzenleyip okuma/yazma imkânı sunduğu katman."
+        },
+        {
+          "term": "FUSE",
+          "def": "Linux'ta işletim sistemi çekirdeğine kod eklemeden, normal bir programla dosya sistemi yazmayı sağlayan altyapı (Filesystem in Userspace)."
+        },
+        {
+          "term": "virtio-fs",
+          "def": "Ana makinedeki bir dizini sanal makinenin içine hızlı ve verimli şekilde paylaştırmaya yarayan dosya sistemi teknolojisi."
+        },
+        {
+          "term": "vhost-user",
+          "def": "Sanal makinenin cihaz işlemlerini ana makinede ayrı bir süreçte yürütmeye yarayan arayüz; virtio-fs arka ucu bu yolla çalışır."
+        },
+        {
+          "term": "QEMU",
+          "def": "Açık kaynaklı, yaygın kullanılan bir sanal makine ve donanım emülatörü."
+        },
+        {
+          "term": "VMM (Sanal Makine Yöneticisi)",
+          "def": "Sanal makineleri oluşturan ve çalıştıran yazılım; QEMU buna bir örnektir."
+        },
+        {
+          "term": "VFS (Sanal Dosya Sistemi)",
+          "def": "Farklı veri kaynaklarını tek tip bir dosya/klasör arayüzü arkasında soyutlayan katman."
+        },
+        {
+          "term": "Crate",
+          "def": "Rust dilinde derlenebilir kod paketi/modülü; diğer dillerdeki kütüphane veya paket kavramına karşılık gelir."
+        },
+        {
+          "term": "Çöp toplayıcı (Garbage Collector)",
+          "def": "Programın artık kullanmadığı belleği otomatik olarak bulup serbest bırakan mekanizma; Rust bunu kullanmadan bellek güvenliği sağlar."
+        },
+        {
+          "term": "ioctl",
+          "def": "Linux'ta bir programın bir cihaz veya dosya sistemi sürücüsüne özel komutlar göndermesini sağlayan sistem çağrısı."
+        },
+        {
+          "term": "ABI",
+          "def": "İkili düzeyde iki programın birbiriyle nasıl veri alışverişi yapacağını tanımlayan kurallar bütünü (Application Binary Interface)."
+        },
+        {
+          "term": "stdio",
+          "def": "Bir programın standart giriş ve çıkış akışları; MCP sunucuları yerelde çoğunlukla bu kanal üzerinden konuşur."
+        },
+        {
+          "term": "stdout",
+          "def": "Bir programın normal çıktısını yazdığı standart çıkış akışı; terminalde gördüğün metin genelde buradan gelir."
+        },
+        {
+          "term": "Bearer token",
+          "def": "İsteğe eklenen ve sahibine erişim hakkı veren gizli anahtar; “bunu taşıyan yetkilidir” mantığıyla çalışır."
+        },
+        {
+          "term": "SHA-256",
+          "def": "Herhangi bir veriden sabit uzunlukta, benzersize yakın bir parmak izi üreten kriptografik özet fonksiyonu; verinin değişip değişmediğini kontrol etmeye yarar."
+        },
+        {
+          "term": "Yüzde kodlaması (percent encoding)",
+          "def": "Özel karakterleri “%2F” gibi yüzde işareti ve onaltılık sayılarla temsil ederek güvenli hale getirme yöntemi."
+        },
+        {
+          "term": "xattr (genişletilmiş öznitelik)",
+          "def": "Bir dosyaya içeriğinden bağımsız olarak eklenebilen ek bilgi (anahtar-değer) alanları."
+        },
+        {
+          "term": "URI",
+          "def": "Bir kaynağı benzersiz şekilde tanımlayan adres biçimi; web adresleri (URL) de bir URI türüdür."
+        },
+        {
+          "term": "Bağlam penceresi (context window)",
+          "def": "Bir dil modelinin tek seferde “görebildiği” metin miktarı; araç tanımları da bu alanı tüketir."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın sistemin geri kalanına zarar veremeyeceği şekilde yalıtılmış çalışma ortamı."
+        },
+        {
+          "term": "Elicitation",
+          "def": "MCP'de sunucunun işlem sırasında kullanıcıdan ek bilgi veya onay istemesi özelliği."
+        },
+        {
+          "term": "OAuth",
+          "def": "Kullanıcının şifresini paylaşmadan bir uygulamaya başka bir servisteki verilerine sınırlı erişim izni vermesini sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının SQL'i genişleten prosedürel programlama dili; IFS gibi ERP sistemlerinde iş mantığı sıkça bununla yazılır."
+        }
+      ]
+    },
+    {
+      "name": "sai2fast/zword",
+      "url": "https://github.com/sai2fast/zword",
+      "stars": "1.9k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Zword, kendini **“AI ajanları için yapılmış tersine mühendislik motoru”** olarak tanımlıyor. Elinde kaynak kodu olmayan bir program dosyası (`.exe`, `.dll`, `.so`, firmware, APK, IPA...) var ve “bu ne yapıyor?” sorusunu cevaplaman gerekiyor — Zword tam bu iş için.\n\nYaptıkları:\n- İkili dosyadaki **fonksiyonları** buluyor, aralarındaki çağrı ilişkilerini çıkarıyor.\n- Makine kodunu okunabilir, tipli **C sözde koduna** (pseudocode) çeviriyor — yani **decompile** ediyor.\n- Her cevabın neyin doğrudan dosyadan okunduğunu, neyin **çıkarım** olduğunu açıkça belirtiyor.\n\nİki ikili halinde geliyor: terminal için `zword`, ajanlar için **`zword-mcp`**. Claude Code'a ya da Cursor'a bağlayıp “app.exe'de `CreateFileW` çağıran fonksiyon ne yapıyor?” diye sorabiliyorsun; ajan tek bir araç çağrısıyla fonksiyonu, onu çağıranları ve sözde kodunu alıyor.\n\nKullanım alanları: **zararlı yazılım analizi**, güvenlik açığı araştırması, sürümler arası **yama karşılaştırması (patch diffing)**, eski/kaynağı kaybolmuş yazılımları anlama.",
+        "tech": "**Tek Rust ikilisi, sıfır çalışma zamanı.** Alanın devleri Ghidra (Java/JVM) ve IDA (ticari, ağır). Zword ise JVM, Python veya proje kurulumu gerektirmiyor; dizüstünde, CI'da ya da konteynerde aynı ikili çalışıyor.\n\n**Performans iddiaları çarpıcı** (README'deki ölçümler, tek CPU çekirdeğine sabitlenmiş aynı makinede):\n- 8 gerçek ikili dosyada tüm fonksiyonları decompile etmek: **Zword 61 sn, Ghidra 12.2 39 dk**.\n- Bellek: Zword en fazla **57 MB**, Ghidra **2,9 GB**.\n- İlk cevap süresi: ~**90 ms** vs 6,3 sn.\n- 12.000 fonksiyonluk Python 3.12 ikilisi 6,7 saniyede, sıfır hatayla.\n\n**Doğruluk yürütmeyle test ediliyor:** Decompile edilen fonksiyonlar yeniden derlenip orijinal ikiliyle aynı girdilerde çalıştırılıyor. 1.600 fonksiyonda Zword'ün 1.203'ü birebir doğru sonuç veriyor (Ghidra 974).\n\n**Ajan odaklı tasarım kararları:**\n- **MCP yerel**: `find_function`, `decompile`, `callers`, `caller_args`, `find_string`, `diff_binaries`, `emulate_function` gibi tek çağrılık araçlar.\n- Cevaplar **sayfalanıyor** ve her cevapta bir sonraki sayfayı getiren hazır `next_call` var — dev fonksiyonlar bağlam penceresini patlatmıyor.\n- **Köken (provenance)** bilgisi: her isim nereden geldiğini söylüyor (export, sembol tablosu, Go runtime tablosu, kütüphane imzası, senin notun).\n- Çekirdek araç kataloğu küçük tutulup uzman araçlar **ihtiyaç anında keşfediliyor** — yine bağlam tasarrufu.\n- Bir HTTP sunucusunu birden çok ajan paylaşabiliyor; yarım kalan taramalar kaldığı yerden devam ediyor.\n\n**Format genişliği:** ELF, PE, Mach-O; x86-64, AArch64, ARM, RISC-V, PowerPC, MIPS; .NET CIL, Android DEX, Java, **WebAssembly**; IPSW, kernelcache, dyld cache; hatta PS1–PS5 ve Xbox formatları. Ghidra/IDA'dan isim ve yorumları içe/dışa aktarma da var.",
+        "why": "**Güvenlik dünyasında “ajan anı”.** 2026 boyunca kodlama ajanları kaynak kod üzerinde çok yol aldı; ama ikili analiz hâlâ insan + Ghidra GUI'si işiydi. Zword bu boşluğa “ajan için baştan tasarlanmış” bir motorla girdi. Önceki günlerde gördüğümüz **ajan saldırı çerçeveleri** ve **AI ile güvenlik denetimi** trendinin doğal devamı.\n\n**Benchmark pazarlaması çok etkili.** “Ghidra'dan 39 kat hızlı, 40 kat az bellek” gibi tek cümlelik karşılaştırmalar sosyal medyada hızla yayılıyor. Üstelik sadece hız değil, okunabilirlik (53'e 33 fonksiyon kazanımı, %35 daha az `goto`, sıfır `DAT_` yer tutucu) ve yürütmeyle doğrulama da sunuyor — bu da güvenilirlik algısını artırıyor.\n\n**Kime hitap ediyor?**\n- Zararlı yazılım analistleri ve **SOC** ekipleri: binlerce örneği bulutta ucuza taramak\n- Güvenlik araştırmacıları: her sürümü yama karşılaştırmasıyla izlemek\n- Mobil/Apple güvenliğiyle uğraşanlar: IPSW ve kernelcache desteği bu alanda nadir\n- CI'da her build'in ikilisini otomatik denetlemek isteyen ekipler\n\n3 günde ~1,9k yıldız, niş bir alan için çok güçlü bir ivme.",
+        "evolve": "- **Bağımsız doğrulama:** Benchmark'lar projenin kendi ekibinden. Topluluk tarafından tekrarlanmış, farklı derleyici/optimizasyon seviyelerinde yapılmış ölçümler güveni pekiştirir.\n- **Eklenti ekosistemi:** Ghidra'nın gücü yıllar içinde biriken eklentilerinden geliyor. Zword için bir eklenti API'si (ör. özel format ayrıştırıcıları, özel analiz geçişleri) uzun vadede kritik.\n- **Görsel arayüz:** Şu an terminal + MCP. Çağrı grafiğini ve kontrol akışını gösteren hafif bir web arayüzü, insan analistlerin de benimsemesini hızlandırır.\n- **Güvenlik ve kötüye kullanım:** Bu kadar hızlı ve ajan dostu bir RE motoru savunma kadar saldırı tarafında da kullanılabilir; `emulate_function` ve debug araçları için net izolasyon önerileri ve sandbox varsayılanları eklenmeli.\n- **Kurumsal entegrasyon:** Kapalı kaynak, eski ERP istemcilerinin veya üçüncü parti DLL'lerin davranışını anlamak (ör. dokümanı kaybolmuş bir entegrasyon kütüphanesinin hangi API'leri çağırdığı) için doğrudan kullanılabilir; bunun için yönlendirilmiş “ne yapıyor?” raporları faydalı olur.\n- **Daha fazla dil runtime'ı:** Go ve Rust demangling zaten var; Swift/Kotlin/.NET AOT gibi modern derleme çıktıları için daha derin tip kurtarma bir sonraki adım olabilir."
+      },
+      "glossary": [
+        {
+          "term": "Tersine mühendislik (reverse engineering)",
+          "def": "Kaynak koduna erişmeden, hazır bir programı inceleyerek nasıl çalıştığını anlamaya çalışma süreci."
+        },
+        {
+          "term": "İkili dosya (binary)",
+          "def": "Bilgisayarın doğrudan çalıştırabileceği, derlenmiş makine kodunu içeren dosya; örneğin .exe veya .dll."
+        },
+        {
+          "term": "Decompile",
+          "def": "Derlenmiş makine kodunu, insanların okuyabileceği yüksek seviyeli koda (genelde C benzeri) geri çevirme işlemi."
+        },
+        {
+          "term": "Sözde kod (pseudocode)",
+          "def": "Gerçek bir dilde birebir derlenmesi amaçlanmayan ama programın mantığını okunur şekilde gösteren kod benzeri anlatım."
+        },
+        {
+          "term": "Makine kodu",
+          "def": "İşlemcinin doğrudan çalıştırdığı, sıfır ve birlerden oluşan düşük seviyeli komutlar."
+        },
+        {
+          "term": "Firmware",
+          "def": "Bir donanım cihazının içine gömülü, onu çalıştıran düşük seviyeli yazılım."
+        },
+        {
+          "term": "Ghidra",
+          "def": "ABD Ulusal Güvenlik Ajansı'nın (NSA) açık kaynak olarak yayınladığı, Java tabanlı popüler tersine mühendislik aracı."
+        },
+        {
+          "term": "IDA",
+          "def": "Uzun yıllardır sektör standardı kabul edilen ticari tersine mühendislik ve disassembler aracı."
+        },
+        {
+          "term": "JVM",
+          "def": "Java programlarını çalıştıran sanal makine; Ghidra gibi Java uygulamaları onun üzerinde çalışır."
+        },
+        {
+          "term": "Çapraz referans (cross-reference)",
+          "def": "Bir fonksiyon veya verinin programın hangi yerlerinden kullanıldığını gösteren bağlantı."
+        },
+        {
+          "term": "Patch diffing (yama karşılaştırması)",
+          "def": "Bir yazılımın iki sürümünü karşılaştırarak nelerin değiştiğini, özellikle hangi güvenlik açığının kapatıldığını bulma tekniği."
+        },
+        {
+          "term": "Zararlı yazılım analizi",
+          "def": "Virüs, fidye yazılımı gibi kötü amaçlı programların ne yaptığını, nasıl yayıldığını inceleme işi."
+        },
+        {
+          "term": "ELF / PE / Mach-O",
+          "def": "Sırasıyla Linux, Windows ve Apple sistemlerinde kullanılan çalıştırılabilir dosya formatları."
+        },
+        {
+          "term": "Komut seti mimarisi (ISA)",
+          "def": "Bir işlemci ailesinin anladığı makine komutlarının kümesi; x86-64, ARM, RISC-V gibi."
+        },
+        {
+          "term": "Kernelcache",
+          "def": "Apple işletim sistemlerinde çekirdek ve sürücülerinin tek bir dosyada paketlenmiş hali."
+        },
+        {
+          "term": "dyld shared cache",
+          "def": "Apple sistemlerinde sistem kütüphanelerinin hızlı yüklenmesi için tek büyük dosyada birleştirildiği önbellek."
+        },
+        {
+          "term": "IPSW",
+          "def": "iPhone ve iPad gibi Apple cihazlarının tam işletim sistemi güncelleme/yükleme dosyası."
+        },
+        {
+          "term": "DEX",
+          "def": "Android uygulamalarının derlenmiş kodunu içeren Dalvik çalıştırılabilir dosya formatı."
+        },
+        {
+          "term": "WebAssembly",
+          "def": "Tarayıcılarda ve başka ortamlarda neredeyse yerel hızda çalışabilen taşınabilir ikili kod formatı."
+        },
+        {
+          "term": "Demangling",
+          "def": "Derleyicilerin C++, Rust, Swift gibi dillerde fonksiyon isimlerine eklediği karmaşık kodlamayı çözüp okunur isme çevirme."
+        },
+        {
+          "term": "Vtable",
+          "def": "C++'ta sanal (virtual) fonksiyonların adreslerini tutan tablo; nesne yönelimli kodun analizinde önemlidir."
+        },
+        {
+          "term": "Sembol tablosu",
+          "def": "İkili dosyada fonksiyon ve değişken isimlerini adreslerle eşleştiren kayıt; “strip” edilmiş dosyalarda silinmiştir."
+        },
+        {
+          "term": "Stripped binary",
+          "def": "Hata ayıklama bilgisi ve sembol isimleri silinmiş, analiz etmesi daha zor ikili dosya."
+        },
+        {
+          "term": "PDB / DWARF",
+          "def": "Sırasıyla Windows ve Unix dünyasında kullanılan hata ayıklama bilgisi formatları; fonksiyon isimleri ve tipleri içerir."
+        },
+        {
+          "term": "Emülasyon",
+          "def": "Bir kod parçasını gerçek donanımda değil, onu taklit eden yazılım ortamında çalıştırma."
+        },
+        {
+          "term": "Provenance (köken bilgisi)",
+          "def": "Bir bilginin nereden geldiğinin ve nasıl elde edildiğinin kaydı."
+        },
+        {
+          "term": "Sayfalama (pagination)",
+          "def": "Büyük bir sonucu parçalara bölüp sırayla getirme yöntemi."
+        },
+        {
+          "term": "SOC",
+          "def": "Kurumların güvenlik olaylarını 7/24 izleyip müdahale ettiği Güvenlik Operasyon Merkezi."
+        },
+        {
+          "term": "CI (Sürekli Entegrasyon)",
+          "def": "Koda yapılan her değişikliğin otomatik olarak derlenip test edildiği geliştirme pratiği ve bunu yapan sistem."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI modellerinin dış araçlara standart bir şekilde bağlanmasını sağlayan açık protokol."
+        }
+      ]
+    },
+    {
+      "name": "vercel-labs/tui",
+      "url": "https://github.com/vercel-labs/tui",
+      "stars": "731",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "tui, **TypeScript ile terminal uygulamaları** yazmanı ve bunları **tek bir yerel (native) çalıştırılabilir dosyaya** derlemeni sağlayan bir kütüphane. Vercel Labs'ın deneysel projesi; API 1.0'dan önce değişecek.\n\nÇözdüğü problem: Terminal araçlarını (CLI, dashboard, log izleyici, sohbet arayüzü) JavaScript/TypeScript ile yazmak kolay ama dağıtması zahmetli — kullanıcının Node.js kurması gerekiyor, açılış yavaş, bellek tüketimi yüksek. Go veya Rust'a geçmek ise ekibin bildiği dili bırakmak demek.\n\ntui'nin yaklaşımı:\n- Aynı `app.ts` dosyası geliştirirken **Node.js 24+** ile doğrudan çalışıyor (`node app.ts`).\n- Dağıtırken **scriptc** ile tek bir native ikiliye derleniyor (`npx scriptc build app.ts -o app`).\n- Hazır bileşenler: `Listbox`, `Tabs`, `Table`, `Tree`, `Input`, `Textarea`, `Dialog`, `ScrollArea`; Markdown çizimi, grafikler, sparkline, hatta **shader** ve akışkan simülasyonu.\n- `npx tui init my-app` ile proje iskeleti tek komutta hazır.",
+        "tech": "**Programlama modeli: anında mod (immediate mode).** `runApp` içine verdiğin `view(frame)` fonksiyonu her karede ekranın tamamını **durumdan (state)** yeniden çiziyor. React'taki “UI = f(state)” fikrinin terminal hali, ama sanal DOM yerine doğrudan çizim çağrıları var. tui arka planda **ekran farkı (screen diffing)** alıp sadece değişen hücreleri terminale gönderiyor.\n\n**Derleme hattı: scriptc.** Asıl yenilik burada. TypeScript kodu bir JS motoru gömülü olarak değil, native ikiliye derleniyor; derleme için **clang** ve bir **linker** gerekiyor. README'deki ölçümler:\n- Açılış ~**2 ms** — Node.js'e göre ilk kareye kadar **80 kata kadar** hızlı\n- İkili boyutu ~**2,2 MB** (Node runtime'ından ~50 kat küçük)\n- Bellek ~**4 MB** (Node'da ~93 MB)\n\n**Terminalin zor kısımları kütüphanede:** klavye, yapıştırma (paste), fare olayları ve **Unicode 17 genişlikleri** (emoji ve Asya karakterlerinin kaç hücre kapladığı — terminal arayüzlerinin klasik baş ağrısı).\n\n**Ajan desteği gömülü:**\n- `tui/agent` bir **MCP sunucusu**: çalışan bir uygulamanın ekranını `snapshot` ile okuyup `act` ile tuşlara basabiliyor. Yani bir AI ajanı senin terminal uygulamanı “kullanabiliyor”.\n- `createTestApp` uygulamayı **terminal olmadan** çalıştırıyor; testler tuşa basıp ekranı geri okuyabiliyor — **headless test**.\n- Kodlama ajanları için hazır bir **agent skill** (`npx skills add vercel-labs/tui`).",
+        "why": "**Vercel markası + TypeScript'in genişleyen alanı.** Vercel'in Labs projeleri (agent-browser, agent-skills, fx...) son haftalarda düzenli olarak trend listesine giriyor. Bu sefer hedef, Go'nun **Bubble Tea**'si ve Rust'ın **Ratatui**'sinin hâkim olduğu terminal arayüzü alanı.\n\n**“Native'e derlenen TypeScript” vaadi çok çekici.** Web ekipleri yıllardır CLI araçlarını TS ile yazıp “Node kur” notu düşüyordu. 2 ms açılış ve 2 MB ikili, bu sürtünmeyi kaldırıyor — Bun ve Deno'nun “compile” özelliklerinden bile daha iddialı rakamlar.\n\n**Ajan çağına uygun:** Terminal uygulamalarının en büyük yeni kullanıcısı artık AI ajanları. Uygulamanın içine MCP sunucusu gömmek, ajanların TUI'leri ekran görüntüsü yorumlamadan, yapılandırılmış biçimde kullanmasını sağlıyor.\n\n**Showcase etkisi:** Terminalde havai fişek, koi balıkları, ışın izlemeli (ray marching) torus ve FPS oyunu gösteren GIF, sosyal medyada paylaşılmaya çok müsait.\n\nKitle: dahili geliştirici araçları yazan platform ekipleri, CLI ürünü olan şirketler, terminal sanatına meraklı geliştiriciler.",
+        "evolve": "- **Kararlı API:** Deneysel statüde; 1.0 ile bileşen sözleşmesinin sabitlenmesi kurumsal benimsemenin ön koşulu.\n- **Windows desteğinin netleşmesi:** README clang ve linker istiyor; Windows terminalinde (ConPTY) davranış ve çapraz derleme (cross-compile) senaryoları açıkça dokümante edilmeli.\n- **npm ekosistemi uyumluluğu:** scriptc ile derlenirken hangi Node API'lerinin ve hangi npm paketlerinin desteklendiği kritik soru. Uyumluluk tablosu ve ayrıntılı hata mesajları gerekli.\n- **Veritabanı ve log araçları:** Büyük log filtreleme ve tablo bileşenleri hazır; bunun üstüne bir “terminal SQL istemcisi” veya veritabanı izleme paneli şablonu (ör. Oracle oturumları, uzun süren sorgular) DBA'ler için çok pratik olur.\n- **Ajan protokolünün genişlemesi:** `snapshot`/`act` ikilisine erişilebilirlik ağacı benzeri yapılandırılmış bir bileşen ağacı eklenirse ajanlar ekranı daha güvenilir anlar.\n- **Tema ve erişilebilirlik:** Ekran okuyucu dostu çıktı modu ve yüksek kontrast temalar terminal arayüzlerinde hâlâ ihmal edilen bir alan."
+      },
+      "glossary": [
+        {
+          "term": "TUI (Terminal Kullanıcı Arayüzü)",
+          "def": "Grafik pencereler yerine terminal ekranında metin ve karakterlerle çizilen etkileşimli arayüz."
+        },
+        {
+          "term": "CLI (Komut Satırı Arayüzü)",
+          "def": "Komutların yazılarak verildiği, terminalde çalışan program arayüzü."
+        },
+        {
+          "term": "Native çalıştırılabilir (native executable)",
+          "def": "Ek bir çalışma ortamına (ör. Node.js) ihtiyaç duymadan işletim sisteminde doğrudan çalışan derlenmiş program dosyası."
+        },
+        {
+          "term": "Node.js",
+          "def": "JavaScript'i tarayıcı dışında, sunucu veya bilgisayarda çalıştırmayı sağlayan çalışma ortamı."
+        },
+        {
+          "term": "Runtime (çalışma zamanı ortamı)",
+          "def": "Bir programın çalışabilmesi için gereken altyapı; örneğin JavaScript için Node.js."
+        },
+        {
+          "term": "scriptc",
+          "def": "TypeScript kodunu tek bir native ikili dosyaya derleyen araç; tui ile birlikte kullanılıyor."
+        },
+        {
+          "term": "Immediate mode (anında mod) arayüz",
+          "def": "Arayüzün her karede mevcut durumdan baştan çizildiği yaklaşım; bileşenler kalıcı nesneler olarak saklanmaz."
+        },
+        {
+          "term": "State (durum)",
+          "def": "Uygulamanın o anki verileri; seçili öğe, yazılan metin gibi. Arayüz bu veriye göre çizilir."
+        },
+        {
+          "term": "Screen diffing (ekran farkı alma)",
+          "def": "Yeni çizilen ekranı öncekiyle karşılaştırıp sadece değişen kısımları güncelleyerek performans kazanma tekniği."
+        },
+        {
+          "term": "Sanal DOM",
+          "def": "React gibi kütüphanelerin arayüzün bellek içi kopyasını tutup değişiklikleri hesaplamak için kullandığı yapı."
+        },
+        {
+          "term": "clang",
+          "def": "C, C++ ve benzeri dilleri derleyen yaygın, açık kaynaklı derleyici."
+        },
+        {
+          "term": "Linker (bağlayıcı)",
+          "def": "Derlenmiş kod parçalarını ve kütüphaneleri birleştirip tek bir çalıştırılabilir dosya üreten araç."
+        },
+        {
+          "term": "Unicode genişliği",
+          "def": "Bir karakterin terminalde kaç hücre kapladığı; emoji ve bazı Asya karakterleri iki hücre kaplar, bu da hizalamayı zorlaştırır."
+        },
+        {
+          "term": "Shader",
+          "def": "Görüntünün her pikselinin rengini hesaplayan küçük programlar; normalde ekran kartında çalışır."
+        },
+        {
+          "term": "Ray marching",
+          "def": "Üç boyutlu sahneleri ışınları adım adım ilerleterek çizen bir görselleştirme tekniği."
+        },
+        {
+          "term": "Sparkline",
+          "def": "Bir değerin zaman içindeki değişimini gösteren, metin satırına sığacak kadar küçük çizgi grafik."
+        },
+        {
+          "term": "Headless test",
+          "def": "Görsel bir ekran veya terminal açmadan, uygulamayı arka planda çalıştırarak yapılan otomatik test."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "Model Context Protocol ile AI ajanlarına araç sunan program; tui'de çalışan uygulamayı ajana açıyor."
+        },
+        {
+          "term": "Agent skill",
+          "def": "Bir kodlama ajanına belirli bir aracı nasıl kullanacağını öğreten talimat ve örnek paketi."
+        },
+        {
+          "term": "Bubble Tea / Ratatui",
+          "def": "Sırasıyla Go ve Rust dillerinde terminal arayüzü yazmak için kullanılan popüler kütüphaneler."
+        },
+        {
+          "term": "ES module",
+          "def": "JavaScript'in modern, standart modül sistemi; import/export söz dizimini kullanır."
+        },
+        {
+          "term": "ConPTY",
+          "def": "Windows'un terminal uygulamalarına sunduğu sözde terminal (pseudo console) altyapısı."
+        },
+        {
+          "term": "Cross-compile (çapraz derleme)",
+          "def": "Bir işletim sistemi veya işlemci üzerinde, başka bir platformda çalışacak program üretme."
+        },
+        {
+          "term": "DBA",
+          "def": "Veritabanı yöneticisi; veritabanlarının kurulumu, performansı ve güvenliğinden sorumlu kişi."
+        }
+      ]
+    },
+    {
+      "name": "mrnote-ai/MRNote",
+      "url": "https://github.com/mrnote-ai/MRNote",
+      "stars": "1.2k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "MRNote, **Notion, Miro ve Microsoft Office'i tek çatı altında** toplamayı hedefleyen, AI destekli bir çalışma alanı. Açık kaynak editörler üzerine kurulu.\n\nÇözdüğü problem çok tanıdık: Notlar Notion'da, beyin fırtınası Miro'da, rapor Word'de, bütçe Excel'de, sunum PowerPoint'te. Bilgi beş araca dağılıyor, AI asistanı ise her birinde ayrı ve kısıtlı.\n\nMRNote'un yaklaşımı:\n- **Sonsuz bir kanvas** üzerinde yapışkan notlar, çizimler, organizasyon şemaları ve **canlı düzenlenebilir** Word, Excel, PowerPoint ve PDF pencereleri yan yana duruyor.\n- **Gerçek ofis editörleri**: dosyalar .docx/.xlsx/.pptx olarak açılıp yine öyle kaydediliyor — “benzeri” bir format değil.\n- **Veritabanları**: tipli alanlar; tablo, pano (kanban), takvim, zaman çizelgesi, galeri görünümleri; formlar, ilişkiler ve otomasyonlar.\n- **Dosyanın içinde çalışan AI**: bir paragrafı, hücreyi ya da slaytı seçip ne istediğini söylüyorsun; değişikliği uygulanmadan önce gösteriyor ve geri alınabiliyor. Kişiler/projeler/kararlardan oluşan bir **hafıza grafiği** tutuyor.\n- **Gerçek zamanlı ortak düzenleme**.\n\nProje, 5.000+ yıldızlı **MR Office**'in devamı; editörler, masaüstü uygulaması ve geliştirici platformu bu repoya taşındı.",
+        "tech": "**Monorepo yapısı** (hepsi TypeScript):\n- `packages/` — beş editör (Belgeler, Tablolar, Sunumlar, PDF, Kod) ve ortak çekirdek `@mrnote/core`. Her editör ayrı bir **React bileşeni** olarak npm'de: `mroffice-docs`, `mroffice-sheets`, `mroffice-slides`...\n- `workspace/web` — kenar çubuğu, kütüphane, kanvas, veritabanları, takvim ve AI panellerini içeren çalışma alanı ön yüzü.\n- `apps/desktop` — **Electron** tabanlı masaüstü kabuğu.\n- `apps/mcp` — **MCP sunucusu**.\n\n**Açık çekirdek (open core) modeli — dikkat edilmesi gereken nokta:**\n- Editörler kendi formatlarını (.mrdoc, .mrsheet, .mrslides), CSV, HTML, Markdown ve PDF'i açık kaynak halleriyle açıyor.\n- Ama **Word/Excel/PowerPoint dosya desteği, formül motoru, sayfalama ve PDF yeniden yazma** “ücretsiz ama kapalı” bir bileşen olarak masaüstü uygulamasında ve barındırılan (hosted) embed servisinde geliyor.\n- AI, ajanlar, ortak çalışma ve hesaplar ise MRNote servisinde.\n- Lisans **AGPL-3.0** + ek şartlar (MRNote atfını ve bağlantısını koruma). Ticari lisans ayrıca satılıyor.\n\n**MCP ile AI'ın ofis dosyası düzenlemesi:** `create_document`, `open_document`, `update_document`, `get_document`, `render_page`, `export_document` (docx, xlsx, pptx, pdf, md, html, csv). Önemli bir tasarım detayı: AI'ın görmediği bir düzenlemenin üstüne yazmaya çalışan güncelleme **reddediliyor** — yani **iyimser eşzamanlılık kontrolü** ile veri kaybı engelleniyor. Kurulum tek satır: `claude mcp add mroffice -- npx -y mroffice-mcp`.\n\n**Geliştirici platformu:** Kendi web uygulamana editörü gömme; sunucun kısa ömürlü bir oturum token'ı imzalıyor, sayfa editörü açıyor. Kimlik doğrulama için **OAuth 2.1 + PKCE** ve dinamik istemci kaydı.",
+        "why": "**“Hepsi bir arada + AI” üretkenlik yarışı.** Notion, Microsoft (Copilot + Loop) ve Google (Gemini + Workspace) aynı vizyon için yarışıyor; açık kaynak tarafında ise AFFiNE gibi projeler var. MRNote bu yarışa **gerçek Office dosya uyumluluğu** kozuyla giriyor — çoğu açık kaynak alternatifin zayıf karnı tam olarak bu.\n\n**MCP ile ofis dosyası düzenleme ihtiyacı.** Ajanlar kod yazmakta çok iyi ama “bu Excel'deki formülü düzelt”, “bu sunumun 3. slaytını yeniden yaz” gibi işlerde hâlâ zorlanıyor. Claude, ChatGPT, Cursor ve Codex'in .docx/.xlsx dosyalarını doğrudan düzenlemesini sağlayan hazır bir MCP sunucusu, geliştirici kitlesinde hızla yayıldı.\n\n**Mevcut topluluk.** MR Office'in 5.000+ yıldızlı kitlesi yeni repoya taşındı; 20 dilde README de uluslararası yayılımı kolaylaştırıyor.\n\n**Kime hitap ediyor?**\n- Notion/Office lisans maliyetinden kurtulmak isteyen küçük ekipler\n- Ürününe belge/tablo editörü gömmek isteyen SaaS geliştiricileri\n- AI ajanlarına ofis dosyaları üzerinde iş yaptırmak isteyenler",
+        "evolve": "- **Açık/kapalı sınırının netleşmesi:** Office format desteği ve formül motoru kapalı bileşende. Topluluk güveni ve kendi sunucusunda barındırma (self-host) isteyen kurumlar için bu kısmın açılması ya da net bir yol haritası önemli.\n- **Tam self-host seçeneği:** AI, ortak çalışma ve hesap servisleri bulutta. KVKK/GDPR hassasiyeti olan şirketler için tamamen kendi altyapısında çalışan bir sürüm büyük talep görür.\n- **Kurumsal veri bağlantıları:** Veritabanı modülü şu an kendi içinde. Harici veritabanlarına (PostgreSQL, Oracle) ya da bir ERP'ye (ör. IFS) canlı bağlanan görünümler eklense, iş raporlarını doğrudan kaynaktan besleyen “canlı Excel” deneyimi doğar.\n- **Excel uyumluluğunun derinliği:** Makrolar (VBA), pivot tablolar, Power Query gibi ileri özelliklerin desteği kurumsal geçişin asıl belirleyicisi olacak.\n- **Ajan iş akışları:** MCP sunucusu belge düzeyinde; “şu klasördeki tüm sözleşmeleri tara, tabloya özetle, sunum hazırla” gibi çok adımlı iş akışları için toplu işlem araçları eklenebilir.\n- **Lisans sadeliği:** AGPL + ek şartlar + CLA kombinasyonu katkıcıları çekingen yapabilir; şeffaf bir katkı politikası topluluğu büyütür."
+      },
+      "glossary": [
+        {
+          "term": "Kanvas (sonsuz tuval)",
+          "def": "Sınırı olmayan, istediğin yöne kaydırıp üzerine not, şekil ve pencere yerleştirebildiğin dijital çalışma yüzeyi."
+        },
+        {
+          "term": "Monorepo",
+          "def": "Birden fazla paket veya uygulamanın tek bir kod deposunda birlikte tutulduğu proje düzeni."
+        },
+        {
+          "term": "React bileşeni",
+          "def": "React kütüphanesiyle yazılmış, web sayfalarına yerleştirilebilen yeniden kullanılabilir arayüz parçası."
+        },
+        {
+          "term": "npm",
+          "def": "JavaScript/TypeScript paketlerinin yayınlandığı ve indirildiği paket yöneticisi ve kayıt deposu."
+        },
+        {
+          "term": "Electron",
+          "def": "Web teknolojileriyle (HTML, CSS, JavaScript) masaüstü uygulaması yapmaya yarayan çatı; VS Code ve Slack bununla yapılmıştır."
+        },
+        {
+          "term": "Open core (açık çekirdek)",
+          "def": "Ürünün temel kısmının açık kaynak, bazı gelişmiş özelliklerin ise kapalı veya ücretli sunulduğu iş modeli."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Yazılımı değiştirip ağ üzerinden hizmet olarak sunanların da kaynak kodunu paylaşmasını zorunlu kılan güçlü bir açık kaynak lisansı."
+        },
+        {
+          "term": "CLA (Katkıcı Lisans Sözleşmesi)",
+          "def": "Bir projeye kod katkısı yapanların, katkılarının kullanım haklarını proje sahibine verdiğini kabul ettiği sözleşme."
+        },
+        {
+          "term": "Embed (gömme)",
+          "def": "Bir uygulamanın veya editörün başka bir web sitesinin içine yerleştirilerek orada çalıştırılması."
+        },
+        {
+          "term": "SDK",
+          "def": "Bir platformu kendi uygulamanda kullanman için hazırlanmış kütüphane, araç ve doküman paketi."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "Model Context Protocol ile AI uygulamalarına araç sunan program; burada ofis dosyası oluşturma ve düzenleme araçları sunuyor."
+        },
+        {
+          "term": "İyimser eşzamanlılık kontrolü",
+          "def": "Kilit koymadan düzenlemeye izin verip, kaydederken arada başka bir değişiklik olduysa güncellemeyi reddederek veri kaybını önleme yöntemi."
+        },
+        {
+          "term": "Gerçek zamanlı ortak düzenleme",
+          "def": "Birden fazla kişinin aynı belgeyi aynı anda düzenleyip birbirinin değişikliklerini anında görmesi."
+        },
+        {
+          "term": "Hafıza grafiği (memory graph)",
+          "def": "AI'ın kişiler, projeler ve kararlar arasındaki ilişkileri bir ağ yapısında saklayarak sonraki konuşmalarda hatırlaması."
+        },
+        {
+          "term": "OAuth 2.1",
+          "def": "Kullanıcıların şifre paylaşmadan üçüncü taraf uygulamalara yetki vermesini sağlayan yetkilendirme standardının güncel sürümü."
+        },
+        {
+          "term": "PKCE",
+          "def": "OAuth akışında yetki kodunun çalınıp kötüye kullanılmasını önleyen ek güvenlik adımı."
+        },
+        {
+          "term": "Token",
+          "def": "Bir kullanıcının veya oturumun yetkisini kanıtlayan, genelde süreli dijital anahtar."
+        },
+        {
+          "term": "Self-host",
+          "def": "Bir yazılımı üreticinin bulutu yerine kendi sunucularında kurup çalıştırma."
+        },
+        {
+          "term": "SaaS",
+          "def": "Kurulum gerektirmeden internet üzerinden abonelikle kullanılan yazılım hizmeti."
+        },
+        {
+          "term": "Kanban",
+          "def": "İşlerin “yapılacak / yapılıyor / bitti” gibi sütunlarda kartlarla takip edildiği görsel iş yönetimi yöntemi."
+        },
+        {
+          "term": "Pivot tablo",
+          "def": "Büyük bir veri tablosunu farklı boyutlara göre gruplayıp özetleyen elektronik tablo özelliği."
+        },
+        {
+          "term": "VBA",
+          "def": "Microsoft Office uygulamalarında makro ve otomasyon yazmak için kullanılan programlama dili."
+        },
+        {
+          "term": "KVKK / GDPR",
+          "def": "Sırasıyla Türkiye'de ve Avrupa Birliği'nde kişisel verilerin korunmasını düzenleyen yasal çerçeveler."
+        }
+      ]
+    }
+  ]
+}
