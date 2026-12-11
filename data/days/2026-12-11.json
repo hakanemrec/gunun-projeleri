@@ -1,0 +1,493 @@
+{
+  "date": "2026-12-11",
+  "projects": [
+    {
+      "name": "zed-industries/gpui",
+      "url": "https://github.com/zed-industries/gpui",
+      "stars": "4.8k",
+      "language": "Rust",
+      "sections": {
+        "serves": "GPUI, **Rust** ile masaüstü (ve tarayıcı) uygulamaları yazmak için **GPU hızlandırmalı** bir arayüz (UI) çatısı. Zed kod editörünü çizen motorun ta kendisi; artık Zed'in içinden çıkıp kendi deposunda, bağımsız bir proje olarak yaşıyor.\n\nÇözdüğü problem şu: Rust dünyasında “hızlı, yerel (native) ve modern görünen” bir masaüstü uygulaması yazmak hâlâ zor. Seçenekler ya web teknolojisine yaslanıyor (Electron/Tauri — bir tarayıcı motoru taşıyorsun), ya da olgunlaşmamış kalıyor. GPUI ise farklı bir iddia taşıyor:\n\n- Arayüz doğrudan ekran kartına çiziliyor, hedef **120 fps** akıcılık.\n- **macOS, Windows ve Linux**'ta yerel çalışıyor; **WebAssembly** ile tarayıcıda da açılabiliyor, iOS desteği deneysel.\n- Zed gibi her gün binlerce kişinin kullandığı, büyük dosyaları ve hızlı yazmayı kaldırması gereken bir editörde **üretimde sınanmış**.\n\nKısacası: “Zed kadar hızlı bir uygulama yazmak istiyorum ama arayüz motorunu sıfırdan yazmak istemiyorum” diyen Rust geliştiricisine hazır bir temel sunuyor.",
+        "tech": "**Çizim katmanı: aracı yok, doğrudan grafik API'si**\n\nGPUI bir tarayıcı motoru ya da işletim sisteminin hazır düğme/pencere bileşenlerini kullanmıyor; her şeyi kendisi çiziyor. Bunun için her platformun yerel grafik arayüzünü konuşuyor:\n\n- macOS'ta **Metal**\n- Windows'ta **DirectX 11**\n- Linux ve diğerlerinde **wgpu**\n- Tarayıcıda **WebAssembly**\n\nNeden? Çünkü bir kod editöründe her tuş vuruşu yeni bir kare demek. Arada katman ne kadar azsa gecikme o kadar düşük. Metin, gölge, köşe yuvarlatma gibi işler GPU'ya **shader**'larla yaptırılıyor.\n\n**Hibrit model: immediate + retained mode**\n\nREADME, GPUI'nin iki klasik yaklaşımı birleştirdiğini söylüyor:\n\n- **Immediate mode** tarafı: Her karede arayüz, durumdan (state) yeniden “tarif ediliyor”. Kod basit kalıyor, “şu düğme şu an ne gösteriyor?” sorusu hep güncel durumdan cevaplanıyor.\n- **Retained mode** tarafı: Uzun yaşayan nesneler (**entity**'ler) ve görünümler (view) bellekte tutuluyor; her şey her karede sıfırdan kurulmuyor.\n\n**Virtual DOM yok, hook yok**\n\nReact'ten gelenler için en çarpıcı fark bu. Durum, düz bir Rust `struct`'ı. Değiştiriyorsun, `cx.notify()` çağırıyorsun, GPUI sonraki kareyi çiziyor. Fark hesaplayan bir sanal ağaç ya da `useEffect` benzeri sihirli kurallar yok. Bu, Rust'ın **sahiplik (ownership)** modeline de daha iyi oturuyor: Kimin neyi ne zaman değiştirdiği derleyici tarafından denetlenebiliyor.\n\n**Tailwind benzeri stil, Flexbox düzeni**\n\nYerleşim **Flexbox** ile yapılıyor; renk, boşluk, kenarlık, hover gibi stiller zincirleme Rust metotlarıyla yazılıyor (`.flex().gap_2().bg(...)` gibi). Web'den gelen geliştirici için öğrenme eğrisini ciddi şekilde düşüren bir tercih.\n\n**Diğer yapı taşları**\n\n- **Actions**: Klavye kısayolları ve komutların merkezi sistemi.\n- **Async**: Arka plan işleri ve UI iş parçacığı arasında köprü.\n- **Erişilebilirlik**: Örneklerde **AccessKit** entegrasyonu geçiyor (ekran okuyucu desteği).\n- Sanal listeler (**virtualized list**), metin girişi, özel shader'lar, menüler için resmî örnekler.\n\n**Olgunluk notu:** Proje **1.0 öncesi**; Zed ile birlikte hızla değişiyor, sürümler arasında API kırılmaları olabiliyor. Asgari Rust sürümü garantisi yok, en son kararlı sürümü takip ediyor. Bazı bağımlılıklar için uygulamanın kendi `Cargo.toml` dosyasına `[patch.crates-io]` satırları eklemek gerekiyor — üst akışa (upstream) henüz girmemiş düzeltmeler yüzünden.",
+        "why": "**Zamanlama:** GPUI yıllardır Zed'in büyük monorepo'sunun içinde bir alt paket olarak duruyordu; dışarıdan kullanmak mümkündü ama “resmî ürün” gibi değildi. Kendi deposuna, kendi dokümantasyon sitesine (gpui.rs), Discord kanalına ve katkı kurallarına kavuşması, “bunu artık sizin için de geliştiriyoruz” mesajı veriyor. Günde ~950 yıldızlık ivme bu duyurunun etkisi.\n\n**Kitle:**\n\n- **Rust geliştiricileri**: Rust'ın en çok şikâyet edilen alanlarından biri GUI. Üretimde kanıtlanmış bir çatı bu boşluğa doğrudan oynuyor.\n- **Electron'dan sıkılanlar**: Yüzlerce MB bellek yiyen masaüstü uygulamalarına alternatif arayanlar.\n- **Araç yapımcıları**: Terminal, veritabanı istemcisi, log görüntüleyici gibi yoğun veri gösteren uygulamalar yazanlar — GPU'ya çizim ve sanal liste tam bu iş için.\n- **AI araç geliştiricileri**: Ajan arayüzleri, uzun sohbet akışları ve canlı diff görünümleri akıcı bir render motoru istiyor; Zed'in kendi AI özellikleri de bu motorla çiziliyor.\n\n**Güven faktörü:** “Bir demo değil, her gün kullandığım editör bununla yazılmış” cümlesi, yeni bir UI çatısını denemek için en güçlü ikna aracı.",
+        "evolve": "**Eksikler ve fırsatlar:**\n\n- **Hazır bileşen kütüphanesi:** GPUI temel yapı taşlarını veriyor ama düğme, tablo, tarih seçici, ağaç görünümü gibi zengin bir **bileşen seti** henüz merkezde değil. Topluluk tarafından yazılmış bir “GPUI UI kit” ekosistemin hızını belirleyecek.\n- **API kararlılığı:** 1.0 öncesi olması kurumsal kullanım için engel. Bir **kararlı alt küme** ve sürümleme politikası, üçüncü parti uygulama yazanları rahatlatır.\n- **Mobil:** iOS deneysel; Android hiç yok. Rust + tek kod tabanıyla masaüstü+mobil hedefi, Flutter'a gerçek bir alternatif yaratabilir.\n- **Web hedefi:** WebAssembly desteği olgunlaşırsa, aynı uygulamanın hem masaüstü hem tarayıcı sürümü tek koddan çıkabilir — dahili araçlar için cazip.\n- **Görsel tasarım araçları:** Canlı önizleme (hot reload) ve bir **inspector** (çalışan arayüzde öğe seçip stilini görme) geliştirici deneyimini web seviyesine yaklaştırır.\n- **Kurumsal veri uygulamaları:** Büyük tabloları akıcı gösterebilen bir motor; veritabanı istemcileri, ERP raporlama ekranları veya log analiz araçları için hafif ve hızlı masaüstü istemcilerin temeli olabilir.\n\n**Olası yön:** Zed ekibi GPUI'yi ayırarak bir platform stratejisi kuruyor gibi görünüyor. Ekosistem büyürse “Rust ile masaüstü” denince akla gelen ilk isim olabilir."
+      },
+      "glossary": [
+        {
+          "term": "GPU hızlandırmalı",
+          "def": "Ekrana çizim işinin işlemci (CPU) yerine ekran kartına (GPU) yaptırılması. GPU çok sayıda pikseli paralel işleyebildiği için arayüz daha akıcı olur."
+        },
+        {
+          "term": "UI çatısı (framework)",
+          "def": "Düğme, pencere, liste gibi arayüz öğelerini oluşturmak ve yönetmek için hazır kurallar ve araçlar sunan kütüphane."
+        },
+        {
+          "term": "Rust",
+          "def": "Bellek güvenliğini derleme anında garanti eden, C/C++ kadar hızlı çalışan modern bir programlama dili."
+        },
+        {
+          "term": "fps (frames per second)",
+          "def": "Ekranın saniyede kaç kez yeniden çizildiği. 120 fps, göze çok akıcı gelen bir hızdır."
+        },
+        {
+          "term": "Native (yerel)",
+          "def": "Uygulamanın bir tarayıcı katmanı olmadan doğrudan işletim sistemi üzerinde çalışması."
+        },
+        {
+          "term": "Electron",
+          "def": "Masaüstü uygulamalarını web teknolojileriyle (HTML/JS) yazmayı sağlayan çatı; içinde bir Chromium tarayıcısı taşıdığı için bellek tüketimi yüksektir."
+        },
+        {
+          "term": "Tauri",
+          "def": "Electron'a benzeyen ama işletim sisteminin kendi web görünümünü kullanarak daha hafif kalan, Rust tabanlı masaüstü uygulama çatısı."
+        },
+        {
+          "term": "WebAssembly (Wasm)",
+          "def": "Rust, C++ gibi dillerle yazılmış kodun tarayıcıda neredeyse yerel hızda çalışmasını sağlayan ikili kod formatı."
+        },
+        {
+          "term": "Metal",
+          "def": "Apple'ın macOS ve iOS için sunduğu düşük seviyeli grafik programlama arayüzü."
+        },
+        {
+          "term": "DirectX 11",
+          "def": "Microsoft'un Windows için grafik ve oyun programlama arayüzü."
+        },
+        {
+          "term": "wgpu",
+          "def": "Farklı grafik arayüzlerini (Vulkan, Metal, DirectX) tek bir ortak API arkasında toplayan Rust kütüphanesi."
+        },
+        {
+          "term": "Shader",
+          "def": "Ekran kartında çalışan küçük programlar; piksellerin rengini, gölgeyi, kenar yumuşatmayı hesaplar."
+        },
+        {
+          "term": "Immediate mode",
+          "def": "Arayüzün her karede güncel durumdan baştan tarif edildiği yaklaşım. Kod basit olur ama her şey sürekli yeniden hesaplanır."
+        },
+        {
+          "term": "Retained mode",
+          "def": "Arayüz öğelerinin bellekte kalıcı nesneler olarak tutulduğu ve yalnızca değişenlerin güncellendiği yaklaşım."
+        },
+        {
+          "term": "Entity",
+          "def": "GPUI'de uzun süre yaşayan, durum taşıyan ve bağlam (context) üzerinden erişilen nesne."
+        },
+        {
+          "term": "State (durum)",
+          "def": "Uygulamanın o anki verisi; örneğin bir sayacın değeri veya açık olan sekme."
+        },
+        {
+          "term": "Virtual DOM",
+          "def": "React gibi kütüphanelerin, arayüzün bellekteki bir kopyasını tutup değişiklikleri karşılaştırarak yalnızca farkı ekrana yansıtma tekniği."
+        },
+        {
+          "term": "Hook",
+          "def": "React'te bileşenlere durum ve yan etki ekleyen useState, useEffect gibi özel fonksiyonlar."
+        },
+        {
+          "term": "Ownership (sahiplik)",
+          "def": "Rust'ın her verinin tek bir sahibi olmasını şart koşan bellek yönetimi kuralı; hataları derleme anında yakalar."
+        },
+        {
+          "term": "Flexbox",
+          "def": "Öğeleri satır ya da sütun halinde esnek biçimde hizalayan yerleşim modeli; web'de CSS ile yaygın kullanılır."
+        },
+        {
+          "term": "Tailwind",
+          "def": "Stilleri “flex”, “gap-2” gibi küçük hazır sınıflarla yazmayı sağlayan popüler CSS çatısı."
+        },
+        {
+          "term": "AccessKit",
+          "def": "Arayüzleri ekran okuyucu gibi erişilebilirlik araçlarına tanıtan, platformlar arası Rust kütüphanesi."
+        },
+        {
+          "term": "Virtualized list (sanal liste)",
+          "def": "Binlerce satırlık bir listede yalnızca ekranda görünen satırları çizerek performansı koruyan teknik."
+        },
+        {
+          "term": "Monorepo",
+          "def": "Bir şirketin ya da projenin birçok alt projesini tek bir kod deposunda tutması."
+        },
+        {
+          "term": "Upstream",
+          "def": "Bir projenin kullandığı bağımlılığın asıl, orijinal kaynağı. Düzeltmelerin oraya kabul edilmesi “upstream'e girmek” diye anılır."
+        },
+        {
+          "term": "Cargo.toml",
+          "def": "Rust projelerinde bağımlılıkları ve ayarları tanımlayan yapılandırma dosyası."
+        },
+        {
+          "term": "Hot reload",
+          "def": "Kod değiştirildiğinde uygulamayı yeniden başlatmadan değişikliğin anında ekrana yansıması."
+        }
+      ]
+    },
+    {
+      "name": "MiniMax-AI/minimax-code",
+      "url": "https://github.com/MiniMax-AI/minimax-code",
+      "stars": "3.1k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "MiniMax Code (`mcode`), Çinli yapay zekâ şirketi MiniMax'in açık kaynak **kodlama ajanı**. Terminalde çalışan bir arayüz (TUI), betiklerden çağrılabilen bir **headless CLI**, TypeScript ve Python SDK'ları ve editörler için bir **ACP sunucusu** içeriyor. Kabaca Claude Code, Codex CLI ya da opencode ile aynı kategoride.\n\nProjenin sloganı aslında tüm fikrini özetliyor: **“Maliyet ve dikkat kısıtları altında zekâ sunmak.”** Yani amaç yalnızca “en iyi kodu yazan ajan” olmak değil; bunu **daha az token** harcayarak ve geliştiricinin **dikkatini daha az tüketerek** yapmak.\n\nÇözmeye çalıştığı problemler:\n\n- Kodlama ajanları aynı dosyaları tekrar tekrar okuyup **bağlam penceresini** ve faturayı şişiriyor.\n- Geliştirici, birkaç ajan penceresini aynı anda izlemek zorunda kalıp yoruluyor.\n- İyi çalışan iş akışları her seferinde baştan anlatılıyor, tekrar kullanılabilir hale gelmiyor.\n\nKendi modelleri (MiniMax hesabıyla) ile çalışıyor ama **kendi anahtarını getir (BYOK)** modunda Anthropic, OpenAI ve Gemini API'leriyle de kullanılabiliyor. Lisans: MIT.",
+        "tech": "**Programmatic Tool Calling (PTC): araç çağrılarını kodla toplu yapmak**\n\nProjenin en ilginç teknik kararı bu ve varsayılan olarak açık. Klasik ajanlarda model her `read`, `grep`, `glob` çağrısını tek tek yapar; her sonuç bağlama eklenir. MiniMax Code'da ise model küçük bir **JavaScript** programı yazıyor; bu program gömülü bir **QuickJS** motorunda, **WebAssembly** içinde, **sandbox**'lanmış olarak çalışıyor. Program birçok aramayı/okumayı bir arada yapıp **yalnızca özet sonucu** modele döndürüyor.\n\nNeden? Ara sonuçlar (yüzlerce satırlık grep çıktısı gibi) bağlama hiç girmiyor → daha az token, daha odaklı model. `--no-ptc` ile kapatılabiliyor.\n\n**Bağlam mühendisliği**\n\n- **Auto-compaction**: Konuşma uzayınca otomatik özetleme; ama çalışan komutlar ve “çıkmaz sokaklar” (denenip başarısız olan yollar) korunuyor ki ajan aynı hatayı tekrarlamasın.\n- `/context`, `/compact`, `/fork`, `/rewind` komutlarıyla geçmişi incelemek, dallandırmak, geri sarmak mümkün.\n- `/btw` ile uzun bir görev sürerken ana konuşmayı kirletmeden yan soru sorulabiliyor.\n\n**Alt ajanlar ve arka plan işleri**\n\nHazır **subagent**'lar: `explore` (keşif), `worker` (iş), `verifier` (doğrulama). Arka planda 24 saate kadar süren kabuk komutları çalıştırılabiliyor. Plan Mode, `/review` (yerel diff incelemesi), `/goal` (sınırlı çok adımlı hedef) ve opsiyonel bir **advisor** (danışman) model var — bu, “ucuz model çalışsın, pahalı model gerektiğinde akıl versin” şeklindeki **asimetrik model koordinasyonunun** somut hali.\n\n**Bunny koordinatörü (önizleme)**\n\nUzun ömürlü bir “AI Şef” konuşması: **SQLite** tabanlı bir defterde (ledger) Alanlar (Spaces), devredilen Görevler (Assignments) ve teslimat kütüphanesi tutuluyor. Fikir, geliştiricinin beş ajan penceresini değil, tek bir koordinatörü takip etmesi.\n\n**Mimari**\n\nAkış: TUI / exec / ACP → CliService → yerel uygulama katmanı → Session/Turn/Bunny/Agent servisleri → model sağlayıcıları ve sandbox'lı araçlar. Paketler net ayrılmış: `harness` ve `agent-core` (ajan döngüsü, prompt montajı, token muhasebesi), `agent-modules/*` (MCP, izinler, skill'ler), `agent-tools` ve `browser-core` (dosya/arama/bash araçları, PTC sandbox'ı, tarayıcı otomasyonu). Temel olarak açık kaynak **pi-mono** projesini ve bir işletim sistemi sandbox'ını içine almış (vendored).\n\n**Genişletilebilirlik:** Plugin'ler, yaşam döngüsü **hook**'ları, OAuth destekli uzak **MCP** sunucuları ve ihtiyaç anında araç arama (`tool_search`), headless Chrome otomasyonu. Çok kipli girdi: görüntü, PDF, ses, video.\n\n**Model tarafı:** BYOK modunda dört API protokolü destekleniyor: `anthropic-messages`, `openai-completions`, `openai-responses`, `google-generative-ai`. Birden fazla anahtar arasında rotasyon da var.",
+        "why": "**Teknik rapor ile gelen iddialı bir lansman.** Ekip bir teknik rapor yayımlamış ve aynı modeli sekiz farklı kodlama harness'ında 230 görev üzerinde koşturmuş. Bulgu ilginç: En iyi harness'ların **başarı oranları birbirine yaklaşıyor**, ama görev başına **token maliyeti neredeyse üç kat** fark edebiliyor. Yazarların kendi iddiasına göre MiniMax Code, Claude Code ile aynı kalite seviyesinde **%57 daha az token** harcıyor. (Bu, ekibin kendi ölçümü; bağımsız doğrulama henüz yok.)\n\n**Zamanlama:** 2026 sonunda kodlama ajanı pazarı kalabalık; yeni bir ajanın “daha zeki” diye öne çıkması zor. MiniMax doğru yerden vuruyor: **maliyet**. Ajanların uzun görevlerde milyonlarca token yaktığı bir dönemde “aynı iş, yarı fatura” mesajı güçlü.\n\n**“Dikkat” kavramı:** Raporun asıl taze fikri, insan dikkatini de kıt bir kaynak olarak modele katması: “Hesaplamadan tasarruf edip kullanıcıyı tüketen bir ajan, maliyeti sadece insana kaydırmış olur.” Birden fazla ajanı izlemekten yorulmuş geliştiricilere doğrudan hitap ediyor.\n\n**Kitle:**\n\n- Token faturasıyla boğuşan bireysel geliştiriciler ve ekipler\n- Kendi API anahtarıyla, tedarikçiye bağlı kalmadan çalışmak isteyenler (BYOK)\n- Ajan mimarisi meraklıları: PTC, bağlam sıkıştırma, koordinatör gibi fikirleri okunabilir bir kod tabanında görmek isteyenler\n- Çin pazarı: MiniMax hesabıyla yerel giriş ve Çince README",
+        "evolve": "**Eksikler:**\n\n- **Bağımsız benchmark:** %57 iddiası çok çekici ama yalnızca yazarların ölçümü. Açık, tekrarlanabilir bir değerlendirme seti ve diğer harness'ların isimleriyle tam sonuçlar güveni artırır.\n- **Topluluk katkısı kapalı:** Şu an yalnızca depo ekibi katkı yapabiliyor; dışarıdakiler issue açabiliyor. Açık kaynak ivmesini kalıcı kılmak için PR kabulü önemli.\n- **Bunny kapalı kapılar ardında:** En yenilikçi parça olan koordinatör, herkese açık sürümlerde kısıtlı.\n- **Masaüstü uygulamanın kaynağı yok:** Repoda değil.\n\n**Fırsatlar:**\n\n- **PTC'nin standartlaşması:** “Araçları kodla toplu çağır, sadece özeti döndür” fikri MCP ekosistemine bir öneri olarak taşınabilir; diğer ajanlar da benimseyebilir.\n- **Kurumsal maliyet panosu:** Token muhasebesi zaten çekirdekte var. Ekip/proje bazlı maliyet raporlama, “hangi görev ne kadar tuttu?” sorusunu yanıtlayan bir pano kurumsal satışın anahtarı olur.\n- **Kurumsal kod tabanları:** Eski, büyük kod tabanlarında (örneğin binlerce PL/SQL paketi olan ERP sistemleri) ajanların en büyük sorunu bağlam taşması. PTC ile “tüm paketlerde şu tabloya yazan prosedürleri bul ve sadece listeyi döndür” gibi toplu analizler ucuza yapılabilir; bu alana özel skill/plugin paketleri değer yaratır.\n- **Advisor modelin olgunlaşması:** Hangi adımda pahalı modele danışılacağının otomatik öğrenilmesi, maliyet/kalite dengesini daha da iyileştirebilir."
+      },
+      "glossary": [
+        {
+          "term": "Kodlama ajanı",
+          "def": "Bir hedef verildiğinde dosyaları okuyup düzenleyen, komut çalıştıran ve kodu kendi kendine adım adım geliştiren yapay zekâ aracı."
+        },
+        {
+          "term": "Harness",
+          "def": "Bir dil modelini araçlar, izinler, bağlam yönetimi ve döngü mantığıyla sararak onu çalışan bir ajana dönüştüren yazılım iskeleti."
+        },
+        {
+          "term": "TUI",
+          "def": "Terminal içinde çalışan, menü ve paneller içeren metin tabanlı kullanıcı arayüzü."
+        },
+        {
+          "term": "Headless CLI",
+          "def": "Ekran arayüzü olmadan, betiklerden veya otomasyon sistemlerinden çağrılabilen komut satırı aracı."
+        },
+        {
+          "term": "SDK",
+          "def": "Bir hizmeti kendi kodundan kullanabilmen için sunulan hazır kütüphane ve araç seti."
+        },
+        {
+          "term": "ACP (Agent Client Protocol)",
+          "def": "Kod editörlerinin (Zed, JetBrains, Neovim) farklı kodlama ajanlarıyla standart bir şekilde konuşmasını sağlayan protokol."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parçalar; maliyet ve bağlam sınırı token sayısıyla ölçülür."
+        },
+        {
+          "term": "Bağlam penceresi (context window)",
+          "def": "Bir modelin tek seferde “aklında tutabildiği” en fazla metin miktarı."
+        },
+        {
+          "term": "BYOK (Bring Your Own Key)",
+          "def": "Bir aracı, sağlayıcının hesabı yerine kendi API anahtarınla kullanma modeli."
+        },
+        {
+          "term": "Programmatic Tool Calling (PTC)",
+          "def": "Modelin araçları tek tek çağırmak yerine, birden fazla aracı çağıran küçük bir program yazması ve yalnızca özet sonucu görmesi."
+        },
+        {
+          "term": "QuickJS",
+          "def": "Küçük boyutlu, gömülebilir bir JavaScript çalıştırma motoru."
+        },
+        {
+          "term": "WebAssembly (Wasm)",
+          "def": "Kodun güvenli, yalıtılmış ve hızlı biçimde çalıştırılmasını sağlayan taşınabilir ikili kod formatı."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın sisteme zarar veremeyeceği şekilde yalıtılmış, kısıtlı bir ortamda çalıştırılması."
+        },
+        {
+          "term": "Auto-compaction",
+          "def": "Konuşma bağlamı dolmaya başladığında eski kısımların otomatik olarak özetlenip sıkıştırılması."
+        },
+        {
+          "term": "Subagent (alt ajan)",
+          "def": "Ana ajanın belirli bir işi devrettiği, kendi bağlamında çalışıp sonucu geri bildiren yardımcı ajan."
+        },
+        {
+          "term": "Asimetrik model koordinasyonu",
+          "def": "Farklı güç ve maliyetteki modellerin birlikte çalışması; örneğin ucuz model işi yaparken pahalı modelin yalnızca kritik anlarda danışılması."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı bir sunucu gerektirmeyen, tek bir dosyada çalışan hafif ilişkisel veritabanı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir şekilde bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "OAuth",
+          "def": "Şifreni paylaşmadan bir uygulamaya başka bir hizmetteki hesabına sınırlı erişim yetkisi vermeni sağlayan standart."
+        },
+        {
+          "term": "Hook",
+          "def": "Bir ajanın yaşam döngüsünün belirli anlarında (örneğin araç çağrısından önce) otomatik çalışan özel kod parçası."
+        },
+        {
+          "term": "Plugin",
+          "def": "Ana yazılıma yeni özellik ekleyen, ayrı paketlenmiş eklenti."
+        },
+        {
+          "term": "Headless Chrome",
+          "def": "Ekranda pencere açmadan, programla kontrol edilen Chrome tarayıcısı; web otomasyonunda kullanılır."
+        },
+        {
+          "term": "Vendored",
+          "def": "Bir bağımlılığın paket yöneticisinden çekilmek yerine kaynak koduyla birlikte projenin içine kopyalanması."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Farklı sistemlerin performansını karşılaştırmak için kullanılan standart test seti."
+        },
+        {
+          "term": "Diff",
+          "def": "Bir dosyanın iki sürümü arasındaki satır satır farkların gösterimi."
+        },
+        {
+          "term": "Multimodal (çok kipli)",
+          "def": "Yalnızca metni değil, görüntü, ses, video gibi farklı veri türlerini de işleyebilme yeteneği."
+        }
+      ]
+    },
+    {
+      "name": "forcedotcom/sf-skills",
+      "url": "https://github.com/forcedotcom/sf-skills",
+      "stars": "1.4k",
+      "language": "Python",
+      "sections": {
+        "serves": "sf-skills, **Salesforce**'un resmî olarak derlediği **agent skill** koleksiyonu. Amaç: Claude Code, Codex, Cursor, OpenCode gibi AI kodlama araçlarına “Salesforce'ta nasıl doğru iş yapılır” bilgisini paketlenmiş tarifler olarak öğretmek.\n\nNeden gerekli? Genel amaçlı modeller Python ya da JavaScript'te iyidir ama Salesforce gibi **kurumsal platformlarda** sık sık yanılır: Yanlış **Apex** kalıpları, **governor limit**'leri aşan sorgular, eski API'ler, metadata dosyalarının yanlış yapısı… sf-skills, bu platform bilgisini doğrudan ajanın eline veriyor.\n\nKapsadığı alanlar:\n\n- **Agentforce** ajanları\n- **Apex** sınıfları ve tetikleyicileri\n- **SOQL** sorguları\n- **Flow** otomasyonları\n- **Lightning Web Components (LWC)** ve Lightning uygulamaları\n- Özel nesneler ve alanlar, **permission set**'ler, UI paketleri\n\nÖrnek skill klasörleri: `platform-apex-generate`, `platform-custom-object-generate`, `automation-flow-generate`. Ayrıca skill'leri ajanlar, hook'lar, komutlar ve **MCP** sunucularıyla birleştiren “builder plugin”leri ve örnek uygulamalar var.\n\nCRM/ERP dünyasında çalışanlar için önemli bir sinyal: Büyük kurumsal platform sağlayıcıları, kendi ekosistemlerini AI ajanlarına **resmî olarak** öğretmeye başladı.",
+        "tech": "**Skill formatı: Basit klasör, güçlü etki**\n\nHer skill bir klasör:\n\n- Zorunlu `SKILL.md`: Ajanın ne zaman bu skill'i kullanacağını ve adım adım nasıl ilerleyeceğini anlatan talimat dosyası\n- Opsiyonel `scripts/`: Ajanın çalıştırabileceği yardımcı betikler (repo dilinin Python görünmesinin sebebi büyük ihtimalle bunlar)\n- Opsiyonel `references/`: Platform dokümantasyonu, örnek kod, kurallar\n- Opsiyonel `assets/`: Şablonlar\n\nBu, Anthropic'in başlattığı ve artık birçok aracın desteklediği **açık skill formatı**. Avantajı: Model yalnızca skill'in kısa açıklamasını sürekli bağlamda tutar; ayrıntıları ihtiyaç anında yükler (**progressive disclosure**). Böylece onlarca skill bağlamı doldurmadan hazır bekler.\n\n**İki katman: Skill'ler ve plugin'ler**\n\n- **Standalone skill'ler**: `npx skills add forcedotcom/sf-skills` ile hemen her araca kurulabiliyor. Taşınabilir, araca bağımlı değil.\n- **Builder plugin'leri**: Skill'leri alt ajanlar, hook'lar, slash komutları ve MCP sunucularıyla paketliyor. Ana paket “Salesforce Development” plugin'i; ayrıca Agentforce, kod kalitesi, LWC ve React için ayrı plugin'ler var. Claude Code için bir **marketplace** kataloğu (`.claude-plugin/`) ve Codex için manifest'ler mevcut. README dürüstçe belirtiyor: Claude Code'a özgü ajan ve hook'lar diğer araçlarda otomatik çalışmaz.\n\n**Agentforce Vibes için optimize**\n\nSalesforce'un kendi AI geliştirme ortamı **Agentforce Vibes**'ta skill'ler otomatik kuruluyor ve güncelleniyor. Yani aynı içerik hem kendi ürünlerine hem rakip araçlara dağıtılıyor — “bilgiyi araca değil, platforma bağla” stratejisi.\n\n**Senkronize örnekler**\n\n`samples/` klasöründeki örnek uygulamalar (örn. React tabanlı bir B2E örneği), bir **GitHub Action** ile npm paket sürümü değiştikçe otomatik güncelleniyor ve PR açılıyor. Skill'lerin referans aldığı kodun bayatlamaması için akıllıca bir otomasyon.\n\n**Uyarı:** README açıkça “sık değişiklik bekleyin” diyor; skill'ler sürümler arasında yeniden adlandırılabilir veya kaldırılabilir. Lisans Apache-2.0.",
+        "why": "**Bugünkü yıldız ivmesi düşük (günde birkaç yıldız) ama listede olması anlamlı.** 1.4k yıldıza karşın ~490 fork sayısı dikkat çekici: İnsanlar bunu sadece beğenip geçmiyor, kendi şirketlerine uyarlamak için kopyalıyor. Kurumsal araçların tipik davranışı bu.\n\n**Zamanlama:** 2026'da “skill” formatı fiilî standarda dönüştü ve büyük şirketler (Google, Vercel, Expo, Android, Jane Street…) kendi resmî skill paketlerini yayımlamaya başladı. Salesforce gibi devasa bir kurumsal ekosistemin bu treni kaçırmaması bekleniyordu.\n\n**Kitle:**\n\n- **Salesforce geliştiricileri ve danışmanları**: Apex, LWC, Flow yazan, AI araçlarının platform bilgisizliğinden şikâyet eden on binlerce kişi.\n- **CRM/ERP entegrasyon ekipleri**: Salesforce'u SAP, IFS, Oracle gibi ERP sistemlerine bağlayan, iki tarafta da kod yazan ekipler. Ajanın Salesforce tarafını doğru bilmesi entegrasyon hatalarını azaltır.\n- **Platform ekipleri**: “Kendi iç platformumuz için de böyle bir skill paketi yapalım” diye örnek arayanlar — bu repo iyi bir şablon.\n\n**Stratejik okuma:** Salesforce burada bir mesaj veriyor: Geliştiriciler hangi AI aracını kullanırsa kullansın, Salesforce kodunu doğru yazsın. Platform bağımlılığını AI çağında korumanın yolu bu.",
+        "evolve": "**Eksikler:**\n\n- **Test ve doğrulama skill'leri:** Kod üretmek kadar, üretilen Apex için test sınıfı yazmak ve **code coverage** eşiğini tutturmak kritik (Salesforce dağıtım için %75 kapsam ister). Bu adımın skill'lerde daha merkezî olması değer katar.\n- **Değerlendirme seti:** Skill'lerin gerçekten işe yaradığını gösteren bir **eval** paketi (“bu skill olmadan %X, skill ile %Y doğru Apex”) yok gibi görünüyor.\n- **Kararlılık:** Sık isim değişiklikleri kurumsal ekiplerin bu paketleri kendi süreçlerine sabitlemesini zorlaştırıyor; sürümlenmiş kararlı kanallar faydalı olur.\n\n**Fırsatlar:**\n\n- **ERP entegrasyon skill'leri:** Salesforce ↔ ERP (IFS, SAP, Oracle) veri senkronizasyonu, Platform Events, Outbound Message ve REST entegrasyon kalıpları için hazır skill'ler; danışmanlık firmalarının en sık tekrarladığı işler bunlar.\n- **Metadata analizi:** Büyük, yıllanmış Salesforce org'larında “bu alanı kim kullanıyor, bu Flow neyi tetikliyor?” gibi bağımlılık analizlerini yapan skill'ler, teknik borç temizliğinde çok işe yarar.\n- **Diğer kurumsal platformlar için şablon:** Bu yapı, IFS, SAP ABAP ya da Oracle PL/SQL ekosistemleri için de birebir uygulanabilir. Örneğin bir “IFS projection/PL/SQL skill paketi”, aynı klasör formatıyla yazılıp ekip içinde paylaşılabilir — sf-skills bunun en iyi referansı.\n- **Güvenlik kuralları:** CRUD/FLS kontrolleri, SOQL injection gibi platforma özgü güvenlik açıklarını yakalayan bir “güvenlik inceleme” skill'i kurumsal benimsenmeyi hızlandırır."
+      },
+      "glossary": [
+        {
+          "term": "Salesforce",
+          "def": "Dünyanın en yaygın bulut tabanlı müşteri ilişkileri yönetimi (CRM) platformu; üzerinde özel uygulama da geliştirilebilir."
+        },
+        {
+          "term": "CRM",
+          "def": "Müşteri İlişkileri Yönetimi; satış, müşteri ve iletişim süreçlerini yöneten yazılım türü."
+        },
+        {
+          "term": "ERP",
+          "def": "Kurumsal Kaynak Planlama; finans, stok, üretim, insan kaynakları gibi şirket süreçlerini tek sistemde yöneten yazılım (SAP, IFS, Oracle gibi)."
+        },
+        {
+          "term": "Agent skill",
+          "def": "Bir AI ajanına belirli bir işi nasıl yapacağını öğreten, talimat dosyası ve yardımcı kaynaklardan oluşan paket."
+        },
+        {
+          "term": "SKILL.md",
+          "def": "Bir skill'in ne işe yaradığını ve ajanın hangi adımları izlemesi gerektiğini anlatan ana talimat dosyası."
+        },
+        {
+          "term": "Progressive disclosure",
+          "def": "Bilginin hepsini baştan vermek yerine önce kısa özetini gösterip ayrıntıları yalnızca gerektiğinde yükleme yaklaşımı."
+        },
+        {
+          "term": "Agentforce",
+          "def": "Salesforce'un kendi platformu üzerinde AI ajanları oluşturma ve çalıştırma ürünü."
+        },
+        {
+          "term": "Agentforce Vibes",
+          "def": "Salesforce'un AI destekli geliştirme ortamı; doğal dille Salesforce uygulaması yazmaya yardımcı olur."
+        },
+        {
+          "term": "Apex",
+          "def": "Salesforce platformunda iş mantığı yazmak için kullanılan, Java'ya benzeyen programlama dili."
+        },
+        {
+          "term": "SOQL",
+          "def": "Salesforce Object Query Language; Salesforce verilerini sorgulamak için kullanılan, SQL'e benzeyen dil."
+        },
+        {
+          "term": "Governor limit",
+          "def": "Salesforce'un paylaşımlı altyapıyı korumak için tek bir işlemde yapılabilecek sorgu, kayıt ve süre miktarına koyduğu sınırlar."
+        },
+        {
+          "term": "Flow",
+          "def": "Salesforce'ta kod yazmadan, görsel olarak iş süreçleri ve otomasyonlar tasarlamaya yarayan araç."
+        },
+        {
+          "term": "Lightning Web Components (LWC)",
+          "def": "Salesforce'un web standartlarına dayanan modern kullanıcı arayüzü bileşen çatısı."
+        },
+        {
+          "term": "Permission set",
+          "def": "Salesforce'ta kullanıcılara belirli nesne, alan ve özelliklere erişim izni veren izin paketi."
+        },
+        {
+          "term": "Metadata",
+          "def": "Salesforce'ta nesneler, alanlar, sayfalar, kurallar gibi uygulamanın yapısını tanımlayan yapılandırma verisi."
+        },
+        {
+          "term": "Plugin",
+          "def": "Bir araca skill, komut, hook ve MCP sunucusu gibi birden fazla bileşeni tek pakette ekleyen eklenti."
+        },
+        {
+          "term": "Marketplace",
+          "def": "Plugin'lerin listelendiği ve oradan kurulabildiği katalog."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI modellerinin dış araçlara ve veri kaynaklarına standart bir şekilde bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Hook",
+          "def": "Bir ajanın belirli olaylarında (örneğin dosya düzenlemeden önce) otomatik çalışan özel kod."
+        },
+        {
+          "term": "Slash komutu",
+          "def": "Ajan arayüzünde “/” ile başlayan, önceden tanımlanmış bir işi tetikleyen kısa komut."
+        },
+        {
+          "term": "GitHub Action",
+          "def": "GitHub'da olaylara (push, sürüm vb.) bağlı otomatik çalışan iş akışı."
+        },
+        {
+          "term": "Fork",
+          "def": "Bir GitHub deposunun kendi hesabına kopyalanması; genellikle üzerinde değişiklik yapmak için."
+        },
+        {
+          "term": "Code coverage",
+          "def": "Testlerin kodun yüzde kaçını çalıştırdığını gösteren ölçü."
+        },
+        {
+          "term": "Eval",
+          "def": "Bir AI sisteminin veya talimatın ne kadar iyi çalıştığını ölçen değerlendirme testleri."
+        },
+        {
+          "term": "Platform Events",
+          "def": "Salesforce'ta sistemler arası olay tabanlı mesajlaşma sağlayan yayın/abone mekanizması."
+        },
+        {
+          "term": "CRUD/FLS",
+          "def": "Salesforce'ta kullanıcının bir nesnede oluşturma-okuma-güncelleme-silme (CRUD) ve alan düzeyinde (FLS) erişim yetkilerinin kontrolü."
+        },
+        {
+          "term": "SOQL injection",
+          "def": "Kullanıcı girdisinin sorguya kontrolsüz eklenmesiyle sorgunun değiştirilip yetkisiz veriye erişilmesi saldırısı."
+        }
+      ]
+    },
+    {
+      "name": "elastic/elasticsearch",
+      "url": "https://github.com/elastic/elasticsearch",
+      "stars": "79.5k",
+      "language": "Java",
+      "sections": {
+        "serves": "Elasticsearch, **dağıtık bir arama ve analiz motoru**, ölçeklenebilir bir veri deposu ve aynı zamanda bir **vektör veritabanı**. Elastic Stack'in (Elasticsearch + Kibana + veri toplayıcılar) temeli.\n\nBasitçe: Büyük miktarda veriyi **JSON belgeleri** olarak içine atıyorsun, o da bunları neredeyse anında aranabilir hale getiriyor. Kullanım alanları çok geniş:\n\n- **Tam metin arama**: E-ticaret ürün araması, doküman arşivleri, site içi arama\n- **Loglar, metrikler, APM**: Sunucu ve uygulama gözlemlenebilirliği\n- **Güvenlik**: Güvenlik loglarını toplayıp tehdit avı yapmak (SIEM)\n- **Vektör arama ve RAG**: Anlam tabanlı arama, üretken AI uygulamalarına doğru bağlamı bulup vermek\n\nVeri **REST API** ile ekleniyor (çoklu belge için `_bulk`), **Kibana** üzerinden Discover, veri görünümleri ve panolarla keşfediliyor. Bu bir “yeni proje” değil; on yılı aşkın süredir sektörün omurgalarından biri. Ama bugün yeniden trend listesinde ve bu kez hikâye çoğunlukla **AI** ile ilgili.",
+        "tech": "**Lucene üzerine dağıtık mimari**\n\nElasticsearch, Java ile yazılmış ve **Apache Lucene** arama kütüphanesinin üzerine kurulu. Lucene, metni **ters indeks** (inverted index) yapısında tutar: “Hangi kelime hangi belgelerde geçiyor?” sorusunun cevabı önceden hazırdır, bu yüzden milyarlarca belgede arama milisaniyeler sürer.\n\nElasticsearch'ün kattığı şey **dağıtıklık**:\n\n- Veri **index**'lere, index'ler **shard**'lara bölünür; shard'lar **cluster** içindeki **node**'lara dağıtılır.\n- Her shard'ın **replica**'ları tutulur; bir sunucu düşse de veri kaybolmaz, arama sürer.\n- Sorgu tüm shard'lara paralel gider, sonuçlar birleştirilir — yatay ölçeklenme buradan gelir.\n\n**Neden Java?** Projenin kökeni Lucene'e dayanıyor (o da Java). JVM'in olgun bellek yönetimi, çoklu iş parçacığı ve geniş ekosistemi, yoğun sunucu yükleri için güvenilir bir zemin sağlıyor. Derleme **Gradle** ile yapılıyor (`./gradlew localDistro`).\n\n**Vektör veritabanı yönü**\n\nSon yıllarda Elasticsearch'e **yoğun vektör** alanları ve **yaklaşık en yakın komşu (ANN)** araması eklendi. Bu, iki dünyayı tek sistemde birleştiriyor:\n\n- Klasik anahtar kelime araması (BM25 gibi skorlarla)\n- Anlam tabanlı vektör araması (**embedding**'lerle)\n\nİkisinin birlikte kullanıldığı **hibrit arama**, RAG sistemlerinde tek başına vektör aramasından genellikle daha isabetli sonuç verir: Ürün kodu, hata numarası gibi birebir eşleşmeleri anahtar kelime, “benzer anlamlı” içeriği vektör yakalar.\n\n**Yerel kurulum: start-local**\n\n`curl -fsSL https://elastic.co/start-local | sh` komutu, Docker ile Elasticsearch (9200) ve Kibana'yı (5601) ayağa kaldırıyor; parola ve API anahtarını `.env` dosyasına yazıyor. Bir aylık deneme lisansı dahil, sonra Basic'e dönüyor. README uyarıyor: HTTPS kapalı olduğu için **yalnızca yerel geliştirme** içindir, üretimde kullanılmamalı.",
+        "why": "**Yıldız ivmesinin sebebi** README'de bir duyuru olarak yer almıyor; günde ~240 yıldız, 79k yıldızlı olgun bir proje için yine de dikkat çekici. Bağlama bakınca birkaç güçlü etken öne çıkıyor:\n\n- **RAG ve ajan belleği dalgası:** Bu hafta trend listesinde ajan belleği ve bağlam yönetimi projeleri (Hindsight, context-mode gibi) üst sıralarda. Bu tür sistemlerin arkasında güçlü bir arama/indeksleme katmanı gerekiyor; ekipler “yeni bir vektör veritabanı mı, yoksa zaten elimizde olan Elasticsearch mi?” sorusunu soruyor.\n- **Tek sistemde hibrit arama:** Ayrı bir vektör veritabanı işletmek yerine, log ve aramada zaten kullanılan Elasticsearch'te vektörleri de tutmak operasyonel olarak cazip.\n- **Kolay başlangıç:** `start-local` ile tek komutta deneme imkânı, AI deneyleri yapan geliştiricilerin bariyerini düşürüyor.\n\n**Kitle:**\n\n- Arama ve gözlemlenebilirlik altyapısı kuran platform/DevOps ekipleri\n- RAG ve AI arama uygulaması geliştirenler\n- Güvenlik ekipleri (SIEM)\n- Kurumsal raporlama ve büyük veri ekipleri: ERP gibi sistemlerden gelen işlem kayıtlarını, belgeleri ve logları hızlı aranabilir hale getirmek isteyenler",
+        "evolve": "**Zorluklar:**\n\n- **Operasyonel karmaşıklık:** Shard boyutlandırma, bellek (heap) ayarları, cluster sağlığı… Elasticsearch'ü üretimde iyi işletmek uzmanlık ister. Daha akıllı, kendi kendini ayarlayan varsayılanlar (otomatik shard planlama gibi) en çok istenen iyileştirmelerden.\n- **Kaynak tüketimi:** JVM tabanlı olması bellek ihtiyacını artırıyor; hafif alternatifler (Meilisearch, Typesense, OpenSearch, Postgres + pgvector) küçük projelerde daha cazip olabiliyor.\n- **Lisans geçmişi:** Elastic'in lisans değişiklikleri geçmişte topluluğu böldü ve OpenSearch çatallanmasına (fork) yol açtı. Hangi lisansın neyi kapsadığını netleştiren sade bir anlatım hâlâ kullanıcıların işini kolaylaştırır.\n\n**Fırsatlar:**\n\n- **Ajanlar için doğal arayüz:** Hazır bir MCP sunucusu ve “ajanın index şemasını anlayıp doğru sorgu yazmasını” sağlayan skill paketleri, Elasticsearch'ü ajan ekosisteminde varsayılan bilgi katmanı yapabilir.\n- **Kurumsal veri kaynaklarına bağlayıcılar:** Oracle/ERP veritabanlarından değişiklikleri (CDC) neredeyse anlık indeksleyen hazır bağlayıcılar; “müşteri X'in son 2 yıldaki tüm siparişlerini ve ilgili e-postalarını bul” gibi sorguları tek yerden mümkün kılar.\n- **Daha ucuz vektör depolama:** Vektör sıkıştırma (quantization) ve disk tabanlı indekslerin olgunlaşması, büyük embedding koleksiyonlarının maliyetini düşürür.\n- **Doğal dil ile sorgu:** Kibana içinde “geçen hafta ödeme servisinde hata oranı neden arttı?” sorusunu sorguya çevirip açıklayan bir asistan, gözlemlenebilirlik kullanımını genişletir."
+      },
+      "glossary": [
+        {
+          "term": "Dağıtık sistem",
+          "def": "Tek bir sunucu yerine birden fazla bilgisayara yayılarak çalışan, yük ve veriyi aralarında paylaşan sistem."
+        },
+        {
+          "term": "Tam metin arama",
+          "def": "Belgelerin içeriğindeki kelimeler üzerinden, yazım ve dil özelliklerini de dikkate alarak arama yapma."
+        },
+        {
+          "term": "Vektör veritabanı",
+          "def": "Metin, görsel gibi verilerin sayısal anlam temsillerini (vektörleri) saklayıp “anlamca benzer” olanları hızla bulan veritabanı."
+        },
+        {
+          "term": "Embedding",
+          "def": "Bir metnin ya da görselin anlamını temsil eden sayı dizisi; benzer anlamlı içeriklerin vektörleri birbirine yakın olur."
+        },
+        {
+          "term": "RAG (Retrieval Augmented Generation)",
+          "def": "Dil modelinin cevap üretmeden önce ilgili belgeleri bir arama sisteminden bulup bağlam olarak kullanması."
+        },
+        {
+          "term": "Hibrit arama",
+          "def": "Anahtar kelime araması ile vektör (anlam) aramasının sonuçlarını birleştiren arama yöntemi."
+        },
+        {
+          "term": "ANN (yaklaşık en yakın komşu)",
+          "def": "Milyonlarca vektör içinde en benzerleri, küçük bir isabet kaybı karşılığında çok hızlı bulan arama tekniği."
+        },
+        {
+          "term": "BM25",
+          "def": "Bir kelimenin belgede ne sıklıkta geçtiğine ve ne kadar nadir olduğuna bakarak alaka skoru hesaplayan klasik arama algoritması."
+        },
+        {
+          "term": "Apache Lucene",
+          "def": "Java ile yazılmış, Elasticsearch ve birçok arama motorunun temelini oluşturan açık kaynak arama kütüphanesi."
+        },
+        {
+          "term": "Ters indeks (inverted index)",
+          "def": "Her kelimenin hangi belgelerde geçtiğini önceden listeleyen veri yapısı; hızlı metin aramasının temeli."
+        },
+        {
+          "term": "Index",
+          "def": "Elasticsearch'te benzer belgelerin toplandığı mantıksal koleksiyon; ilişkisel veritabanındaki tabloya benzer."
+        },
+        {
+          "term": "Shard",
+          "def": "Bir index'in daha küçük parçalara bölünmüş hali; farklı sunuculara dağıtılarak paralel işlenir."
+        },
+        {
+          "term": "Replica",
+          "def": "Bir shard'ın yedek kopyası; sunucu arızasında veri kaybını önler ve okuma yükünü paylaşır."
+        },
+        {
+          "term": "Cluster / Node",
+          "def": "Cluster, birlikte çalışan Elasticsearch sunucularının tümü; node ise bu kümenin içindeki tek bir sunucudur."
+        },
+        {
+          "term": "JSON",
+          "def": "Veriyi anahtar-değer çiftleriyle düz metin olarak saklayan yaygın veri formatı."
+        },
+        {
+          "term": "REST API",
+          "def": "Bir hizmetle HTTP istekleri (GET, POST vb.) üzerinden konuşmayı sağlayan standart arayüz tarzı."
+        },
+        {
+          "term": "Kibana",
+          "def": "Elasticsearch'teki verileri keşfetmek, görselleştirmek ve panolar oluşturmak için kullanılan web arayüzü."
+        },
+        {
+          "term": "APM",
+          "def": "Uygulama Performans İzleme; bir uygulamanın yanıt süreleri, hataları ve darboğazlarını izleme."
+        },
+        {
+          "term": "SIEM",
+          "def": "Güvenlik Bilgi ve Olay Yönetimi; farklı kaynaklardan güvenlik loglarını toplayıp tehditleri tespit eden sistem."
+        },
+        {
+          "term": "Gözlemlenebilirlik (observability)",
+          "def": "Bir sistemin iç durumunu loglar, metrikler ve izler (trace) aracılığıyla anlayabilme yeteneği."
+        },
+        {
+          "term": "JVM",
+          "def": "Java Sanal Makinesi; Java programlarını çalıştıran, bellek yönetimini otomatik yapan çalışma ortamı."
+        },
+        {
+          "term": "Heap",
+          "def": "Programın çalışırken nesneleri sakladığı bellek alanı; JVM'de boyutunun doğru ayarlanması performans için kritiktir."
+        },
+        {
+          "term": "Gradle",
+          "def": "Java projelerinde derleme, test ve paketleme işlerini otomatikleştiren araç."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamaları tüm bağımlılıklarıyla birlikte yalıtılmış konteynerlerde çalıştırmayı sağlayan platform."
+        },
+        {
+          "term": "CDC (Change Data Capture)",
+          "def": "Bir veritabanındaki değişiklikleri (ekleme, güncelleme, silme) yakalayıp başka sistemlere anında aktarma tekniği."
+        },
+        {
+          "term": "Quantization",
+          "def": "Vektörlerdeki sayıları daha az bit ile temsil ederek bellek ve depolama ihtiyacını azaltma tekniği."
+        },
+        {
+          "term": "Fork (çatallanma)",
+          "def": "Bir açık kaynak projenin kodunun kopyalanıp ayrı bir proje olarak bağımsız geliştirilmeye başlanması."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI modellerinin dış araçlara ve veri kaynaklarına standart şekilde bağlanmasını sağlayan açık protokol."
+        }
+      ]
+    }
+  ]
+}
