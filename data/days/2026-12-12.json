@@ -1,0 +1,385 @@
+{
+  "date": "2026-12-12",
+  "projects": [
+    {
+      "name": "HelixDB/helix-foundry",
+      "url": "https://github.com/HelixDB/helix-foundry",
+      "stars": "2.5k",
+      "language": "Go",
+      "sections": {
+        "serves": "Helix Foundry, bir şirketin dağınık verisini — veritabanları, SaaS araçları ve dokümanlar — **tek bir ontoloji** altında birleştirip bir **bilgi grafiğine** (knowledge graph) yükleyen açık kaynaklı bir araç. Kendini açıkça **Palantir Foundry**'nin ontoloji yeteneklerine açık kaynak bir alternatif olarak konumluyor.\n\nÇözdüğü problem her kurumsal geliştiricinin tanıdığı bir dert: “Müşteri” kavramı ERP'de bir tablo, CRM'de başka bir kayıt, Slack'te bir konuşma, PDF sözleşmede bir paragraf. Bunları birbirine bağlayan tek bir resim yok; bir soru sormak için beş sisteme ayrı ayrı bakmak gerekiyor.\n\nFoundry bu işi şöyle yapıyor:\n\n- Kaynaklara bağlanıyor (**PostgreSQL, MySQL, SQL Server, Oracle, SAP HANA**, Snowflake, Salesforce, HubSpot, Jira, Notion, PDF'ler…).\n- Bir **yapay zekâ ajanı** bu verinin üzerine bir ontoloji taslağı çıkarıyor: hangi varlık türleri var, aralarında hangi ilişkiler var, kurallar ne.\n- Bir insan bu taslağı inceleyip onaylıyor; onaylanan sürüm **HelixDB**'ye tek bir grafik olarak yükleniyor.\n- Her değer, geldiği **tablo satırına veya doküman alıntısına** kadar izlenebiliyor (provenance).\n\nSonuçta hem insanlar (Explorer ve Analyst ekranlarıyla) hem de yapay zekâ ajanları (**MCP** üzerinden) aynı grafiğe soru sorabiliyor.",
+        "tech": "**Arka uç: Go, ön yüz: Next.js**\n\nBackend bir Go modülü: API, senkronizasyon işçileri (sync workers), ontoloji taslağı, HelixDB'ye yükleme ve soru cevaplama hepsi burada. Go'nun seçilmesi mantıklı — çok sayıda bağlayıcıyı (connector) eşzamanlı çalıştıran, uzun ömürlü arka plan işleri için hafif ve **eşzamanlılık** (concurrency) dostu bir dil. Arayüz ve site ise **Next.js** ile yazılmış ve aynı kökenden çalışan bir API vekili (proxy) içeriyor.\n\n**Depolama: HelixDB**\n\nHedef veritabanı, aynı ekibin geliştirdiği **HelixDB** — grafik ve **vektör** verisini bir arada tutan bir veritabanı. Ontoloji doğası gereği “düğüm + ilişki” yapısında olduğu için ilişkisel tablolar yerine grafik veritabanı seçilmiş. Foundry'nin kendi meta verisi (ayarlar, yükleme geçmişi) ise ayrı bir **MySQL** deposunda tutuluyor.\n\n**Artımlı senkronizasyon**\n\nPostgreSQL ve MySQL için **CDC** (Change Data Capture — değişiklik yakalama) kullanılıyor; yani her seferinde tüm tablo okunmuyor, sadece değişen satırlar alınıyor. Diğer bağlayıcılar da yalnızca değişmiş veriyi okuyor. Büyük ERP tablolarında bu fark hayati.\n\n**Ontoloji ajanı ve insan onayı**\n\nOntoloji sabit bir şemadan değil, bir **LLM ajanından** geliyor: bağlı veriye ve kullanıcının belirttiği hedefe bakıp varlık tiplerini, bağlantıları ve kuralları öneriyor; her önerinin hangi tablodan/dokümandan çıktığını kaydediyor. Kritik tasarım kararı şu: ajan **taslak** üretiyor, insan **onaylıyor** (versiyonlama + “current” sürüme terfi). Dokümanlar arasında çelişkili bir değer çıkarsa yükleme durup insan incelemesini bekliyor.\n\n**Kurulum ve model esnekliği**\n\n- Tümü **Docker Compose** ile ayağa kalkıyor: site, Foundry, ontoloji ajanı ve HelixDB.\n- Model tarafı esnek: Claude, OpenAI, Azure OpenAI, Bedrock, Cohere ya da yerel olarak **Ollama** / LM Studio.\n- Bağlayıcı kimlik bilgileri, bağlayıcı başına ayrı bir anahtarla şifreleniyor.\n- Yerel kurulum tek kullanıcı için; giriş ekranı yok, bu yüzden yalnızca `127.0.0.1` üzerinden açılıyor.",
+        "why": "**Zamanlama: ajanlar “şirket bağlamı” istiyor**\n\n2026'nın büyük sorusu “ajan kodu nasıl yazar?” olmaktan çıkıp “ajan şirketimi nasıl tanır?” sorusuna kaydı. Ajanların her aracı ayrı ayrı araması yavaş ve tutarsız; tek bir grafik üzerinden soru sormak hem daha hızlı hem de cevabın kaynağını gösterebiliyor. Foundry tam bu boşluğa “ontoloji + MCP” ile giriyor.\n\n**Palantir etkisi**\n\nPalantir'in ontoloji yaklaşımı kurumsal dünyada çok konuşuluyor ama kapalı ve pahalı. “Bunun açık kaynak, kendi sunucunda çalışan bir versiyonu” vaadi, özellikle orta ölçekli şirketler ve veri ekipleri için çok çekici.\n\n**Kime hitap ediyor?**\n\n- **Veri mühendisleri ve analistler**: dağınık kaynakları tek bir anlamsal katmanda toplamak isteyenler.\n- **ERP / kurumsal sistem geliştiricileri**: Oracle, SAP HANA ve SQL Server bağlayıcıları doğrudan bu kitleye konuşuyor. Bir IFS veya Oracle tabanlı ERP verisini CRM ve dokümanlarla birleştirip “hangi müşterinin hangi siparişi hangi sözleşmeye bağlı” sorusuna kaynaklı cevap almak, PL/SQL dünyasında çalışan biri için somut bir kullanım senaryosu.\n- **Ajan geliştiricileri**: MCP ile ajanlarına güvenilir bir şirket hafızası vermek isteyenler.\n\nAyrıca 2.500'ü aşkın commit, projenin hafta sonu oyuncağı değil olgun bir ürün olduğunu gösteriyor; bu da güveni artırıyor.",
+        "evolve": "**Çok kullanıcı ve yetkilendirme**\n\nYerel kurulum şu an tek kullanıcılı ve girişsiz. Kurumsal benimseme için **rol tabanlı erişim** (RBAC) ve satır/alan düzeyinde yetki şart: muhasebe verisini herkes görmemeli. Kaynak sistemdeki yetkileri (ör. Oracle'daki rol ve grant'leri) grafiğe taşıyabilmek büyük bir fark yaratır.\n\n**ERP'ye özel hazır ontolojiler**\n\nAjan her seferinde sıfırdan ontoloji çıkarıyor. SAP, Oracle E-Business Suite veya **IFS** gibi yaygın ERP'ler için hazır “başlangıç ontolojileri” (müşteri, sipariş, iş emri, stok…) sunulsa kurulum süresi dramatik kısalır ve hatalı eşleşmeler azalır.\n\n**Ontoloji kalitesinin ölçülmesi**\n\nAjanın ontolojiyi nasıl doğruladığı ve nasıl değerlendirildiği belgelenmemiş. Otomatik testler (ör. “bu yabancı anahtar ilişkisi grafikte var mı?”) ve kalite metrikleri eklenmesi, insan onayının yükünü hafifletir.\n\n**Geri yazma (write-back)**\n\nŞu an akış tek yönlü: kaynaktan grafiğe. Palantir'in güçlü yanlarından biri, ontoloji üzerinden **aksiyon** alabilmek (bir kaydı güncellemek, iş akışı başlatmak). Denetimli bir geri yazma katmanı, Foundry'yi bir “okuma aracından” bir “operasyon platformuna” dönüştürebilir.\n\n**Telemetri ve güven**\n\nAnonim telemetri varsayılan olarak açık. Şirket verisiyle çalışan bir araçta bunun varsayılan olarak kapalı olması, kurumsal güvenlik ekiplerinin onayını kolaylaştırır."
+      },
+      "glossary": [
+        {
+          "term": "Ontoloji",
+          "def": "Bir alandaki kavramların (müşteri, sipariş, ürün gibi), özelliklerinin ve birbirleriyle ilişkilerinin resmî bir tanımı. Verinin “ne anlama geldiğini” anlatan ortak sözlük gibidir."
+        },
+        {
+          "term": "Bilgi grafiği (Knowledge graph)",
+          "def": "Bilgiyi düğümler (varlıklar) ve aralarındaki kenarlar (ilişkiler) şeklinde saklayan veri yapısı. “Ahmet → çalışır → X şirketi” gibi bağlantıları doğal biçimde ifade eder."
+        },
+        {
+          "term": "Grafik veritabanı",
+          "def": "Veriyi tablolar yerine düğüm ve ilişki olarak saklayan veritabanı türü. Çok adımlı ilişki sorgularında (arkadaşın arkadaşı gibi) ilişkisel veritabanlarından daha verimlidir."
+        },
+        {
+          "term": "Vektör",
+          "def": "Bir metnin veya nesnenin anlamını temsil eden sayı dizisi. Anlamca benzer içerikleri bulmak (semantik arama) için kullanılır."
+        },
+        {
+          "term": "Provenance (köken izi)",
+          "def": "Bir verinin nereden geldiğinin kaydı. Burada her değerin hangi tablo satırından veya hangi doküman cümlesinden alındığını gösterir."
+        },
+        {
+          "term": "CDC (Change Data Capture)",
+          "def": "Veritabanında yapılan ekleme, güncelleme ve silmeleri yakalayıp başka sisteme aktarma tekniği. Her seferinde tüm tabloyu okumak yerine sadece değişiklikleri taşır."
+        },
+        {
+          "term": "Bağlayıcı (Connector)",
+          "def": "Bir uygulamanın başka bir sistemden (veritabanı, SaaS aracı) veri okumasını sağlayan hazır entegrasyon modülü."
+        },
+        {
+          "term": "SaaS",
+          "def": "Software as a Service; kurmadan, internet üzerinden abonelikle kullanılan yazılım (Salesforce, Notion, Slack gibi)."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "LLM",
+          "def": "Large Language Model; büyük miktarda metinle eğitilmiş, metin anlayıp üretebilen yapay zekâ modeli (Claude, GPT gibi)."
+        },
+        {
+          "term": "Ajan (Agent)",
+          "def": "Bir hedef doğrultusunda kendi başına adım planlayıp araç kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "Eşzamanlılık (Concurrency)",
+          "def": "Bir programın birden fazla işi aynı anda yürütebilmesi. Go dili bunu “goroutine” adı verilen hafif iş parçacıklarıyla kolaylaştırır."
+        },
+        {
+          "term": "Docker Compose",
+          "def": "Birden fazla Docker konteynerinden oluşan bir uygulamayı tek bir yapılandırma dosyasıyla tanımlayıp tek komutla başlatan araç."
+        },
+        {
+          "term": "Next.js",
+          "def": "React tabanlı, hem sunucu hem tarayıcı tarafında çalışan web uygulamaları geliştirmeye yarayan popüler bir çatı (framework)."
+        },
+        {
+          "term": "Proxy (vekil sunucu)",
+          "def": "İstemci ile asıl sunucu arasında duran, istekleri ileten ara katman."
+        },
+        {
+          "term": "Ollama",
+          "def": "Açık kaynak dil modellerini kendi bilgisayarınızda kolayca indirip çalıştırmayı sağlayan araç."
+        },
+        {
+          "term": "RBAC",
+          "def": "Role-Based Access Control; kullanıcılara doğrudan değil, rollerine (muhasebeci, yönetici vb.) göre yetki veren erişim kontrol modeli."
+        },
+        {
+          "term": "Write-back (geri yazma)",
+          "def": "Analiz veya entegrasyon katmanında yapılan bir değişikliğin kaynak sisteme geri işlenmesi."
+        },
+        {
+          "term": "Telemetri",
+          "def": "Bir yazılımın kullanım ve performans bilgilerini otomatik olarak geliştiricisine göndermesi."
+        }
+      ]
+    },
+    {
+      "name": "genspark-ai/genoffice",
+      "url": "https://github.com/genspark-ai/genoffice",
+      "stars": "14.5k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "GenOffice, macOS, Windows ve Linux için **ücretsiz ve açık kaynaklı bir ofis paketi**: Word (`.docx`), Excel (`.xlsx`) ve PowerPoint (`.pptx`) dosyalarını **yerel formatında** açıp kaydediyor; yanında PDF, Markdown ve HTML editörleri de var. Farkı, her belgenin içine gömülü bir **yapay zekâ ajanı** olması.\n\nÇözdüğü problem iki katmanlı:\n\n- **Ofis tarafı:** LibreOffice gibi açık kaynak alternatifler var ama Office dosyalarını açıp kaydettiğinizde biçim bozulmaları yaşanabiliyor. GenOffice, dosyanın **değişmeyen kısımlarına hiç dokunmadan** kaydetmeyi hedefliyor.\n- **Yapay zekâ tarafı:** Copilot gibi çözümler kapalı ve belirli bir modele bağlı. GenOffice'te kendi API anahtarınızla Claude, OpenAI, Gemini, DeepSeek ya da **yerel bir model** kullanabiliyorsunuz.\n\nÖne çıkan yetenekler:\n\n- Word'de **değişiklik izleme** (tracked changes) ve geri alınabilir yapay zekâ düzenlemeleri.\n- Excel'de canlı formüller, **pivot tablolar**, grafikler — Rust ile yazılmış bir hesap motoruyla.\n- Tek bir istemle (prompt) sunum üretme.\n- PDF'i **bilgisayardan çıkarmadan** Word/Excel/PowerPoint'e dönüştürme.\n- Tüm dosyalar üzerinde yerel tam metin arama ve kaynak gösteren “Ask AI”.\n\nAyrıca bir **komut satırı aracı** (`genoffice`) ve bir **MCP sunucusu** var; yani Claude Code, Codex gibi kodlama ajanları da bu belgeleri doğrudan okuyup düzenleyebiliyor.",
+        "tech": "**Electron + saf TypeScript motorlar**\n\nYedi ayrı **Electron** uygulaması (Docs, Sheets, Slides, PDF, Markdown, HTML ve sekmeli bir kabuk), ortak bir **TypeScript** motor paketi katmanını paylaşıyor. Mantık arayüzden ayrıldığı için aynı motorlar hem masaüstünde hem CLI'da hem de MCP sunucusunda “başsız” (headless) çalışabiliyor. Bu, projenin en akıllıca mimari kararı.\n\n**Bayt koruyan kaydetme modeli**\n\nOffice dosyaları aslında içinde XML dosyaları olan **ZIP arşivleri**. GenOffice kaydederken şöyle davranıyor:\n\n- Orijinal dosya, **hash**'iyle arşivleniyor ve asla değiştirilmiyor.\n- `word/document.xml` bir **blok ağacına** ayrıştırılıyor.\n- Yalnızca değiştirilmiş (“kirli”) bloklar yeniden yazılıp yerine yerleştiriliyor.\n- ZIP yeniden paketlenirken dokunulmayan girdiler **bayt bayt aynen** kopyalanıyor.\n\nBöylece Word'ün kendi bilip GenOffice'in anlamadığı özellikler bile kaybolmuyor.\n\n**Excel için Rust**\n\nTablolar ağır hesaplama istediği için `.xlsx` işi bir **Rust yan süreci** (sidecar) ile yapılıyor; IronCalc ve calamine gibi Rust kütüphaneleri kullanılıyor. Arayüz çekirdeği için açık kaynak **Univer** tercih edilmiş.\n\n**Diğer seçimler**\n\n- Metin editörü: **Tiptap / ProseMirror**.\n- PDF: **PDFium** (WebAssembly üzerinden) ile yerinde metin düzenleme, pdf.js ile görüntüleme.\n- Yazı tipi şekillendirme: **HarfBuzz** (WASM).\n- Arama: yerel **SQLite** tam metin indeksi (Çince/Japonca/Korece uyumlu).\n- Eski formatlar (`.doc`, `.xls`, `.hwp`, OpenDocument) açılırken OOXML kopyasına çevriliyor, kaynak formatta geri kaydedilmiyor.\n\n**Lisans:** Büyük kısmı **Apache-2.0**; `ee/` klasörü ayrı bir kurumsal lisansla geliyor (open-core modeli).",
+        "why": "**Ajanlar belgeye dokunmak istiyor**\n\nKodlama ajanları kod yazmakta artık iyi; ama şirket işinin büyük kısmı hâlâ Word, Excel ve PowerPoint'te dönüyor. Bir ajanın “bu Excel'deki pivotu güncelle, raporu Word'e dök, sunumu hazırla” diyebilmesi için bu dosyaları **bozmadan** düzenleyebilen bir motora ihtiyaç var. GenOffice'in CLI + MCP + skill üçlüsü tam bu ihtiyaca cevap veriyor; repo konularında claude-code, codex, cursor etiketlerinin olması tesadüf değil.\n\n**Genspark markası**\n\nGenspark, yapay zekâ destekli arama ve “süper ajan” ürünleriyle tanınan bir şirket. Kurumsal bir oyuncunun tam bir ofis paketini açık kaynak olarak yayınlaması büyük ses getirdi.\n\n**Gizlilik**\n\nBelge düzenleme ve dönüştürme tamamen yerelde; yalnızca yapay zekâ çağrıları dışarı çıkıyor. Kendi API anahtarınızı ya da yerel modelinizi kullanabilmeniz, verisini buluta göndermek istemeyen şirketler için önemli bir argüman.\n\n**Kime hitap ediyor?**\n\n- Microsoft 365 lisansına alternatif arayan bireyler ve küçük ekipler.\n- Rapor, teklif, sunum üretimini otomatikleştirmek isteyen geliştiriciler.\n- ERP'den çekilen veriyi otomatik Excel/Word raporlarına dönüştüren iş akışları kuranlar — `genoffice create`/`convert` komutları burada doğrudan işe yarar.",
+        "evolve": "**İş birliği**\n\nŞu an tek kullanıcılı bir masaüstü paketi. Google Docs tarzı **gerçek zamanlı ortak düzenleme** olmadan kurumsal ekiplerin Microsoft 365'ten geçmesi zor. Univer ve ProseMirror'ın ortak düzenleme altyapıları bu yolu açabilir.\n\n**Uyumluluk test seti**\n\n“Bayt koruyan kaydetme” iddiası güçlü ama kanıt ister. Binlerce gerçek dünya Office dosyasıyla yapılan, herkese açık bir **uyumluluk test seti** ve sonuç tablosu güveni ciddi artırır.\n\n**Makro ve veri bağlantıları**\n\nKurumsal Excel dosyalarının önemli kısmı **VBA makroları**, harici veri bağlantıları ve Power Query içeriyor. Bunların en azından korunması, ideali çalıştırılabilmesi kurumsal benimsemenin anahtarı.\n\n**Veritabanından doğrudan rapor**\n\nCLI'a bir SQL kaynağından (Oracle, PostgreSQL) veri çekip şablona dolduran bir komut eklenmesi, ERP raporlama iş akışları için çok değerli olur.\n\n**Open-core dengesi ve telemetri**\n\nResmî derlemelerde analitik varsayılan olarak açık ve `ee/` klasörü ayrı lisanslı. Topluluğun güvenini korumak için hangi özelliklerin ücretli tarafta kalacağının net bir yol haritasıyla duyurulması gerekecek."
+      },
+      "glossary": [
+        {
+          "term": "Electron",
+          "def": "Web teknolojileri (HTML, CSS, JavaScript) ile masaüstü uygulaması yazmayı sağlayan çatı. İçinde bir Chromium tarayıcı motoru taşır."
+        },
+        {
+          "term": "TypeScript",
+          "def": "JavaScript'e tip denetimi ekleyen programlama dili. Büyük projelerde hataları kod çalışmadan önce yakalamaya yardımcı olur."
+        },
+        {
+          "term": "Rust",
+          "def": "Hız ve bellek güvenliğini bir arada sunan, sistem programlamada popüler bir dil."
+        },
+        {
+          "term": "Sidecar (yan süreç)",
+          "def": "Ana uygulamanın yanında ayrı bir program olarak çalışan ve belirli bir işi (burada Excel hesaplamalarını) üstlenen yardımcı süreç."
+        },
+        {
+          "term": "Headless (başsız)",
+          "def": "Grafik arayüz olmadan, komut satırından veya başka programlar tarafından çalıştırılan yazılım modu."
+        },
+        {
+          "term": "OOXML",
+          "def": "Office Open XML; .docx, .xlsx ve .pptx dosyalarının standardı. Bu dosyalar aslında XML belgeleri içeren ZIP arşivleridir."
+        },
+        {
+          "term": "XML",
+          "def": "Veriyi etiketlerle yapılandırılmış biçimde saklayan metin tabanlı format."
+        },
+        {
+          "term": "Hash",
+          "def": "Bir veriden üretilen sabit uzunlukta, benzersize yakın parmak izi. Dosyanın değişip değişmediğini anlamak için kullanılır."
+        },
+        {
+          "term": "Blok ağacı",
+          "def": "Bir belgenin paragraf, tablo, başlık gibi parçalara ayrılıp iç içe bir hiyerarşi olarak temsil edilmesi."
+        },
+        {
+          "term": "Pivot tablo",
+          "def": "Büyük bir veri tablosunu gruplayıp özetleyen (toplam, ortalama vb.) Excel özelliği."
+        },
+        {
+          "term": "Tracked changes (değişiklik izleme)",
+          "def": "Belgede yapılan her eklemenin ve silmenin kim tarafından yapıldığıyla birlikte işaretlenmesi; değişiklikler tek tek kabul veya reddedilebilir."
+        },
+        {
+          "term": "WebAssembly (WASM)",
+          "def": "C, C++ veya Rust gibi dillerde yazılmış kodun tarayıcıda ve benzeri ortamlarda neredeyse yerel hızda çalışmasını sağlayan ikili format."
+        },
+        {
+          "term": "PDFium",
+          "def": "Google'ın Chrome'da kullandığı açık kaynak PDF görüntüleme ve işleme kütüphanesi."
+        },
+        {
+          "term": "ProseMirror / Tiptap",
+          "def": "Web tabanlı zengin metin editörleri yazmak için kullanılan kütüphaneler; Tiptap, ProseMirror'ın üzerine kurulu daha kolay bir katmandır."
+        },
+        {
+          "term": "SQLite",
+          "def": "Sunucu gerektirmeyen, tek bir dosyada çalışan hafif ilişkisel veritabanı."
+        },
+        {
+          "term": "Tam metin arama (Full-text search)",
+          "def": "Dosya adlarıyla sınırlı kalmayıp belge içeriğindeki kelimeler üzerinde hızlı arama yapmayı sağlayan indeksleme yöntemi."
+        },
+        {
+          "term": "Reranking (yeniden sıralama)",
+          "def": "Bir aramanın ilk sonuçlarını daha akıllı bir modelle tekrar puanlayıp alaka düzeyine göre yeniden dizme işlemi."
+        },
+        {
+          "term": "CLI",
+          "def": "Command Line Interface; programı terminalden komutlarla kullanma arayüzü."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "API anahtarı",
+          "def": "Bir servise programatik erişim için kullanılan gizli kimlik bilgisi."
+        },
+        {
+          "term": "Open-core",
+          "def": "Ürünün çekirdeğinin açık kaynak, bazı gelişmiş (genelde kurumsal) özelliklerin ise ücretli/kapalı lisansla sunulduğu iş modeli."
+        },
+        {
+          "term": "VBA makrosu",
+          "def": "Office uygulamalarında işleri otomatikleştirmek için Visual Basic for Applications diliyle yazılan küçük programlar."
+        },
+        {
+          "term": "Power Query",
+          "def": "Excel'de farklı kaynaklardan veri çekip dönüştürmeye yarayan araç."
+        }
+      ]
+    },
+    {
+      "name": "google-research/harness2",
+      "url": "https://github.com/google-research/harness2",
+      "stars": "28.1k",
+      "language": "Python",
+      "sections": {
+        "serves": "Harness², Google Research'ün yayımladığı, **yapay zekâ ajanlarının “koşum takımını” (harness) kendi kendine iyileştiren** bir araştırma çerçevesi. arXiv'deki *Harness²: Recursive Agent Harnessing for an Open World* makalesinin resmî kodu.\n\nÖnce kavram: Bir ajanın başarısı yalnızca modele bağlı değil; modelin etrafındaki sistem — **sistem istemi**, araç açıklamaları, bellek, alt ajanlar, beceriler (skills), betikler, korkuluklar (guardrails) — en az model kadar belirleyici. Buna **harness** deniyor. “Harnessing” de model ağırlıklarına dokunmadan bu sistemi optimize etmek demek.\n\nÇözdüğü problem: Ajanlar gerçek dünyada, harness'larının **tasarlanmadığı** görevlerle karşılaşıyor. Her yeni görev türü için birinin oturup istemleri, araçları elle ayarlaması gerekiyor. Harness² bunu otomatikleştiriyor:\n\n- **Görev düzeyinde:** Aynı görev üzerinde harness'a farklı düzenlemeler öneriyor, her birini deniyor, davranış farklarına bakarak en iyi harness'ı birleştiriyor — hem de **doğru cevabı bilmeden**.\n- **İyileştirme düzeyinde:** Her görevden çıkan dersleri kalıcı bir “iyileştirme harness'ında” biriktiriyor; böylece sistem zamanla **nasıl iyileştireceğini de** öğreniyor.\n\nYani adındaki kare (²) tam olarak bu: harness'ı iyileştiren harness.",
+        "tech": "**Propose–Probe–Compose döngüsü**\n\nGörev düzeyindeki özyinelemenin kalbi bu üç adımlı **karşıtlamalı** (contrastive) süreç:\n\n- **Propose (öner):** Bir harness editörü, hem genel (“değişmez”) hem de alana özgü düzenlemeler öneriyor.\n- **Probe (yokla):** Her aday düzenleme aynı görev üzerinde gerçekten çalıştırılıyor.\n- **Compose (birleştir):** Bir birleştirici, adayların davranışları arasındaki farklardan yola çıkıp nihai harness'ı oluşturuyor.\n\nBurada kilit fikir, **doğruluk etiketi** (ground truth) olmadan çalışabilmek: sistem “doğru cevap bu” bilgisine değil, farklı harness'ların aynı görevde nasıl farklı davrandığına bakıyor. Gerçek dünyada çoğu görevin cevap anahtarı olmadığı için bu kritik.\n\n**Düzenlenebilir sekiz bileşen**\n\nSistem istemi, korkuluklar, bellek, araç rehberi, alt ajanlar, beceriler, betikler ve eklentiler. Harness'ı bu kadar ayrıntılı parçalara bölmek, iyileştirmeyi hedefli ve açıklanabilir yapıyor.\n\n**Yürütücü (executor) olarak mevcut ajanlar**\n\nHarness² kendi ajanını yazmıyor; ajan olarak **OpenCode** (varsayılan) ya da **Codex** kullanıyor. Bu, yöntemin belirli bir ajana bağlı olmadığını gösteriyor.\n\n**Altyapı**\n\n- **Python 3.12**, paket yönetimi **uv** ile.\n- Modellere **Vertex AI** üzerinden erişim; Node.js 20+ ve Google Cloud CLI gerekiyor.\n- Değerlendirme için üç benchmark: **JobBench** (profesyonel işler), **LAB** (hukuk işleri), **WorkBuddy-Bench** (ofis, web, kod).\n- Paralel ve sıralı mod, kaldığı yerden devam edebilen çalıştırmalar, model çağrısı yapmadan görev seçimini önizleyen `--dry-run`.\n\n**Güvenlik notu:** Yürütücünün ağ erişimi sınırsız ve Codex korumalı alanı (sandbox) kapalı çalışıyor; README, ajanın internetten benchmark cevaplarına ulaşmasını engellemek için ağ kısıtlaması kurmayı öneriyor.",
+        "why": "**“Harness engineering” 2026'nın konusu**\n\nModeller birbirine yaklaştıkça fark, modelin etrafındaki sistemde açılıyor. Claude Code, Codex, OpenCode gibi araçların başarısı büyük ölçüde iyi tasarlanmış harness'lardan geliyor ve geliştiriciler skill dosyalarıyla, AGENTS.md'lerle sürekli bu katmanı elle ayarlıyor. Harness² bu elle yapılan işin **otomatikleştirilebileceğini** gösteren ilk ciddi akademik çalışmalardan biri.\n\n**Somut sonuçlar**\n\nMakale, tek bir Harness² adımının GLM-5 ve Gemini 3.5 Flash'ı temel harness'larına göre üç benchmark'ta da iyileştirdiğini bildiriyor: WorkBuddy-Bench'te **11,5 puana**, LAB'de kısmi geçiş oranında **11,8 puana** kadar artış. Model eğitmeden, yalnızca harness'ı değiştirerek elde edilen bu kazançlar dikkat çekici.\n\n**Google Research imzası**\n\nGoogle Research'ten gelmesi ve kodun makaleyle birlikte açık yayımlanması, hem akademik hem de endüstriyel kitleden büyük ilgi gördü.\n\n**Kime hitap ediyor?**\n\n- Ajan ürünleri geliştiren ekipler: kendi ajanlarının istem ve araç yapılandırmasını otomatik iyileştirmek isteyenler.\n- Yapay zekâ araştırmacıları: “öz-iyileşen ajanlar” alanında çalışanlar.\n- Skill / AGENTS.md yazan ileri düzey kullanıcılar: hangi düzenlemenin gerçekten işe yaradığını sistematik ölçmek isteyenler.",
+        "evolve": "**Maliyet ve verimlilik**\n\nHer görev için birden fazla aday harness'ı gerçekten çalıştırmak pahalı; README de küçük başlamayı öneriyor. Hangi düzenlemelerin denemeye değer olduğunu önceden tahmin eden ucuz bir filtre ya da daha küçük bir “vekil model” ile ön eleme, yöntemi üretim ortamına taşınabilir kılar.\n\n**Gerçek ürünlere entegrasyon**\n\nŞu an bir araştırma çerçevesi. Öğrenilen dersleri doğrudan bir **skill dosyası** veya **AGENTS.md** olarak dışa aktaran bir köprü, Claude Code veya Codex kullanıcılarının sonuçlardan günlük işte yararlanmasını sağlar.\n\n**Daha fazla yürütücü ve model**\n\nVertex AI ve iki yürütücüyle sınırlı. Farklı sağlayıcıları ve yerel modelleri destekleyen bir soyutlama katmanı topluluk katkısını hızlandırır.\n\n**Kurumsal alanlar**\n\nJobBench ve LAB gibi profesyonel görev setleri güzel bir başlangıç. ERP raporlama, SQL/PL-SQL kod üretimi veya veritabanı yönetimi gibi alanlar için benchmark'lar eklenmesi, yöntemin kurumsal yazılım dünyasındaki değerini ölçmeyi mümkün kılar.\n\n**Güvenlik**\n\nKorumalı alanı kapalı ve sınırsız ağ erişimli ajan çalıştırmak riskli. Varsayılan olarak izole bir sandbox ile gelmesi hem güvenliği hem de değerlendirme sonuçlarının güvenilirliğini artırır."
+      },
+      "glossary": [
+        {
+          "term": "Harness (koşum takımı)",
+          "def": "Bir yapay zekâ modelinin etrafındaki tüm sistem: istemler, araçlar, bellek, alt ajanlar, kurallar. Modeli bir ajana dönüştüren katmandır."
+        },
+        {
+          "term": "Harnessing",
+          "def": "Model ağırlıklarını değiştirmeden, yalnızca modelin etrafındaki sistemi (harness) iyileştirerek performansı artırma yaklaşımı."
+        },
+        {
+          "term": "Özyineleme (Recursion)",
+          "def": "Bir sürecin kendini tekrar tekrar uygulaması. Burada harness'ı iyileştiren sürecin kendisinin de iyileştirilmesi anlamında kullanılıyor."
+        },
+        {
+          "term": "Sistem istemi (System prompt)",
+          "def": "Yapay zekâ modeline her konuşmanın başında verilen, rolünü ve kurallarını belirleyen talimat metni."
+        },
+        {
+          "term": "Guardrails (korkuluklar)",
+          "def": "Ajanın zararlı veya istenmeyen davranışlarını engellemek için konulan kurallar ve kontroller."
+        },
+        {
+          "term": "Alt ajan (Subagent)",
+          "def": "Ana ajanın belirli bir alt görevi devrettiği, kendi bağlamıyla çalışan ikincil ajan."
+        },
+        {
+          "term": "Skill (beceri)",
+          "def": "Bir ajana belirli bir işi nasıl yapacağını anlatan, gerektiğinde yüklenen talimat ve betik paketi."
+        },
+        {
+          "term": "Ground truth (doğruluk etiketi)",
+          "def": "Bir görevin bilinen doğru cevabı. Modelin başarısını ölçmek için referans olarak kullanılır."
+        },
+        {
+          "term": "Contrastive (karşıtlamalı)",
+          "def": "Farklı seçeneklerin sonuçlarını birbiriyle kıyaslayarak öğrenme yaklaşımı."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Farklı sistemlerin performansını karşılaştırmak için kullanılan standart test seti."
+        },
+        {
+          "term": "Model ağırlıkları",
+          "def": "Bir yapay zekâ modelinin eğitim sırasında öğrendiği, davranışını belirleyen milyarlarca sayısal parametre."
+        },
+        {
+          "term": "Executor (yürütücü)",
+          "def": "Görevleri fiilen çalıştıran ajan programı; burada OpenCode veya Codex."
+        },
+        {
+          "term": "Vertex AI",
+          "def": "Google Cloud'un yapay zekâ modellerine erişim ve model geliştirme platformu."
+        },
+        {
+          "term": "uv",
+          "def": "Python için çok hızlı, Rust ile yazılmış paket ve sanal ortam yöneticisi."
+        },
+        {
+          "term": "Sandbox (korumalı alan)",
+          "def": "Bir programın sistemin geri kalanına zarar veremeyeceği şekilde izole edilmiş çalışma ortamı."
+        },
+        {
+          "term": "Dry-run",
+          "def": "Bir işlemin gerçekte yapılmadan, ne yapacağının önizlemesinin gösterildiği deneme modu."
+        },
+        {
+          "term": "arXiv",
+          "def": "Bilimsel makalelerin hakem sürecinden önce ücretsiz yayımlandığı açık erişimli arşiv."
+        },
+        {
+          "term": "AGENTS.md",
+          "def": "Bir kod deposunda yapay zekâ ajanlarına proje kurallarını ve çalışma talimatlarını anlatan Markdown dosyası."
+        }
+      ]
+    },
+    {
+      "name": "usemoss/moss",
+      "url": "https://github.com/usemoss/moss",
+      "stars": "4.6k",
+      "language": "Python",
+      "sections": {
+        "serves": "Moss, **düşük gecikmeli** bir LLM çıkarım (inference) servisi — ve en önemli farkı, **arama/getirme (retrieval) özelliğinin doğrudan içinde** olması. Bu repo servisin kendisini değil; Python, TypeScript, Go, Swift, Elixir, C ve Android için **SDK**'ları, örnekleri ve entegrasyonları barındırıyor.\n\nÇözdüğü problem özellikle **sesli asistanlarda** acı verici: Bir kullanıcı telefonda soru sorduğunda ajanın (1) bilgi tabanında arama yapması, (2) sonuçları isteme eklemesi, (3) modele göndermesi, (4) cevabı beklemesi gerekiyor. Her adım ayrı bir servis ve ayrı bir ağ gecikmesi demek. Sesli konuşmada birkaç yüz milisaniyelik gecikme bile doğal olmayan sessizliklere yol açıyor.\n\nMoss'un yaklaşımı:\n\n- İstekte bir **Moss indeksinin** adını veriyorsunuz; ağ geçidi (gateway) modelden önce bu indekste arama yapıp sonuçları isteme kendisi ekliyor.\n- Model (`moss/fastlane-1`) aramanın yapıldığı **aynı makinelerde** çalışıyor; aradaki ağ gidiş-dönüşleri ortadan kalkıyor.\n- API, **OpenAI uyumlu**: mevcut OpenAI istemcinizde sadece adresi ve anahtarı değiştirmeniz yetiyor.\n\nAyrıca bir ajanı bulut tarayıcıda çalıştıran bir görev uç noktası (`/v1/tasks`) da sunuluyor.",
+        "tech": "**Mimari: aramayı modelin yanına taşımak**\n\nKlasik **RAG** (Retrieval-Augmented Generation) mimarisinde vektör veritabanı, gömme (embedding) servisi ve LLM ayrı yerlerde durur; her biri arasında ağ trafiği olur. Moss bu zinciri tek bir ağ geçidinde topluyor:\n\n- İstemci, Moss SDK'sı veya OpenAI istemcisiyle istek atıyor.\n- Moss, istekte adı geçen indekslerde arama yapıp sonuçları isteme ekliyor.\n- Model ya cevap veriyor ya da kullanıcının tanımladığı **araçları çağırıyor** (tool calling).\n\nModel ile aramanın aynı donanımda “**birlikte konumlanması**” (co-location), gecikmeyi düşürmenin ana yolu.\n\n**İstemci tarafında da arama**\n\nSDK'lar indeksleri sunucuya gitmeden **kullanıcının kendi süreci içinde** de arayabiliyor. Bu, mobil veya uç cihazlarda (edge) internet gecikmesini tamamen ortadan kaldırmak için kullanılabiliyor; C kütüphanesi (`libmoss`), iOS xcframework ve Android AAR paketleri bu yüzden var.\n\n**API tasarımı**\n\nUç nokta, OpenAI'nin yeni **Responses API** biçimini (`output`, `output_text`, `usage`) izliyor. **Akış** (streaming) destekleniyor; ses uygulamalarında ilk kelimenin hızlı gelmesi kritik.\n\n**Ekosistem entegrasyonları**\n\nVercel AI SDK, LangChain, OpenAI Agents SDK ve ses ajanı platformları **LiveKit, Pipecat, Vapi, ElevenLabs, Retell** için hazır örnekler var. Bu, hedef kitlenin açıkça **sesli ajan** geliştiricileri olduğunu gösteriyor.\n\n**Lisans karmaşası**\n\nRepo'nun çoğu **BSD-2-Clause**, ama `sdks/` altındaki Swift, JS, Python, Elixir SDK'ları ve derlenmiş ikili dosyalar **PolyForm Shield** lisanslı — rakip bir ürün yapmayı yasaklayan, “kaynağı görünür” ama klasik anlamda açık kaynak olmayan bir lisans.",
+        "why": "**Sesli ajanlar patlıyor**\n\nTelefon resepsiyonu, randevu alma, müşteri desteği gibi alanlarda sesli yapay zekâ ajanları hızla yaygınlaşıyor. Bu dünyada en kritik metrik **ilk token'a kadar geçen süre** (TTFT). Moss doğrudan bu metriğe oynuyor.\n\n**Benchmark iddiası**\n\nRepo, Bluejay Labs'ın telefon resepsiyonu senaryolarını (sağlık, hukuk, müşteri desteği) ölçen **CALLM** sıralamasında `fastlane-1`'in 31 model arasında **birinci** olduğunu söylüyor: pass^5 skorunda %64,5 ve medyan TTFT **242 ms**. Karşılaştırma için tabloda Claude Haiku 5.5'in TTFT'si 1,06 sn olarak veriliyor. Bunlar firmanın aktardığı, tek bir benchmark'a dayanan rakamlar; yine de “hem hızlı hem güvenilir” mesajı ilgi çekti.\n\n**Düşük geçiş maliyeti**\n\nOpenAI uyumluluğu sayesinde denemek birkaç dakika sürüyor: base URL'yi değiştir, anahtarı ver, çalışıyor. Bu da hızlı yıldız ivmesini açıklıyor.\n\n**Kime hitap ediyor?**\n\n- Sesli asistan ve çağrı merkezi otomasyonu geliştirenler.\n- Gerçek zamanlı web uygulamalarında hızlı, bilgi tabanına dayalı cevap isteyenler.\n- RAG altyapısını (vektör DB + embedding + LLM) ayrı ayrı yönetmekten yorulan ekipler.",
+        "evolve": "**Kendi sunucunda çalıştırma**\n\nAğ geçidi ve modeller bu repoda değil; servis yalnızca bulutta. Verisini dışarı çıkaramayan sektörler (sağlık, finans, kamu) için **şirket içi (on-premise)** veya kendi bulut hesabında çalışan bir sürüm büyük bir pazar açar.\n\n**Lisans netliği**\n\nBSD ve PolyForm Shield'ın aynı repoda karışması kafa karıştırıcı. Hangi parçanın hangi koşulla kullanılabileceğini anlatan sade bir tablo, kurumsal hukuk ekiplerinin onayını kolaylaştırır.\n\n**Bağımsız doğrulama**\n\nBenchmark sonuçları tek bir sıralamaya ve tek bir çalıştırmaya dayanıyor. Farklı dillerde (Türkçe dahil) ve farklı alanlarda bağımsız testler, iddiaların genellenebilirliğini gösterir.\n\n**Kurumsal veri kaynaklarından indeks**\n\nİndeksleri doğrudan bir veritabanından (Oracle, PostgreSQL) veya ERP'den **artımlı** olarak besleyen bağlayıcılar eklenmesi, örneğin bir çağrı merkezi ajanının canlı sipariş ve stok bilgisine göre cevap vermesini sağlar.\n\n**Model seçimi**\n\nŞu an öne çıkan model kendi `fastlane-1`'i. Aynı düşük gecikmeli arama katmanının üzerine farklı açık modelleri takabilme seçeneği, kilitlenme (vendor lock-in) endişesini azaltır."
+      },
+      "glossary": [
+        {
+          "term": "Çıkarım (Inference)",
+          "def": "Eğitilmiş bir yapay zekâ modelinin yeni bir girdiye cevap üretmesi işlemi."
+        },
+        {
+          "term": "Gecikme (Latency)",
+          "def": "Bir isteğin gönderilmesiyle cevabın gelmeye başlaması arasında geçen süre."
+        },
+        {
+          "term": "TTFT (Time To First Token)",
+          "def": "Modelin cevabının ilk parçasının (token) kullanıcıya ulaşması için geçen süre; sesli uygulamalarda en kritik hız ölçüsüdür."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parça; genellikle bir kelime veya kelimenin bir bölümü."
+        },
+        {
+          "term": "Retrieval (getirme)",
+          "def": "Bir soruya cevap vermeden önce bilgi tabanından ilgili belgeleri veya parçaları bulup çıkarma işlemi."
+        },
+        {
+          "term": "RAG (Retrieval-Augmented Generation)",
+          "def": "Modelin, cevap üretmeden önce bir bilgi kaynağından ilgili içerik getirip bunu isteme ekleyerek daha doğru ve güncel cevap vermesini sağlayan yöntem."
+        },
+        {
+          "term": "İndeks",
+          "def": "Aramayı hızlandırmak için verinin önceden düzenlenip saklandığı yapı; kitabın sonundaki dizin gibi düşünülebilir."
+        },
+        {
+          "term": "Embedding (gömme)",
+          "def": "Bir metni anlamını temsil eden sayı vektörüne çevirme işlemi; anlamsal arama bunun üzerine kurulur."
+        },
+        {
+          "term": "Gateway (ağ geçidi)",
+          "def": "İstemcilerden gelen istekleri karşılayıp arkadaki servislere yönlendiren ve ara işlemler yapan giriş noktası."
+        },
+        {
+          "term": "Co-location (birlikte konumlanma)",
+          "def": "Birbiriyle sık konuşan servislerin aynı makinede veya aynı veri merkezinde çalıştırılarak ağ gecikmesinin azaltılması."
+        },
+        {
+          "term": "SDK",
+          "def": "Software Development Kit; bir servisi belirli bir programlama dilinden kolayca kullanmayı sağlayan hazır kütüphane paketi."
+        },
+        {
+          "term": "OpenAI uyumlu API",
+          "def": "OpenAI'nin istek/cevap biçimini taklit eden API; OpenAI için yazılmış kodun sadece adres değiştirilerek başka servise yönlendirilmesini sağlar."
+        },
+        {
+          "term": "Responses API",
+          "def": "OpenAI'nin metin üretimi, araç çağırma ve çok adımlı etkileşimleri tek bir uç noktada toplayan yeni API biçimi."
+        },
+        {
+          "term": "Streaming (akış)",
+          "def": "Cevabın tamamı hazır olmadan, üretildikçe parça parça gönderilmesi."
+        },
+        {
+          "term": "Tool calling (araç çağırma)",
+          "def": "Modelin cevap yerine, geliştiricinin tanımladığı bir fonksiyonu (ör. veritabanı sorgusu) belirli parametrelerle çağırmayı istemesi."
+        },
+        {
+          "term": "Edge (uç cihaz)",
+          "def": "Merkezi bulut yerine kullanıcıya yakın cihazlarda (telefon, IoT cihazı) yapılan hesaplama."
+        },
+        {
+          "term": "pass^5 / pass@1",
+          "def": "Benchmark metrikleri: pass@1 tek denemede başarı oranını, pass^5 aynı görevin beş denemesinin hepsinde başarılı olma oranını (tutarlılığı) ölçer."
+        },
+        {
+          "term": "PolyForm Shield",
+          "def": "Kaynak kodun görülüp kullanılmasına izin veren ama lisans sahibiyle rekabet eden ürün yapılmasını yasaklayan lisans; klasik açık kaynak tanımına uymaz."
+        },
+        {
+          "term": "BSD-2-Clause",
+          "def": "Çok az koşulla (telif bildiriminin korunması) ticari kullanım dahil her türlü kullanıma izin veren açık kaynak lisansı."
+        },
+        {
+          "term": "On-premise (şirket içi)",
+          "def": "Yazılımın bulut sağlayıcı yerine şirketin kendi sunucularında çalıştırılması."
+        },
+        {
+          "term": "Vendor lock-in (sağlayıcıya bağımlılık)",
+          "def": "Bir sağlayıcının ürününe o kadar bağımlı hale gelmek ki başka bir sağlayıcıya geçmenin çok maliyetli olması."
+        }
+      ]
+    }
+  ]
+}
