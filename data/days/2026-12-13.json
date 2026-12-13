@@ -1,0 +1,385 @@
+{
+  "date": "2026-12-13",
+  "projects": [
+    {
+      "name": "microsoft/TokenEconomizer",
+      "url": "https://github.com/microsoft/TokenEconomizer",
+      "stars": "9.0k",
+      "language": "Python",
+      "sections": {
+        "serves": "TokenEconomizer, Microsoft'un yayımladığı ve **kodlama ajanlarının (Claude Code, Codex, Copilot CLI, Pi…) harcadığı token'ı, yani parayı azaltan** bir eklenti. Sloganı: **“Kodlama ajanları için deneyimden öğrenen, kara kutu maliyet kontrolü.”**\n\nÇıkış noktası çok tanıdık bir israf: Aynı ajanı her gün aynı repoda çalıştırıyorsun ve ajan her oturumda aynı şeyleri baştan keşfediyor.\n\n- “Testler `pytest` ile değil `python -m pytest` ile çalışıyor” bilgisini her seferinde deneme-yanılmayla yeniden öğreniyor.\n- Hiç kullanmadığı onlarca aracın (tool) tanımını her istekte modele gönderiyor.\n- Bazen aynı hatalı döngüye girip turlarca dönüyor.\n\nTokenEconomizer bunları **modele, ağırlıklara ya da ajanın koduna dokunmadan** — yani ajanı bir “kara kutu” olarak kabul ederek — çözmeye çalışıyor. Ajanın zaten okuduğu yerlerden (oturum kayıtları, ayar dosyaları, hook'lar) besleniyor ve geçmiş oturumlardan **öğrendiklerini sonraki oturumlara** taşıyor.\n\nMicrosoft'un kendi ölçümüne göre 277 SWE-Bench görevinde ortalama maliyet **%18–31** düşmüş, başarı oranı ise beş kombinasyonun dördünde hafifçe **artmış**.",
+        "tech": "**Üç mekanizma, tek felsefe: “Sadece tekrar eden kanıta göre davran, her şey geri alınabilir olsun.”**\n\n- **Micro-skills (mikro beceriler):** Repoya özgü küçük gerçekleri öğreniyor (“önce şu build adımı çalışmalı” gibi). Bunlar tekrarlanan hatalardan ve her 3 oturumda bir son oturumları gözden geçiren bir modelden geliyor. Bir bilgi ancak **üç oturumda doğrulanınca** oturum başında ajana enjekte ediliyor; sonraki oturumlar onu yalanlarsa siliniyor. Varsayılan olarak kapalı — temkinli bir tercih.\n- **Tool pruning (araç budama):** 10 istek ve en az 2 oturum boyunca (ya da herhangi uzunlukta 5 oturum boyunca) hiç kullanılmayan araçlar, ajanın **kendi ayar dosyası üzerinden** devre dışı bırakılıyor. Böylece her istekte gönderilen araç tanımları küçülüyor. Tek komutla geri getirilebiliyor.\n- **Loop guard (döngü bekçisi):** Bir “hakem model” (judge) turun takılıp takılmadığına bakıyor; güveni **0,7**'yi geçerse ajana tek seferlik kısa bir yön değiştirme notu düşüyor. Turu asla kendisi durdurmuyor, kullanıcıya nasıl keseceğini söylüyor.\n\n**Teknik tercihler:**\n\n- Çekirdek **Python 3.10+ ve yalnızca standart kütüphane** — hiçbir bağımlılık yok, bu da kurumsal ortamlarda kurulumu kolaylaştırıyor.\n- Ajan başına **adapter**'lar var: Claude Code ve Codex için plugin manifesti + hook'lar, Pi ve opencode için TypeScript uzantıları, Hermes için eklenti.\n- Maliyet hesabı **önbellek (cache) fiyatlandırmasıyla** yapılıyor — çünkü prompt'a bir şey eklemek önbelleği bozup maliyeti artırabilir; araç bunu da hesaba katıyor. Kendi yaptığı model çağrıları da raporlanan maliyete dahil.\n- Öğrenilen her şey yerelde, `~/.tokeneconomizer` klasöründe duruyor; ayrı bir API anahtarı istemiyor, ajanın oturum açmış hesabını kullanıyor.",
+        "why": "**Zamanlama kusursuz:** 2026'nın sonunda kodlama ajanları artık deneme oyuncağı değil, ekiplerin günlük aracı. Bununla birlikte **fatura** da ciddi bir konu haline geldi. Geçen hafta trend olan context-mode (bağlam penceresini %99 küçülten eklenti) bugün de listenin zirvesinde; demek ki “ajanı ucuzlatma” teması gerçek bir talep.\n\n**Neden güven veriyor:**\n\n- Arkasında **Microsoft** ve bir **arXiv makalesi** var; rakamlar pazarlama sloganı değil, deney düzeneğiyle birlikte yayımlanmış (`experiments/` klasörü).\n- Her sonuç hücresinde (30 repo × kombinasyon) maliyet düşmüş — bu “ortalamada iyi, bazen felaket” değil.\n- Tek bir ajana kilitli değil; Claude Code, Codex, Copilot CLI ve Pi birinci sınıf destekleniyor.\n\n**Kime hitap ediyor:** Ajan kullanımını ölçeklemek isteyen ekip liderleri, token bütçesini yöneten platform ekipleri ve aynı büyük kod tabanında (ör. yıllanmış bir ERP özelleştirme reposu) her gün ajan çalıştıran geliştiriciler. Özellikle büyük, kuralları “kabile bilgisi” olan repolarda micro-skills özelliğinin getirisi yüksek olabilir.",
+        "evolve": "- **Ekip düzeyinde öğrenme:** Şu an öğrenilenler kişinin makinesinde kalıyor. Aynı repoda çalışan beş geliştiricinin öğrendiklerini paylaşan (ör. repoya commit edilen bir dosya) bir mod, kazancı katlayabilir.\n- **Yeni repoda zayıf:** Güvenlik denetimi gibi her görevin yeni bir repoda olduğu senaryolarda kazanç %6–20'ye düşüyor. Benzer repolardan bilgi aktarımı (transfer) bir sonraki adım olabilir.\n- **Sürüm kırılganlığı:** Desteklenen ajan sürümleri dar aralıklarla sabitlenmiş; ajanlar haftada bir sürüm çıkardığı için adapter bakımı ciddi bir yük. Ajanlarla resmî bir “maliyet hook'u” standardı bu sorunu kökten çözerdi.\n- **Görünürlük:** Basit bir pano (hangi araç budandı, hangi bilgi ne kadar tasarruf ettirdi) yöneticiler için ikna edici olurdu.\n- **Kurumsal kurallar:** Micro-skills mekanizması, kurum içi kodlama standartlarını (ör. PL/SQL isimlendirme kuralları) ajana “öğrenilmiş bilgi” olarak sabitlemek için de kullanılabilir."
+      },
+      "glossary": [
+        {
+          "term": "Kodlama ajanı (coding agent)",
+          "def": "Kod okuyup yazabilen, komut çalıştırabilen ve bir görevi adım adım kendi başına yürüten yapay zekâ aracı. Claude Code ve Codex bunun örnekleri."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni böldüğü küçük parçalar. Modellerin ücretlendirmesi gönderilen ve alınan token sayısına göre yapılır."
+        },
+        {
+          "term": "Kara kutu (black-box)",
+          "def": "Bir sistemin içine dokunmadan, yalnızca girdi ve çıktılarına bakarak onunla çalışma yaklaşımı."
+        },
+        {
+          "term": "Bağlam penceresi (context window)",
+          "def": "Modelin bir anda “görebildiği” toplam metin miktarı. Doldukça hem maliyet artar hem de model önemli bilgileri gözden kaçırabilir."
+        },
+        {
+          "term": "Tool (araç) tanımı",
+          "def": "Ajanın kullanabileceği bir yeteneğin (dosya okuma, web araması vb.) modele anlatılan açıklaması. Her istekte modele gönderildiği için token harcar."
+        },
+        {
+          "term": "Hook",
+          "def": "Bir programın belirli anlarında (oturum başı, araç çağrısı öncesi vb.) otomatik çalıştırılan dış betik ya da kod parçası."
+        },
+        {
+          "term": "Plugin (eklenti)",
+          "def": "Ana programı değiştirmeden ona yeni özellik ekleyen, ayrıca kurulabilen yazılım paketi."
+        },
+        {
+          "term": "Adapter",
+          "def": "Farklı sistemlerin birbirini anlamasını sağlayan ara katman. Burada her ajanın kendine özgü yapısına uyum sağlayan bağlantı kodu."
+        },
+        {
+          "term": "Judge model (hakem model)",
+          "def": "Başka bir modelin çıktısını değerlendirip “doğru mu, takıldı mı?” gibi kararlar veren yardımcı dil modeli."
+        },
+        {
+          "term": "SWE-Bench",
+          "def": "Gerçek GitHub hatalarından oluşan, yapay zekânın yazılım hatalarını ne kadar çözebildiğini ölçen standart test seti."
+        },
+        {
+          "term": "Pass@1",
+          "def": "Bir görevin ilk denemede doğru çözülme oranı. Kod modellerini kıyaslamak için kullanılan temel başarı ölçüsü."
+        },
+        {
+          "term": "Prompt önbelleği (cache)",
+          "def": "Modele tekrar tekrar gönderilen aynı metin başlangıcının sağlayıcı tarafında saklanıp daha ucuza işlenmesi. Prompt'un başı değişirse önbellek boşa gider."
+        },
+        {
+          "term": "Standart kütüphane",
+          "def": "Bir programlama diliyle birlikte hazır gelen modüller. Yalnızca bunları kullanan bir araç ek paket kurulumu gerektirmez."
+        },
+        {
+          "term": "arXiv",
+          "def": "Bilimsel makalelerin hakem sürecinden önce ücretsiz yayımlandığı açık erişimli arşiv."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Farklı sistemleri aynı koşullarda karşılaştırmak için kullanılan standart test veya ölçüm."
+        },
+        {
+          "term": "Ortam değişkeni (environment variable)",
+          "def": "Programın davranışını kod değiştirmeden ayarlamaya yarayan, işletim sistemi düzeyinde tanımlı isim-değer çiftleri."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Kodu ticari dahil her amaçla kullanmaya, değiştirmeye ve dağıtmaya izin veren, çok serbest bir açık kaynak lisansı."
+        }
+      ]
+    },
+    {
+      "name": "Ray-lea/Argus",
+      "url": "https://github.com/Ray-lea/Argus",
+      "stars": "16.5k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Argus, **Windows için yeniden düşünülmüş bir Görev Yöneticisi**. Kendi tanımıyla “Rust ve GPUI Kit ile yazılmış modern bir Windows görev yöneticisi.” Bugün Rust trend listesinde günde **1.400'ü aşkın yıldızla** açık ara önde.\n\nWindows'un yerleşik Görev Yöneticisi'ni herkes bilir: yavaş açılır, ağır yük altında sıralama yapmak saniyeler alır ve performans grafiği yalnızca son 60 saniyeyi gösterir. Argus şunları vaat ediyor:\n\n- **Hız:** Sayfa geçişi ve sıralama 28–52 ms (yerleşik araçta 127–871 ms); soğuk açılış ~0,7 sn (yerleşikte ~3 sn).\n- **Geçmiş:** Varsayılan olarak **30 günlük** kayıt. Grafikte herhangi bir noktaya tıklayıp “o an makineyi kim yoruyordu?” sorusunun cevabını görebiliyorsun.\n- **Teşhis araçları:** Bir dosyayı pencereye sürükleyip **onu kilitleyen süreçleri** bulmak, port üzerinden bağlantıyı ve sahibi olan süreci bulup koparmak, handle sızdıran programları işaretlemek.\n- **Donanım verisi:** Çekirdek başına frekans/sıcaklık/güç, disk sağlığı (SMART), GPU telemetrisi.\n- **Yönetim:** Servisler, başlangıç öğeleri, zamanlanmış görevler; program her açıldığında önceliğini otomatik ayarlayan kurallar.\n\nİstenirse sistemin Görev Yöneticisi'nin yerine geçip **Ctrl+Shift+Esc**'e de yanıt veriyor.",
+        "tech": "**Rust + doğrudan Windows API'leri**\n\nArgus, Windows'un yerel arayüzlerini **windows-rs** (Microsoft'un resmî Rust bağlamaları) üzerinden doğrudan çağırıyor. Arada bir web motoru ya da .NET çalışma zamanı yok; bu yüzden bellek tüketimi düşük ve açılış hızlı. Rust'ın **bellek güvenliği**, süreçlerle ve sistem tutamaçlarıyla (handle) uğraşan, yönetici yetkisiyle çalışabilen bir araç için ciddi bir artı.\n\n**Arayüz: GPUI Kit**\n\nArayüz, Zed editörünün GPU hızlandırmalı UI çatısı **GPUI** üzerine kurulu bileşen seti GPUI Kit ile çizilmiş (GPUI'yi bu hafta 11 Aralık'ta analiz etmiştik). Tablolar, grafikler ve pencereler GPU'da çiziliyor; grafik eğrileri ekranın yenileme hızında akıcı animasyonla güncelleniyor. Windows 11'in **Mica** materyali ve sistem vurgu rengiyle uyumlu.\n\n**Donanım sensörleri**\n\nCPU sıcaklığı gibi veriler normal kullanıcı yetkisiyle okunamıyor. Argus bunun için isteğe bağlı olarak imzalı **PawnIO** sürücüsünü kullanıyor; CPU kayıt düzenleri için LibreHardwareMonitor ve ZenStates-Core gibi projelerden, GPU için Intel IGCL ve AMD ADL arayüzlerinden yararlanıyor.\n\n**Yapay zekâ erişimi: MCP**\n\nYerel AI istemcileri, **MCP** üzerinden süreçleri, performans geçmişini, servisleri ve başlangıç öğelerini sorgulayabiliyor. Bilinçli olarak **salt okunur ve varsayılan kapalı**: AI süreç sonlandıramıyor, ayar değiştiremiyor; komut satırları, pencere başlıkları ve ağ adresleri paylaşılmıyor.\n\n**Dağıtım ve güvenlik:** NSIS ile kurulum paketi, taşınabilir sürüm, kararlı/beta kanalları ve **Minisign** imzasıyla doğrulanan güncellemeler. Telemetri yok.",
+        "why": "- **GPUI'nin ilk büyük vitrin uygulaması:** Zed ekibi GPUI'yi ayrı bir repoya çıkardığı hafta, onu kullanan 16 binden fazla yıldızlı bir masaüstü uygulamasının trend olması tesadüf değil. Rust topluluğu “Electron'suz, hızlı masaüstü uygulaması” hayalinin somut kanıtını görmek istiyordu.\n- **Evrensel bir acı noktası:** Windows kullanan herkes Görev Yöneticisi'nin donduğu anı yaşamıştır. “Bu dosyayı hangi süreç kilitliyor?” sorusu için yıllardır Sysinternals araçlarına başvuruluyor; Argus bunları tek, modern bir arayüzde topluyor.\n- **Ölçülebilir iddia:** Yerleşik araçla yan yana, milisaniye cinsinden karşılaştırma tablosu paylaşması teknik kitleyi ikna ediyor.\n- **AI çağına uygun ama temkinli:** MCP desteği “ajanım makinemin neden yavaş olduğunu söylesin” senaryosunu açarken, salt okunur tasarım güvenlik kaygılarını yatıştırıyor.\n\n**Kime hitap ediyor:** Güç kullanıcıları, sistem yöneticileri, oyuncular ve özellikle ağır IDE'ler, yerel veritabanları ve Docker konteynerleri çalıştıran geliştiriciler.",
+        "evolve": "- **Kod imzalama:** Resmî sürümler henüz Windows Authenticode ile imzalı değil; kurumsal ortamlarda SmartScreen uyarıları ve güvenlik politikaları benimsenmeyi engelleyecektir. İmzalama altyapısı hazırlanmış, devreye alınması öncelikli olmalı.\n- **Uzaktan/filo izleme:** 30 günlük geçmiş harika; birden fazla makinenin verisini merkezi bir yerde toplayan hafif bir mod, küçük BT ekipleri için ciddi bir değer olur.\n- **Daha zengin MCP:** Şu an salt okunur. Kullanıcı onayıyla “şu süreci kapat” gibi kontrollü eylemler eklenirse ajanlar sorunu teşhis etmekle kalmayıp çözebilir.\n- **Veritabanı/servis farkındalığı:** Oracle, SQL Server ya da PostgreSQL servislerinin bellek ve bağlantı kullanımını ayrıca gösteren özel görünümler, geliştiriciler için yerel sorun gidermeyi hızlandırırdı.\n- **Lisans dikkat noktası:** AGPL-3.0, kodun türev ürünlerde kullanımını kısıtlıyor; kurumsal dağıtım yapmak isteyenlerin bunu bilmesi gerekiyor."
+      },
+      "glossary": [
+        {
+          "term": "Görev Yöneticisi (Task Manager)",
+          "def": "Bilgisayarda çalışan programları, kaynak kullanımlarını ve sistem performansını gösteren, gerektiğinde programları kapatmayı sağlayan sistem aracı."
+        },
+        {
+          "term": "Süreç (process)",
+          "def": "Bellekte çalışmakta olan bir programın işletim sistemi tarafından yönetilen örneği."
+        },
+        {
+          "term": "Handle (tutamaç)",
+          "def": "Bir programın açık tuttuğu dosya, pencere veya sistem nesnesine verilen referans. Kapatılmayan handle'lar zamanla sızıntıya ve yavaşlamaya yol açar."
+        },
+        {
+          "term": "Rust",
+          "def": "Bellek hatalarını derleme aşamasında engelleyen, C/C++ kadar hızlı çalışan modern sistem programlama dili."
+        },
+        {
+          "term": "windows-rs",
+          "def": "Microsoft'un, Windows işletim sistemi arayüzlerini Rust'tan doğrudan çağırmayı sağlayan resmî kütüphanesi."
+        },
+        {
+          "term": "Windows API (Win32)",
+          "def": "Windows'un programlara sunduğu, süreç, dosya, pencere ve donanım yönetimi gibi işlevlere erişim sağlayan yerleşik arayüzler."
+        },
+        {
+          "term": "GPUI",
+          "def": "Zed editörünün ekibinin geliştirdiği, arayüzü doğrudan ekran kartında çizen Rust UI çatısı. GPUI Kit, bunun üzerine hazır bileşenler sunar."
+        },
+        {
+          "term": "GPU hızlandırma",
+          "def": "Arayüz çizimi gibi işlerin işlemci yerine ekran kartına yaptırılarak hızlandırılması."
+        },
+        {
+          "term": "Electron",
+          "def": "Masaüstü uygulamalarını web teknolojileriyle yazmayı sağlayan, ancak her uygulamaya bir tarayıcı motoru gömdüğü için ağır olan çatı."
+        },
+        {
+          "term": "SMART",
+          "def": "Disklerin kendi sağlık durumlarını (hatalı sektörler, çalışma süresi, sıcaklık vb.) raporladığı izleme sistemi."
+        },
+        {
+          "term": "Telemetri",
+          "def": "Bir yazılımın kullanım ve performans verilerini otomatik olarak geliştiricisine göndermesi."
+        },
+        {
+          "term": "Kernel sürücüsü",
+          "def": "İşletim sisteminin çekirdeğinde yüksek yetkiyle çalışan, donanıma doğrudan erişebilen yazılım bileşeni."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yoldan bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Mica",
+          "def": "Windows 11'de pencerelerin arka planına masaüstü renklerinden hafif bir ton veren yarı saydam görsel malzeme."
+        },
+        {
+          "term": "Minisign",
+          "def": "Dosyaların gerçekten geliştiriciden geldiğini ve değiştirilmediğini doğrulamaya yarayan basit dijital imza aracı."
+        },
+        {
+          "term": "Authenticode",
+          "def": "Microsoft'un Windows programlarını dijital olarak imzalama sistemi. İmzasız programlar kurulumda güvenlik uyarısı çıkarır."
+        },
+        {
+          "term": "NSIS",
+          "def": "Windows için kurulum (setup) dosyaları oluşturmaya yarayan açık kaynaklı araç."
+        },
+        {
+          "term": "Portable (taşınabilir) sürüm",
+          "def": "Kurulum gerektirmeden doğrudan çalıştırılabilen, bir klasörden ya da USB bellekten açılabilen program sürümü."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Kodu değiştirip ağ üzerinden hizmet olarak sunanların bile değiştirdikleri kaynak kodu paylaşmasını zorunlu kılan katı bir açık kaynak lisansı."
+        }
+      ]
+    },
+    {
+      "name": "abhinavxd/libredesk",
+      "url": "https://github.com/abhinavxd/libredesk",
+      "stars": "3.8k",
+      "language": "Go",
+      "sections": {
+        "serves": "LibreDesk, **kendi sunucunda çalıştırabileceğin, açık kaynaklı bir müşteri destek masası (helpdesk)**. Kendini Intercom, Zendesk ve Chatwoot'a **hafif bir alternatif** olarak konumluyor; en dikkat çekici özelliği ise **tek bir çalıştırılabilir dosya** olarak gelmesi.\n\nÇözdüğü problem: Müşteri talepleri e-postadan, web sitesindeki sohbet balonundan ve WhatsApp'tan geliyor. Bunları tek ekranda toplamak için genelde temsilci başına aylık ücret alan bir SaaS'a mahkûm kalıyorsun — ve müşteri verin başkasının sunucusunda duruyor.\n\nLibreDesk'in sundukları:\n\n- **Kanallar:** E-posta, siteye gömülen canlı sohbet widget'ı, WhatsApp (Meta Cloud API).\n- **Ortak gelen kutusu:** Ekipler, etiketler, özel durumlar ve alanlar, erteleme (snooze), arama.\n- **Yardım merkezi:** Çok dilli, aranabilir bir bilgi bankası.\n- **Yapay zekâ:** Canlı sohbette bilgi bankasından cevap veren, gerektiğinde insana devreden bir asistan; temsilciye taslak cevap yazan ve konuşmayı özetleyen bir **copilot**.\n- **İş akışı:** Kural tabanlı otomasyonlar, makrolar, temsilci kapasitesine göre otomatik atama.\n- **SLA ve raporlama:** Yanıt hedefleri, risk uyarıları, CSAT anketleri, çözüm süresi analizleri.\n- **Yönetim:** Eylem bazlı yetkiler, Google/Microsoft/OIDC ile SSO, etkinlik kayıtları, API ve webhook'lar.",
+        "tech": "**Arka uç: Go, tek binary**\n\nGo'nun en sevilen özelliklerinden biri, tüm uygulamayı bağımlılıksız **tek bir çalıştırılabilir dosyaya** derleyebilmesi. LibreDesk bunu sonuna kadar kullanıyor: Vue ile yazılmış ön yüz dahil statik dosyalar binary'nin içine gömülü. Kurulum, dosyayı indirmek, `config.toml`'u düzenlemek ve `--install` komutunu çalıştırmaktan ibaret. Go'nun **eşzamanlılık** modeli de çok sayıda e-posta kutusunu dinleyen, WebSocket üzerinden canlı sohbet yürüten bir sunucu için doğal bir seçim.\n\n**Veritabanı: PostgreSQL**\n\nTüm veri **PostgreSQL**'de; repoda doğrudan bir `schema.sql` dosyası var. ORM katmanı yerine açık SQL şeması tercih edilmiş, bu da veritabanı yöneticisinin tabloları doğrudan inceleyip raporlama yapabilmesi anlamına geliyor. Bulut şablonu ayrıca **Redis** de kuruyor (önbellek ve kuyruk işleri için olması muhtemel).\n\n**Ön yüz: Vue.js 3 + shadcn UI**\n\nModern, bileşen tabanlı bir arayüz. Çeviriler Crowdin üzerinden topluluk tarafından yönetiliyor.\n\n**Dağıtım seçenekleri:**\n\n- Railway'de tek tıkla kurulum (uygulama + Postgres + Redis)\n- Docker / docker-compose (`libredesk/libredesk` imajı, 9000 portu)\n- Doğrudan binary (GoReleaser ile çok platformlu sürümler)\n\n**Entegrasyon:** REST API ve **webhook**'lar sayesinde CRM, ERP ya da sipariş sistemleriyle bağlanabiliyor.",
+        "why": "- **SaaS fiyat yorgunluğu:** Zendesk ve Intercom'un temsilci başı fiyatları, özellikle AI özellikleri ek ücretli paketlere taşındıkça küçük ve orta işletmeler için ağırlaştı. “Kendi sunucunda, sınırsız temsilci” cazip bir teklif.\n- **Veri egemenliği:** Müşteri konuşmaları kişisel veri içeriyor. KVKK/GDPR kapsamında bu verinin şirketin kendi altyapısında kalması, bankacılık, sağlık ve kamu gibi sektörlerde neredeyse zorunluluk.\n- **Sadelik:** Chatwoot gibi alternatifler Ruby on Rails + Sidekiq + Redis + Postgres gibi daha kalabalık bir yığın gerektiriyor. Tek binary + Postgres, küçük bir ekibin bile kaldırabileceği bir işletme yükü.\n- **WhatsApp + AI kombinasyonu:** Bu hafta trend olan wacrm (WhatsApp CRM şablonu) ve LangBot gibi projelerle aynı dalga: işletmeler müşteriyle mesajlaşma uygulamaları üzerinden, AI desteğiyle konuşmak istiyor.\n\n**Kime hitap ediyor:** Destek ekibi kuran girişimler, veri gizliliği hassas kurumlar, ve kendi ürününe destek modülü eklemek isteyen geliştiriciler.",
+        "evolve": "- **AI şeffaflığı:** README, asistanın hangi model sağlayıcılarını kullandığını ve yerel modelle (Ollama vb.) çalışıp çalışmadığını netleştirmiyor. Veri egemenliği vaadiyle tutarlı olması için **yerel model** desteğinin açıkça belgelenmesi şart.\n- **Daha fazla kanal:** Telegram, Instagram DM, Slack Connect ve telefon/VoIP entegrasyonları rakiplerle farkı kapatır.\n- **ERP/CRM köprüleri:** Destek talebini sipariş, fatura ya da servis kaydıyla eşleştiren hazır bağlayıcılar (ör. IFS, SAP, Odoo) kurumsal benimsemeyi hızlandırır. Postgres şeması açık olduğu için ERP tarafından PL/SQL ya da veritabanı bağlantısıyla raporlama yapmak da görece kolay.\n- **MCP sunucusu:** Destek kayıtlarını ve bilgi bankasını AI ajanlarına açan bir MCP arayüzü, “son bir haftadaki iade şikâyetlerini özetle” gibi ajan iş akışlarına kapı açar.\n- **Çoklu kiracı (multi-tenant):** Ajansların birden çok müşteriye tek kurulumdan hizmet verebilmesi için kiracı izolasyonu değerli bir eklenti olur."
+      },
+      "glossary": [
+        {
+          "term": "Helpdesk (destek masası)",
+          "def": "Müşteri taleplerini toplayan, ekip üyelerine dağıtan ve çözülene kadar takip eden yazılım."
+        },
+        {
+          "term": "Self-host (kendi sunucunda barındırma)",
+          "def": "Bir yazılımı üreticinin bulutunda kiralamak yerine kendi sunucunda veya altyapında çalıştırmak."
+        },
+        {
+          "term": "SaaS",
+          "def": "Yazılımın kurulmadan, internet üzerinden abonelikle kullanıldığı hizmet modeli (Software as a Service)."
+        },
+        {
+          "term": "Binary (çalıştırılabilir dosya)",
+          "def": "Kaynak kodun derlenmiş, doğrudan işletim sisteminde çalıştırılabilen hali."
+        },
+        {
+          "term": "Go",
+          "def": "Google'ın geliştirdiği, hızlı derlenen, eşzamanlı işlere uygun ve tek dosyalık programlar üretebilen programlama dili."
+        },
+        {
+          "term": "Eşzamanlılık (concurrency)",
+          "def": "Bir programın birden fazla işi aynı anda ya da iç içe yürütebilmesi; örneğin aynı anda yüzlerce sohbet bağlantısını idare etmek."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Güvenilirliği ve gelişmiş özellikleriyle bilinen, yaygın kullanılan açık kaynaklı ilişkisel veritabanı."
+        },
+        {
+          "term": "Redis",
+          "def": "Veriyi bellekte tutan, çok hızlı bir anahtar-değer deposu. Genelde önbellek ve iş kuyruğu olarak kullanılır."
+        },
+        {
+          "term": "ORM",
+          "def": "Veritabanı tablolarını programlama dilindeki nesnelerle eşleştiren ve SQL yazma ihtiyacını azaltan kütüphane katmanı."
+        },
+        {
+          "term": "Vue.js",
+          "def": "Etkileşimli web arayüzleri oluşturmak için kullanılan JavaScript çatısı."
+        },
+        {
+          "term": "Widget",
+          "def": "Bir web sitesine küçük bir kod parçasıyla gömülebilen arayüz bileşeni; burada sağ alttaki sohbet balonu."
+        },
+        {
+          "term": "Copilot",
+          "def": "Kullanıcının yerine iş yapmak yerine ona öneri ve taslak sunarak yardım eden yapay zekâ asistanı."
+        },
+        {
+          "term": "SLA (Service Level Agreement)",
+          "def": "Müşteriye verilen hizmet seviyesi taahhüdü; örneğin “her talebe 4 saat içinde ilk yanıt”."
+        },
+        {
+          "term": "CSAT",
+          "def": "Müşteri memnuniyeti skoru; destek sonrası müşteriye sorulan kısa anketle ölçülür."
+        },
+        {
+          "term": "SSO (Single Sign-On)",
+          "def": "Tek bir hesapla (ör. şirket Microsoft hesabı) birden çok uygulamaya ayrı şifre girmeden giriş yapabilme."
+        },
+        {
+          "term": "OIDC (OpenID Connect)",
+          "def": "Uygulamaların kullanıcı kimliğini güvenli biçimde doğrulamak için kullandığı standart oturum açma protokolü."
+        },
+        {
+          "term": "Webhook",
+          "def": "Bir olay gerçekleştiğinde (ör. yeni talep) bir sistemin başka bir sisteme otomatik olarak HTTP isteği göndermesi."
+        },
+        {
+          "term": "REST API",
+          "def": "Sistemlerin web üzerinden standart HTTP istekleriyle veri alıp vermesini sağlayan programlama arayüzü."
+        },
+        {
+          "term": "Docker / docker-compose",
+          "def": "Uygulamaları bağımlılıklarıyla birlikte taşınabilir konteynerlerde çalıştırma teknolojisi; compose, birden çok konteyneri tek dosyayla birlikte ayağa kaldırır."
+        },
+        {
+          "term": "Multi-tenant (çoklu kiracı)",
+          "def": "Tek bir yazılım kurulumunun, verileri birbirinden ayrılmış birden fazla müşteriye hizmet vermesi."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yoldan bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "KVKK / GDPR",
+          "def": "Türkiye'nin ve Avrupa Birliği'nin kişisel verilerin korunmasına ilişkin yasal düzenlemeleri."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Kodu değiştirip ağ üzerinden hizmet olarak sunanların bile kaynak kodu paylaşmasını zorunlu kılan katı açık kaynak lisansı."
+        }
+      ]
+    },
+    {
+      "name": "MervinPraison/PraisonAI",
+      "url": "https://github.com/MervinPraison/PraisonAI",
+      "stars": "10.1k",
+      "language": "Python",
+      "sections": {
+        "serves": "PraisonAI, **çok ajanlı yapay zekâ sistemleri kurmak için açık kaynaklı bir Python çerçevesi**. Ama bugünkü konumlanması dikkat çekici: **“Sıkı düzenlenen ekipler için ve AI'ı kendi bilgisayarında isteyen herkes için özel (private) AI ajanları.”**\n\nHedef kitle açık: müşteri verisini dışarıdaki bir modele gönderemeyen **bankalar, sigortacılar, hastaneler**. PraisonAI tamamen **çevrimdışı**, yerel modellerle (Ollama, vLLM, LM Studio) çalışabiliyor.\n\nÇerçevenin sunduğu temel yapı taşları:\n\n- `Agent`, `AgentTeam` (sıralı, hiyerarşik ya da iş akışı) ve yönlendirme, paralel çalışma, döngü ve devir (handoff) destekleyen `AgentFlow`.\n- Kodla ya da **yalnızca YAML ile** ajan tanımlama.\n- Hafıza, RAG, araçlar, MCP, guardrail'ler, insan onayı, değerlendirme (eval), izleme (tracing).\n- Hazır ürünler: Telegram/Slack/WhatsApp bot geçidi, terminal kodlama ajanı, ince ayar (fine-tuning) modülü, görsel akış tasarlayıcı.\n\nErken erişimdeki en iddialı özellik **“Private AI handover” (özel AI devri)**: Bir işin bugün nasıl yapıldığını gözlemle, geçmiş işlerden bir **sınav** oluştur, kurumun kendi modeli bu sınavı geçerse işi ona devret, kalite düşerse geri al ve her devri kayıt altına al.",
+        "tech": "**Katmanlı paket mimarisi**\n\n- `praisonaiagents`: Hafif çekirdek SDK. Ajan nesnesi oluşturma süresi ~46 mikrosaniye olarak raporlanıyor (LLM çağrısı hariç, yani yalnızca çerçevenin kendi ek yükü).\n- `praisonai`: CLI ve entegrasyonlar. Bot, kod, MCP ve eğitim için ayrı paketler; arayüz ve pano isteğe bağlı ekler. Ayrıca npm'de bir TypeScript SDK'sı var.\n\n**Beş katmanlı ajan yığını**\n\nREADME ajanı beş katman olarak tarif ediyor: **Prompt → Context → Harness** (araçlar, MCP, guardrail, onay) **→ Loop** (çalışma limitleri, “doom-loop” tespiti) **→ Graph** (akış topolojisi). Bu ayrım, hangi davranışın nerede kontrol edileceğini netleştiriyor — denetim isteyen kurumlar için önemli.\n\n**Model bağımsızlığı**\n\n100'den fazla LLM'i destekleme iddiası (OpenAI, Anthropic, Gemini, Azure, Bedrock, Vertex, DeepSeek, Mistral, Groq…). Yerel çalışma için `model=\"ollama/llama3.2\"` yazmak yeterli; API anahtarı gerekmiyor.\n\n**Araç çalıştırma ve izolasyon**\n\n`tools_run_on=` ile araçlar Docker, E2B, Modal, Daytona gibi **sandbox**'larda çalıştırılabiliyor; `run_on=` ile tüm ajan yönetilen bir çalışma ortamına taşınabiliyor.\n\n**Protokoller ve gözlemlenebilirlik**\n\nMCP (hem istemci hem sunucu olarak; stdio, SSE, Streamable HTTP, WebSocket), ajanlar arası **A2A** protokolü, **OpenTelemetry** ve Langfuse ile izleme.\n\n**Hafıza ve veritabanı**\n\n`memory=True` ile bağımlılıksız dosya tabanlı hafıza; `db(database_url=...)` ile PostgreSQL, MySQL, SQLite, MongoDB, Redis gibi kalıcı depolar. Graf hafızası ve oturum otomatik kaydı da mevcut.",
+        "why": "- **Regülasyon dalgası:** AB Yapay Zekâ Yasası'nın yükümlülükleri devreye girerken bankalar ve sigortacılar “AI kullanmak istiyoruz ama veriyi dışarı çıkaramayız” ikilemiyle boğuşuyor. PraisonAI'nin yeni konumlanması tam bu boşluğa oynuyor.\n- **Yerel modellerin olgunlaşması:** Bu hafta trend listesi magnitude, basalt, Strata gibi yerel çıkarım motorlarıyla doluydu. Modeller yerelde çalışabilir hale geldikçe, onları yönetecek **güvenilir bir ajan katmanı** ihtiyacı doğuyor.\n- **“Handover” fikri yeni bir şey söylüyor:** Çoğu çerçeve “ajanı nasıl kurarsın”ı anlatır; PraisonAI “bir işi insandan modele **kanıtla ve geri alınabilir biçimde** nasıl devredersin” sorusunu soruyor. Bu, kurumsal karar vericilerin dilini konuşuyor.\n- **Her şey tek pakette:** CrewAI, LangGraph, AutoGen gibi rakiplere göre bot geçidi, kodlama ajanı, ince ayar ve pano gibi ürünleri bir arada sunması hızlı prototipleme yapanları çekiyor.\n\n**Kime hitap ediyor:** Finans, sağlık ve kamu sektöründeki AI ekipleri; kurum içi süreçleri (ör. ERP'deki onay akışları, fatura eşleştirme) yerel modellerle otomatikleştirmek isteyen geliştiriciler.",
+        "evolve": "- **Kanıta dönüşmesi gereken vaatler:** “Handover” şimdilik bir örnek senaryo; gerçek müşteri verisiyle yapılmış bir vaka çalışması olmadan kurumların güvenini kazanmak zor.\n- **Odak sorunu:** Çerçeve, bot, kod ajanı, eğitim, pano, ship… Çok geniş bir yüzey; 182 güvenlik/kalite uyarısı ve 12 binden fazla commit, bakım yükünün büyüklüğünü gösteriyor. Çekirdeği sadeleştirip ürünleri ayrı yaşam döngülerine almak güvenilirliği artırır.\n- **Uyumluluk paketleri:** AB AI Yasası, BDDK ya da HIPAA gibi düzenlemelere yönelik hazır denetim raporu şablonları, “regüle ekipler için” iddiasını somutlaştırır.\n- **Kurumsal veri bağlayıcıları:** Oracle ve ERP sistemleri (IFS, SAP) için yerleşik, salt okunur ve yetki kontrollü bağlayıcılar; PL/SQL paketlerini araç olarak güvenli biçimde sunan bir katman, tam da hedeflenen sektörlerin ihtiyacı.\n- **Güvenlik varsayılanları:** Özel araçlarda `eval`/`exec` kullanımına karşı yalnızca uyarı vermek yerine varsayılan olarak sandbox'ta çalıştırma, regüle kitleye daha uygun olur."
+      },
+      "glossary": [
+        {
+          "term": "Çok ajanlı sistem (multi-agent)",
+          "def": "Farklı görevlere uzmanlaşmış birden fazla yapay zekâ ajanının birlikte, iş bölümü yaparak çalıştığı yapı."
+        },
+        {
+          "term": "Çerçeve (framework)",
+          "def": "Belirli türde uygulamaları yazmayı kolaylaştıran, hazır yapı taşları ve kurallar sunan yazılım altyapısı."
+        },
+        {
+          "term": "Yerel model",
+          "def": "Bulut servisine istek göndermek yerine kendi bilgisayarında veya sunucunda çalıştırılan yapay zekâ modeli."
+        },
+        {
+          "term": "Ollama / vLLM / LM Studio",
+          "def": "Açık kaynaklı dil modellerini yerel makinede indirip çalıştırmayı ve API üzerinden sunmayı sağlayan araçlar."
+        },
+        {
+          "term": "LLM",
+          "def": "Büyük dil modeli; çok büyük metin verisiyle eğitilmiş, metin anlayıp üretebilen yapay zekâ modeli."
+        },
+        {
+          "term": "YAML",
+          "def": "Ayar ve yapılandırma dosyaları için kullanılan, insanların kolayca okuyabildiği girintili veri formatı."
+        },
+        {
+          "term": "Handoff (devir)",
+          "def": "Bir ajanın görevi ya da konuşmayı başka bir ajana veya insana devretmesi."
+        },
+        {
+          "term": "RAG (Retrieval-Augmented Generation)",
+          "def": "Modelin cevap vermeden önce ilgili belgeleri bir veri kaynağından bulup bunları cevabına dayanak yapması."
+        },
+        {
+          "term": "Guardrail (korkuluk)",
+          "def": "Yapay zekânın istenmeyen, zararlı ya da kural dışı çıktılar üretmesini engelleyen kontrol mekanizmaları."
+        },
+        {
+          "term": "Harness",
+          "def": "Bir modeli ajana dönüştüren çevre yapı: araçlar, izinler, onay adımları ve çalışma kuralları."
+        },
+        {
+          "term": "Doom-loop",
+          "def": "Ajanın aynı hatalı adımı tekrar tekrar deneyip ilerleyemediği sonsuz döngü durumu."
+        },
+        {
+          "term": "Sandbox (korumalı alan)",
+          "def": "Kodun ana sisteme zarar veremeyeceği, yalıtılmış bir çalışma ortamı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yoldan bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "A2A (Agent-to-Agent)",
+          "def": "Farklı çerçevelerle yazılmış yapay zekâ ajanlarının birbiriyle standart bir dille iletişim kurmasını sağlayan protokol."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Uygulamaların izleme verilerini (iz, metrik, log) üreticiden bağımsız bir standartla toplamaya yarayan açık kaynak proje."
+        },
+        {
+          "term": "Tracing (izleme)",
+          "def": "Bir isteğin ya da ajan çalışmasının hangi adımlardan geçtiğini, ne kadar sürdüğünü adım adım kaydetme."
+        },
+        {
+          "term": "Fine-tuning (ince ayar)",
+          "def": "Hazır bir modeli, belirli bir işe özgü verilerle ek eğitime tabi tutarak o işte daha başarılı hale getirme."
+        },
+        {
+          "term": "Eval (değerlendirme)",
+          "def": "Bir modelin ya da ajanın belirli görevlerdeki başarısını önceden hazırlanmış test setleriyle ölçme."
+        },
+        {
+          "term": "SDK",
+          "def": "Bir platform ya da servisle program yazmayı kolaylaştıran hazır kütüphane ve araçlar paketi."
+        },
+        {
+          "term": "Regüle sektör",
+          "def": "Bankacılık, sigorta, sağlık gibi, veri işleme ve risk yönetimi konusunda yasal düzenlemelere sıkı biçimde tabi sektörler."
+        },
+        {
+          "term": "AB Yapay Zekâ Yasası (EU AI Act)",
+          "def": "Avrupa Birliği'nin yapay zekâ sistemlerini risk seviyesine göre düzenleyen ve yükümlülükler getiren yasası."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanında saklı yordam, fonksiyon ve paket yazmak için kullanılan, SQL'i genişleten programlama dili."
+        }
+      ]
+    }
+  ]
+}
