@@ -1,0 +1,315 @@
+{
+  "date": "2026-12-14",
+  "projects": [
+    {
+      "name": "KeygraphHQ/shannon",
+      "url": "https://github.com/KeygraphHQ/shannon",
+      "stars": "53.6k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Shannon, web uygulamaları ve API'ler için **otonom bir yapay zekâ sızma testçisi (AI pentester)**. Yani bir güvenlik uzmanının yapacağı işi — uygulamayı keşfetmek, zayıf noktaları bulmak ve gerçekten istismar edilip edilemediğini denemek — yapay zekâ ajanlarına yaptırıyor.\n\nÇözdüğü problem tanıdık: klasik güvenlik tarayıcıları yüzlerce “olası açık” listeler, çoğu **yanlış alarm (false positive)** çıkar ve ekip hangisinin gerçek olduğunu ayıklamakla günler harcar. Manuel pentest ise pahalıdır ve yılda bir-iki kez yapılır; arada çıkan her sürüm test edilmeden canlıya gider.\n\nShannon'ın temel kuralı net: **“Exploit yoksa rapor da yok.”** Rapora yalnızca çalışan bir **kavram kanıtı (PoC)** ile doğrulanmış bulgular girer.\n\n- Hem **kaynak koduna** bakıyor hem de **çalışan uygulamaya** gerçek istekler atıyor (white-box + canlı test).\n- Kapsadığı başlıca açık sınıfları: **enjeksiyon (SQL vb.)**, **XSS**, **SSRF**, kırık kimlik doğrulama ve kırık yetkilendirme — yani **OWASP** listesinin çekirdeği.\n- Tek komutla yerelde çalışıyor: `npx @keygraph/shannon@latest start -u <hedef-url> -r <repo-yolu>`.\n\nKısacası: “Her sürümden önce ucuz ve hızlı bir pentest istiyorum, ama yanlış alarmlarla boğulmak istemiyorum” diyen ekiplere hitap ediyor.",
+        "tech": "**Boru hattı (pipeline) mimarisi: uzmanlaşmış ajanlar zinciri**\n\nShannon tek bir dev ajan yerine, her biri tek işe odaklanan ajanlardan oluşan bir akış kullanıyor:\n\n1. **Keşif (recon)** — çalışan uygulamayı geziyor, gördüğü davranışı kaynak koddaki karşılığına bağlıyor.\n2. **Ajan tabanlı kod analizi** — mimariyi, **güven sınırlarını (trust boundary)**, veri akışlarını ve riskli varlıkları haritalıyor.\n3. **Uzlaştırma** — farklı ajanlardan gelen aday bulguları birleştirip tekilleştiriyor, bir “istismar kuyruğu” oluşturuyor.\n4. **İstismar ajanları** — her aday için gerçek bir PoC saldırısı deniyor; tarayıcı otomasyonu için **Playwright CLI** kullanılıyor.\n5. **Doğrulama** — gösterilemeyen her şey atılıyor.\n6. **Raporlama** — PDF ve Markdown'un yanında makine okunur **JSON** ve **SARIF 2.1.0** çıktısı.\n\n**Neden böyle?** LLM'ler “bu kod açık olabilir” demekte iyidir ama çok halüsinasyon görür. Bulguyu gerçek istismarla doğrulamak, LLM'in zayıf yanını sistem tasarımıyla dengeliyor.\n\n**İzolasyon: geçici Docker konteynerleri**\n\n- Her tarama **geçici (ephemeral) bir Docker worker** içinde, izole bir çalışma alanında koşuyor.\n- Kaynak kod **salt okunur (read-only)** bağlanıyor; ajan kodunuzu değiştiremiyor.\n- Taramalar yarıda kalırsa **kaldığı yerden devam** edebiliyor — 1-1,5 saat süren bir iş için önemli.\n\n**Model bağımsızlığı (BYOK)**\n\n- Anthropic, OpenAI, AWS Bedrock hazır; **Pi harness** kataloğu, **OpenRouter/LiteLLM** gibi yönlendiriciler ve **Ollama/vLLM/LM Studio** ile yerel modeller de destekleniyor.\n- İstekler doğrudan sizin anahtarınızla sağlayıcıya gidiyor, Keygraph'tan geçmiyor.\n\n**Monorepo araçları:** Node.js 22+, **pnpm**, **Turborepo** ve biçimlendirme/lint için **Biome**. CI tarafında GitHub Actions ve GitLab CI entegrasyonu var; **severity gate** yalnızca `status: exploited` bulguları sayıyor, böylece pipeline yanlış alarmla kırılmıyor.",
+        "why": "**Zamanlama: “AI ile yazılan kod, AI ile test edilmeli”**\n\nAjanlar artık günde yüzlerce satır kod üretiyor; güvenlik incelemesi bu hıza yetişemiyor. Shannon tam bu boşluğa oturuyor: kod üretim hızına ayak uyduran bir güvenlik kontrolü.\n\n**İvmenin sebepleri:**\n\n- **“No exploit, no report” sloganı** — güvenlik araçlarından en çok şikâyet edilen şey olan gürültüye doğrudan cevap veriyor; akılda kalıcı ve paylaşılabilir bir vaat.\n- **Kıyaslamalar** — README, Doyensec'in Aikido ve XBOW karşılaştırmasında kullanılan Photoview 2.4.0 uygulaması üzerinde DeepSeek, Grok ve Claude modelleriyle yapılmış tarama raporlarını gösteriyor. Ticari rakiplerle aynı sahada açık kaynak bir alternatif görmek ilgi çekiyor.\n- **Sıfır kurulum** — `npx` ile tek satırda başlıyor; Claude Code veya Codex aboneliğiyle bile çalışabiliyor.\n- **CI'a girebilmesi** — SARIF çıktısı GitHub'ın güvenlik sekmesine doğrudan düşüyor.\n\n**Kime hitap ediyor?**\n\n- Güvenlik ekibi olmayan veya küçük olan **startup'lar ve ürün ekipleri**.\n- Pentest bütçesini yılda bir rapora harcayan, arada güvence isteyen şirketler.\n- AppSec mühendisleri için ilk eleme aracı.\n\n**Dikkat:** Bu **pasif bir tarayıcı değil**; kullanıcı oluşturabiliyor, form gönderebiliyor, veri değiştirebiliyor. Yalnızca izinli olduğunuz ve canlı (production) olmayan sistemlerde kullanılmalı. Ayrıca güvenilmeyen kod tabanlarını taramak **prompt injection** riski taşıyor.",
+        "evolve": "**Eksikler ve fırsatlar**\n\n- **Kapsam:** Şu an OWASP çekirdeğine odaklı. İş mantığı hataları (ör. indirim kodunu iki kez kullanma, sipariş tutarını manipüle etme) en değerli ama en zor alan; burada gelişme büyük fark yaratır.\n- **Maliyet ve süre:** Tam tarama 1-1,5 saat ve ciddi LLM maliyeti. **Diff tabanlı artımlı tarama** — sadece değişen uç noktaları test etmek — PR başına çalıştırmayı mümkün kılar.\n- **Katkı kapalı:** Keygraph şimdilik dış kod katkısı kabul etmiyor. Açık kaynak topluluğun asıl gücü olan “yeni açık sınıfı ekleme” döngüsü bu yüzden yavaş kalabilir.\n- **AGPL lisansı:** Kurum içinde kullanım rahat, ama ürünlerine gömmek isteyenleri ticari lisansa yönlendiriyor.\n\n**Olası yönler**\n\n- **Otomatik düzeltme PR'ı:** Pro sürümde var; açık kaynakta bulguyla birlikte önerilen yamayı üretmek doğal bir sonraki adım.\n- **Kurumsal uygulamalar:** ERP ve iş uygulamalarının web arayüzleri ile REST/OData API'leri (ör. IFS Cloud gibi) yetkilendirme hatalarına açık. **Rol/izin matrisini** okuyup her rol için yetki aşımı (IDOR, yatay/dikey yetki yükseltme) deneyen bir profil, bu dünyada çok değerli olur.\n- **Veritabanı katmanı:** PL/SQL paketlerinde dinamik SQL (`EXECUTE IMMEDIATE` + string birleştirme) kaynaklı enjeksiyonları API'den geriye doğru izleyen bir analiz ajanı, kod-tabanlı yaklaşımın en güçlü kullanım alanlarından biri olabilir.\n- **Regresyon hafızası:** Bir kez bulunan açığın PoC'sini kalıcı bir teste dönüştürüp her sürümde tekrar koşmak."
+      },
+      "glossary": [
+        {
+          "term": "Pentest (sızma testi)",
+          "def": "Bir sisteme izinli şekilde saldırgan gibi yaklaşarak güvenlik açıklarını bulma ve istismar edilip edilemediğini deneme işi."
+        },
+        {
+          "term": "False positive (yanlış alarm)",
+          "def": "Aracın açık var dediği ama aslında açık olmayan durum. Çok olursa ekip gerçek sorunları gözden kaçırır."
+        },
+        {
+          "term": "PoC (kavram kanıtı)",
+          "def": "Bir açığın gerçekten istismar edilebildiğini gösteren çalışan küçük örnek saldırı."
+        },
+        {
+          "term": "Exploit",
+          "def": "Bir güvenlik açığını kullanarak sistemde istenmeyen bir şey yaptıran saldırı adımı veya kodu."
+        },
+        {
+          "term": "White-box test",
+          "def": "Test edenin kaynak koda erişebildiği test türü. Kodu görmeden yapılan teste black-box denir."
+        },
+        {
+          "term": "OWASP",
+          "def": "Web güvenliği üzerine çalışan açık topluluk. En yaygın web açıklarının listesi (OWASP Top 10) sektör standardı sayılır."
+        },
+        {
+          "term": "SQL enjeksiyonu",
+          "def": "Kullanıcı girdisinin sorguya kontrolsüz eklenmesiyle saldırganın veritabanında kendi SQL komutunu çalıştırabilmesi."
+        },
+        {
+          "term": "XSS (Cross-Site Scripting)",
+          "def": "Saldırganın bir web sayfasına kötü amaçlı JavaScript yerleştirip başka kullanıcıların tarayıcısında çalıştırması."
+        },
+        {
+          "term": "SSRF (Server-Side Request Forgery)",
+          "def": "Sunucuyu kandırıp saldırganın seçtiği bir adrese (çoğu zaman iç ağa) istek attırma açığı."
+        },
+        {
+          "term": "IDOR",
+          "def": "Bir kaydın kimliğini (ör. URL'deki sipariş numarasını) değiştirerek yetkisi olmayan başka birinin verisine erişebilme açığı."
+        },
+        {
+          "term": "Güven sınırı (trust boundary)",
+          "def": "Verinin güvenilir bir bölgeden güvenilmeyen bir bölgeye (veya tersine) geçtiği nokta; ör. kullanıcı girdisinin sunucuya girdiği yer."
+        },
+        {
+          "term": "SARIF",
+          "def": "Statik analiz ve güvenlik araçlarının bulgularını paylaşmak için standart JSON formatı. GitHub gibi platformlar doğrudan okuyabilir."
+        },
+        {
+          "term": "Ephemeral konteyner",
+          "def": "İş bitince silinen, geçici olarak açılan izole çalışma ortamı."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamaları bağımlılıklarıyla birlikte izole kutular (konteyner) içinde çalıştırmayı sağlayan araç."
+        },
+        {
+          "term": "Playwright",
+          "def": "Tarayıcıyı kodla kontrol etmeyi sağlayan otomasyon aracı; tıklama, form doldurma gibi işlemleri otomatik yapar."
+        },
+        {
+          "term": "BYOK (Bring Your Own Key)",
+          "def": "Aracın kendi hesabı yerine sizin yapay zekâ sağlayıcısı API anahtarınızla çalışması; maliyet ve veri kontrolü sizde kalır."
+        },
+        {
+          "term": "Prompt injection",
+          "def": "Yapay zekâ modelinin okuduğu içeriğe gizlenmiş talimatlarla modelin yönlendirilmesi saldırısı."
+        },
+        {
+          "term": "Severity gate",
+          "def": "CI hattında belirli önem derecesinde bulgu çıkarsa derlemeyi/dağıtımı durduran kontrol kuralı."
+        },
+        {
+          "term": "Monorepo",
+          "def": "Birden fazla paketin veya projenin tek bir depoda birlikte tutulması."
+        },
+        {
+          "term": "Turborepo",
+          "def": "Monorepo'larda derleme ve test işlerini önbellekleyip paralel çalıştırarak hızlandıran araç."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Açık kaynak lisansı; yazılımı değiştirip ağ üzerinden hizmet olarak sunarsanız kaynak kodunu da paylaşmanızı şart koşar."
+        },
+        {
+          "term": "CI/CD",
+          "def": "Kod her değiştiğinde otomatik derleme, test ve dağıtım yapan süreç ve araçlar bütünü."
+        },
+        {
+          "term": "LLM",
+          "def": "Büyük dil modeli; metin anlayıp üretebilen yapay zekâ modeli (ör. Claude, GPT)."
+        }
+      ]
+    },
+    {
+      "name": "openbkn-ai/bkn-foundry",
+      "url": "https://github.com/openbkn-ai/bkn-foundry",
+      "stars": "2.4k",
+      "language": "Go",
+      "sections": {
+        "serves": "BKN Foundry, şirketin dağınık bilgisini — veritabanlarındaki veriyi, iş kurallarını, süreçleri ve uzman bilgisini — **yapay zekâ ajanlarının anlayabileceği, çalıştırabileceği ve doğrulayabileceği** bir **iş bilgi ağına (business knowledge network)** dönüştürmeyi hedefleyen, **ontoloji odaklı** bir platform. OpenBKN projesinin çekirdek deposu.\n\nÇözdüğü problem, kurumsal AI projelerinin en büyük duvarı: ajanı şirketin sistemlerine bağladığınızda iki şey olur:\n\n- **Bağlam sorunu:** Ajan `CUST_ORD_TAB.STATE_CODE = 'R'` gibi bir kolonun ne anlama geldiğini bilmez. Tablo adları, kodlar ve iş kuralları dokümana değil, insanların kafasına gömülüdür.\n- **Kontrol sorunu:** Ajana “siparişi iptal et” yetkisi verdiğinizde hangi kurallara uyacağını, hangi riskleri taşıdığını ve ne yaptığının nasıl izleneceğini tanımlamak zordur.\n\nBKN Foundry'nin cevabı: işi **Nesne → Eylem → Kural → Kısıt** zinciriyle modellemek. Ajan bir aracı çağırdığında bu çağrı; hangi iş nesnesine (ör. Sipariş), hangi eyleme (İptal), hangi kurala (sevk edilmişse iptal edilemez) bağlı olduğu belli şekilde yapılıyor ve her adım geriye doğru izlenebiliyor.\n\nModel dört öğe etrafında kurulu: **Veri, Mantık, Risk ve Eylem.** Kısacası: ERP ve kurumsal veri üzerinde güvenli ajanlar kurmak isteyenler için bir **“anlam katmanı”**.",
+        "tech": "**Katmanlı mimari**\n\n- **VEGA — veri sanallaştırma:** Mevcut veri kaynaklarını yerinde bırakıp üzerlerine **mantıksal görünümler** kuruyor; içerik ve graf indeksleri üretiyor. Sertifikalı konnektörler arasında **Oracle**, **SQL Server** ve (Enterprise sürümde) **SAP HANA** var. Yani veriyi kopyalamadan, anlamı üstüne giydiriyor.\n- **BKN Engine / Context Loader:** Ajana bağlam sağlayan motor. Önce ilgili bilgiyi **getiriyor (retrieval)**, sonra **yeniden sıralıyor (reranking)** ve sıkıştırıyor. Hazırlanmış araç setleri ve **şema ön yükleme** ile doğruluğu artırıp **token** tüketimini düşürdüğünü söylüyor.\n- **BKN Lang:** Markdown tabanlı bir modelleme dili. Hem iş uzmanının okuyup yazabileceği hem de ajanın işleyebileceği şekilde tasarlanmış — ontolojiyi koddan değil, okunabilir metinden kurmak bilinçli bir tercih.\n- **Exec Factory:** API, **MCP**, fonksiyon ve **skill**'leri bağlayıp yayınlıyor; bir **sandbox** çalışma ortamı sunuyor.\n- **BKN Safe:** Kimlik, yetki, politika ve denetim kaydı.\n- **BKN Agent:** Yerleşik ajan çalışma ortamı; motoru MCP üzerinden tüketiyor.\n- **BKN Trace:** Çağrı zincirlerini teşhis etme.\n\n**Neden bu yaklaşım?** Klasik **RAG** belgeleri parçalara bölüp benzerliğe göre getirir; ama “bu müşterinin açık siparişleri” gibi yapılandırılmış sorularda zayıf kalır. Ontoloji, nesneler arası ilişkileri açıkça tanımladığı için ajan grafikte gezinerek doğru veriye ulaşabiliyor.\n\n**Altyapı:** Kurulum **Kubernetes** üzerinde, ayrı bir `openbkn-deploy` deposundaki betiklerle (preflight → install → onboard). Erişim **CLI**, TypeScript/Python **SDK** ve bir ajan skill'i üzerinden; web arayüzü (BKN Studio) ayrı depoda. Onboarding sırasında bir **LLM** ve bir **embedding** modeli kaydediliyor.\n\n**Sürümler ve lisans:** Community, Professional, Enterprise. Apache 2.0 bileşenler ile ek koşullar içeren “OpenBKN License” karışık — her dosyanın başlığında hangi lisansa tabi olduğu yazıyor.",
+        "why": "**Zamanlama: “Ajanlar veriye bağlandı, şimdi anlamı lazım”**\n\n2026'nın kurumsal AI gündemi, sohbet botlarından işlem yapan ajanlara kaydı. Bu geçişte herkes aynı şeyi fark etti: modeller yeterince zeki, eksik olan **iş semantiği**. Palantir'in ontoloji yaklaşımının büyük ilgi görmesi, bu fikri kurumsal dünyada popüler hale getirdi; BKN Foundry açık kaynak tarafta benzer bir boşluğu dolduruyor.\n\n**İvmenin sebepleri:**\n\n- **Kurumsal veritabanı konnektörleri** — Oracle ve SAP HANA desteği, “gerçek” kurumsal ortamları hedeflediğini gösteriyor; çoğu açık kaynak ajan aracı sadece Postgres/SaaS API'lerine odaklanıyor.\n- **Kıyaslama iddiası** — İK özgeçmiş soru-cevap testinde Dify, BiSheng ve RAGFlow'a karşı %99,31 doğruluk raporluyor (Dify %96,55). Ortalama gecikme ise 43,7 sn ile BiSheng'in (19,5 sn) gerisinde; rakamlar projenin kendi beyanı.\n- **Yönetişim (governance) vurgusu** — denetim, yetki, izlenebilirlik; risk ve uyum ekiplerinin ilk sorduğu sorulara hazır cevap.\n- **Olgunluk sinyali** — 2.600+ commit, sürüm notları, eski sürümlerden veri taşıma aracı.\n\n**Kime hitap ediyor?**\n\n- ERP ve kurumsal veri ambarı üzerinde AI projesi yürüten **veri ve kurumsal mimari ekipleri**.\n- “Ajanı üretime alalım ama denetlenebilir olsun” diyen büyük şirketler.\n- Ontoloji ve **bilgi grafiği** konusunda çalışan geliştiriciler.",
+        "evolve": "**Eksikler ve riskler**\n\n- **Ağır kurulum:** Kubernetes zorunluluğu denemek isteyen bireysel geliştiriciyi uzaklaştırıyor. Tek komutla ayağa kalkan bir **Docker Compose demo** modu, topluluk büyümesi için kritik.\n- **Lisans karmaşası:** Değiştirilmiş Apache + sürüm katmanları, kurumsal hukuk ekiplerinde soru işaretleri yaratabilir; Professional'da kalan özellikler (ontoloji kurma, değerlendirme) Community sürümünün değerini sınırlıyor.\n- **Gecikme:** 40+ saniyelik ortalama yanıt, etkileşimli kullanım için yavaş; önbellek ve ön hesaplanmış görünümlerle iyileştirme alanı büyük.\n- **Belgeler:** Teknoloji yığını ve iç mimari README'de net değil; katkıcı çekmek için daha açık olmalı.\n\n**PL/SQL / ERP / IFS dünyası için fırsatlar**\n\n- **Oracle konnektörü zaten var** — bu, IFS gibi Oracle üzerinde çalışan ERP'ler için doğrudan bir kapı. Bir sonraki adım, ERP'nin kendi meta verisini (IFS'te **entity**, **projection**, **LU** tanımları ve iş durumu (state) makineleri) otomatik okuyup ontolojiye dönüştüren bir “ERP ontoloji içe aktarıcı” olur. Bu, modellemeyi aylardan günlere indirir.\n- **PL/SQL paketlerini eylem olarak tanımlamak:** `Customer_Order_API.Cancel__` gibi mevcut iş mantığını, kuralları ve kısıtlarıyla birlikte ajana güvenli bir “eylem” olarak açmak — ajanı tabloya doğrudan yazdırmak yerine ERP'nin kendi doğrulamalarından geçirmek.\n- **Hazır sektör ontolojileri:** Sipariş, stok, satın alma, bakım gibi standart ERP alanları için başlangıç şablonları, benimsenmeyi çok hızlandırır.\n- **Etki analizi:** Ontolojide bir kural değiştiğinde hangi ajanların, araçların ve raporların etkileneceğini gösteren bir görünüm."
+      },
+      "glossary": [
+        {
+          "term": "Ontoloji",
+          "def": "Bir alandaki kavramların (ör. Müşteri, Sipariş), özelliklerinin ve birbirleriyle ilişkilerinin açıkça tanımlandığı model; bir tür ortak sözlük ve harita."
+        },
+        {
+          "term": "Bilgi grafiği (knowledge graph)",
+          "def": "Varlıkları düğüm, aralarındaki ilişkileri kenar olarak saklayan veri yapısı; 'bu müşterinin siparişleri' gibi ilişkisel sorulara uygundur."
+        },
+        {
+          "term": "İş semantiği",
+          "def": "Verinin iş dünyasındaki anlamı; ör. bir durum kodunun 'onaylandı' demek olduğu bilgisi."
+        },
+        {
+          "term": "Veri sanallaştırma",
+          "def": "Veriyi kaynağından kopyalamadan, farklı sistemlerdeki verinin tek bir mantıksal görünüm üzerinden sorgulanabilmesi."
+        },
+        {
+          "term": "Mantıksal görünüm (logical view)",
+          "def": "Fiziksel tabloların üzerine kurulan, veriyi iş açısından anlamlı şekilde sunan sanal tablo veya yapı."
+        },
+        {
+          "term": "Retrieval",
+          "def": "Bir soruya cevap vermek için büyük bir bilgi havuzundan ilgili parçaları bulup getirme adımı."
+        },
+        {
+          "term": "Reranking",
+          "def": "Getirilen sonuçları ikinci, daha hassas bir modelle yeniden sıralayıp en alakalı olanları öne alma."
+        },
+        {
+          "term": "RAG",
+          "def": "Modelin cevap üretmeden önce ilgili belge veya veriyi getirip bunu bağlam olarak kullanması."
+        },
+        {
+          "term": "Embedding",
+          "def": "Metni, anlam benzerliği ölçülebilen sayısal bir vektöre çevirme; benzer anlamlı metinler birbirine yakın vektörler alır."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlediği küçük parçalar; maliyet ve bağlam sınırı token sayısıyla ölçülür."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "AI uygulamalarının araç ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Skill (ajan becerisi)",
+          "def": "Bir ajana belirli bir işi nasıl yapacağını anlatan, talimat ve betiklerden oluşan paket."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Kodun ana sistemden yalıtılmış, zarar veremeyeceği güvenli ortamda çalıştırılması."
+        },
+        {
+          "term": "Kubernetes",
+          "def": "Konteynerleştirilmiş uygulamaları birçok sunucu üzerinde otomatik dağıtan, ölçekleyen ve yöneten platform."
+        },
+        {
+          "term": "kind",
+          "def": "Kubernetes kümesini yerel bilgisayarda Docker konteynerleri içinde çalıştırmaya yarayan araç; geliştirme ve test için kullanılır."
+        },
+        {
+          "term": "SAP HANA",
+          "def": "SAP'nin bellek içi (in-memory) çalışan, SAP ERP sistemlerinin temelini oluşturan veritabanı."
+        },
+        {
+          "term": "Yönetişim (governance)",
+          "def": "Kimin neye erişebileceğini, hangi kurallara uyulacağını ve yapılanların nasıl denetleneceğini belirleyen kurallar ve süreçler bütünü."
+        },
+        {
+          "term": "Denetim kaydı (audit log)",
+          "def": "Sistemde kimin ne zaman ne yaptığını değiştirilemez şekilde kaydeden günlük."
+        },
+        {
+          "term": "TCO",
+          "def": "Toplam sahip olma maliyeti; bir sistemin lisans, kurulum, işletme ve bakım dahil tüm maliyeti."
+        },
+        {
+          "term": "Entity / Projection / LU (IFS)",
+          "def": "IFS ERP'de iş nesnelerini (entity), bunların dışarı açılan API görünümlerini (projection) ve mantıksal birimlerini (LU) tanımlayan yapı taşları."
+        },
+        {
+          "term": "PL/SQL paketi",
+          "def": "Oracle veritabanında ilişkili prosedür ve fonksiyonları bir arada tutan, iş mantığının sıkça yazıldığı kod birimi."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanım dahil geniş izin veren, patent hakları da içeren popüler açık kaynak lisansı."
+        }
+      ]
+    },
+    {
+      "name": "pocket-id/pocket-id",
+      "url": "https://github.com/pocket-id/pocket-id",
+      "stars": "10.9k",
+      "language": "Go",
+      "sections": {
+        "serves": "Pocket ID, kendi sunucunuzda çalıştırabileceğiniz, **OpenID Connect sertifikalı** ve **OAuth 2.0** uyumlu, sade bir **kimlik sağlayıcı (identity provider)**. Yani diğer uygulamalarınıza “Pocket ID ile giriş yap” düğmesi ekleyip tüm kullanıcı girişlerini tek merkezden yönetmenizi sağlıyor.\n\nEn belirgin özelliği: **sadece passkey** ile giriş. Şifre yok. Kullanıcı parmak izi, yüz tanıma, telefon ya da **YubiKey** gibi bir donanım anahtarıyla giriş yapıyor.\n\nÇözdüğü problem iki katmanlı:\n\n- **Şifre yorgunluğu ve riski:** Kendi barındırdığınız 10 farklı uygulama (dosya sunucusu, wiki, izleme paneli, Git sunucusu…) = 10 ayrı şifre, 10 ayrı sızıntı riski.\n- **Mevcut çözümlerin ağırlığı:** **Keycloak** veya **ORY Hydra** gibi kimlik sağlayıcılar güçlü ama basit ihtiyaçlar için fazla karmaşık; kurulumu ve bakımı başlı başına bir iş.\n\nPocket ID bu ikisinin ortasında duruyor: **tek bir Docker konteyneriyle** ayağa kalkan, sade arayüzlü, ama standartlara tam uyan bir **SSO** sunucusu. Kısacası: “Evdeki/ekibimdeki self-hosted uygulamalara tek ve şifresiz bir giriş istiyorum, Keycloak'la boğuşmak istemiyorum” diyenler için.",
+        "tech": "**Backend: Go**\n\nArka uç Go ile yazılmış (`backend/go.mod`); `cmd` ve `internal` dizin yapısı, Go topluluğunun standart proje düzenini izliyor. Go'nun tek dosya derlenmesi ve düşük bellek kullanımı, ev sunucusu ya da küçük bir VPS'te sürekli açık kalacak bir kimlik servisi için ideal. Geliştirmede **Air** ile canlı yeniden yükleme ve **golangci-lint** ile sıkı kod denetimi kullanılıyor.\n\n**Frontend: Vite tabanlı TypeScript arayüzü**\n\nArayüz Vite ile derlenen bir TypeScript uygulaması (Svelte ekosistemi); çeviriler **inlang** ile yönetiliyor — çok dilli destek baştan düşünülmüş.\n\n**Passkey / WebAuthn**\n\nPasskey'ler **WebAuthn** standardına dayanıyor: cihazınız her site için bir **açık/özel anahtar çifti** üretiyor; özel anahtar cihazdan hiç çıkmıyor. Sunucu sadece açık anahtarı saklıyor. Bu yüzden:\n\n- Sunucu sızdırılsa bile çalınacak bir şifre yok.\n- **Phishing (oltalama)** neredeyse imkânsız; passkey sadece kayıtlı olduğu alan adında çalışıyor.\n\n**Standartlar: OIDC + OAuth 2.0**\n\nPocket ID'nin değerinin büyük kısmı standarda sadık olmasından geliyor: OIDC sertifikası, “OIDC ile giriş” destekleyen her uygulamanın (Grafana, Nextcloud, Gitea, Proxmox, Portainer vb. gibi yaygın self-hosted araçların) özel bir eklenti olmadan bağlanabilmesi demek.\n\n**Dağıtım:** Önerilen yol **Docker / docker-compose**; Kubernetes için resmi bir **Helm chart** da var. Lisans **BSD-2-Clause** — çok serbest, ticari kullanıma açık.",
+        "why": "**Zamanlama: Passkey'ler ana akıma girdi**\n\nApple, Google ve Microsoft passkey'leri işletim sistemi seviyesinde destekliyor; parola yöneticileri passkey senkronizasyonu yapıyor. Kullanıcılar artık “şifresiz giriş”e alışkın. Self-hosted dünyasında ise bu deneyimi sunan sade bir araç eksikti.\n\n**İvmenin sebepleri:**\n\n- **Sadelik vaadi** — Self-hosting topluluğunda (homelab, r/selfhosted) Authelia, Authentik ve Keycloak arasındaki tartışmanın ortak şikâyeti karmaşıklık. Pocket ID “tek iş, iyi yapılmış” yaklaşımıyla bu boşluğa oturuyor.\n- **Güvenlik + kolaylık bir arada** — Normalde birbirine zıt bu iki hedefi passkey'ler sayesinde aynı anda sunuyor.\n- **Sertifika güveni** — “OpenID Certified” rozeti, hobi projesi olmadığına dair güçlü bir sinyal; kurumsal küçük ekipler de gönül rahatlığıyla deniyor.\n- **Sağlıklı proje göstergeleri** — 10,9k yıldız, düşük açık PR sayısı, Vercel Open Source Program desteği.\n\n**Kime hitap ediyor?**\n\n- Evde veya küçük ofiste birden fazla self-hosted servis çalıştıranlar.\n- İç araçlarına (wiki, dashboard, CI) basit bir SSO isteyen startup ve küçük ekipler.\n- Şifresiz kimlik doğrulamayı denemek isteyen geliştiriciler.",
+        "evolve": "**Eksikler**\n\n- **Yedek giriş yolu:** Sadece passkey yaklaşımı güçlü ama cihazını kaybeden kullanıcı için kurtarma akışı kritik. Tek seferlik giriş kodları gibi mekanizmaların kurumsal politikalarla (onay gerektiren kurtarma) zenginleşmesi gerekir.\n- **Kurumsal dizin entegrasyonu:** Active Directory / **LDAP** senkronizasyonu ve **SCIM** ile otomatik kullanıcı sağlama, şirket ortamına geçişin anahtarı; bu alanın olgunlaşması Pocket ID'yi homelab'dan KOBİ'ye taşır.\n- **İnce yetkilendirme:** Kimlik doğrulama (kimsin?) tarafı güçlü; yetkilendirme (ne yapabilirsin?) tarafında grup bazlı uygulama erişimi ve özel **claim**'ler daha zengin politika kurallarına dönüşebilir.\n\n**Fırsatlar**\n\n- **Kurumsal iç araçlar için SSO kapısı:** ERP çevresinde çok sayıda yardımcı web aracı (raporlama portalları, entegrasyon panelleri, iç dashboard'lar) olur ve hepsi ayrı şifreyle korunur. Pocket ID bunlar için hafif bir ortak giriş katmanı olabilir. **IFS Cloud** gibi OIDC ile harici kimlik sağlayıcı kabul eden sistemlerde test/geliştirme ortamları için basit bir IdP olarak kullanmak da ilginç bir senaryo.\n- **Ters vekil sunucu (reverse proxy) entegrasyonu:** Caddy/Traefik/Nginx önünde, OIDC desteklemeyen eski uygulamaları da koruyan **forward-auth** modu, kullanım alanını katlar.\n- **Denetim ve uyum:** Giriş kayıtlarını SIEM sistemlerine aktarma ve şüpheli giriş uyarıları, güvenlik ekiplerini ikna eder."
+      },
+      "glossary": [
+        {
+          "term": "Kimlik sağlayıcı (IdP)",
+          "def": "Kullanıcının kim olduğunu doğrulayan ve bu bilgiyi diğer uygulamalara güvenli şekilde ileten merkezi servis."
+        },
+        {
+          "term": "OpenID Connect (OIDC)",
+          "def": "OAuth 2.0 üzerine kurulu, uygulamaların kullanıcı kimliğini standart bir yolla doğrulamasını sağlayan protokol."
+        },
+        {
+          "term": "OAuth 2.0",
+          "def": "Bir uygulamanın, kullanıcının şifresini görmeden başka bir servise sınırlı erişim yetkisi almasını sağlayan standart."
+        },
+        {
+          "term": "Passkey",
+          "def": "Şifre yerine cihazdaki kriptografik anahtarla, parmak izi veya yüz tanıma gibi yöntemlerle yapılan giriş."
+        },
+        {
+          "term": "WebAuthn",
+          "def": "Tarayıcıların passkey ve donanım anahtarlarıyla kimlik doğrulamasını sağlayan web standardı."
+        },
+        {
+          "term": "Açık/özel anahtar çifti",
+          "def": "Biri gizli tutulan (özel), diğeri paylaşılabilen (açık) iki matematiksel anahtar; özel anahtarla imzalanan şey açık anahtarla doğrulanır."
+        },
+        {
+          "term": "YubiKey",
+          "def": "USB veya NFC ile bağlanan, kimlik doğrulama için kullanılan fiziksel güvenlik anahtarı."
+        },
+        {
+          "term": "SSO (Single Sign-On)",
+          "def": "Bir kez giriş yaparak birden fazla uygulamaya ayrı ayrı şifre girmeden erişebilme."
+        },
+        {
+          "term": "Phishing (oltalama)",
+          "def": "Sahte site veya mesajlarla kullanıcının şifresini ya da bilgilerini çalmaya çalışan saldırı."
+        },
+        {
+          "term": "Claim",
+          "def": "Kimlik sağlayıcının uygulamaya ilettiği kullanıcı bilgisi parçası; ör. e-posta, ad veya üye olunan grup."
+        },
+        {
+          "term": "LDAP",
+          "def": "Kurumlarda kullanıcı ve grup bilgilerini tutan dizin servislerine erişim protokolü; Active Directory bunu kullanır."
+        },
+        {
+          "term": "SCIM",
+          "def": "Kullanıcı hesaplarının sistemler arasında otomatik oluşturulup güncellenip silinmesi için standart protokol."
+        },
+        {
+          "term": "Keycloak",
+          "def": "Red Hat destekli, çok güçlü ama kurulumu ve yönetimi karmaşık açık kaynak kimlik ve erişim yönetimi sunucusu."
+        },
+        {
+          "term": "Helm chart",
+          "def": "Bir uygulamayı Kubernetes'e kurmak için gereken tüm tanımları paketleyen şablon seti."
+        },
+        {
+          "term": "Reverse proxy",
+          "def": "İstemcilerden gelen istekleri karşılayıp arkadaki uygulamalara yönlendiren ara sunucu (ör. Nginx, Caddy, Traefik)."
+        },
+        {
+          "term": "Forward-auth",
+          "def": "Reverse proxy'nin her isteği önce bir kimlik servisine sorup, giriş yapılmamışsa uygulamaya hiç iletmediği koruma yöntemi."
+        },
+        {
+          "term": "SIEM",
+          "def": "Güvenlik kayıtlarını merkezi olarak toplayıp analiz eden ve şüpheli olaylarda alarm üreten sistem."
+        },
+        {
+          "term": "Homelab",
+          "def": "Meraklıların evde kurduğu, kendi sunucu ve servislerini barındırdığı kişisel altyapı."
+        },
+        {
+          "term": "BSD-2-Clause",
+          "def": "Telif bildirimini korumak dışında neredeyse hiçbir koşul koymayan, çok serbest açık kaynak lisansı."
+        },
+        {
+          "term": "Air",
+          "def": "Go projelerinde kod değiştikçe uygulamayı otomatik yeniden derleyip başlatan geliştirme aracı."
+        },
+        {
+          "term": "golangci-lint",
+          "def": "Go kodunu birçok denetleyiciyle tarayıp hata ve stil sorunlarını bulan araç."
+        },
+        {
+          "term": "Vite",
+          "def": "Modern web arayüzlerini çok hızlı geliştirme sunucusu ve derleme ile paketleyen araç."
+        }
+      ]
+    }
+  ]
+}
