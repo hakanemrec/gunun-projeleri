@@ -1,0 +1,329 @@
+{
+  "date": "2026-12-15",
+  "projects": [
+    {
+      "name": "hindsightai/hindsight",
+      "url": "https://github.com/hindsightai/hindsight",
+      "stars": "73.4k",
+      "language": "Python",
+      "sections": {
+        "serves": "Hindsight, yapay zekâ ajanları için bir **hafıza sistemi (agent memory)**. İddiası basit ama iddialı: çoğu hafıza çözümü sadece “geçmiş konuşmayı hatırlamaya” odaklanırken, Hindsight ajanın **zamanla öğrenmesini** hedefliyor.\n\nÇözdüğü problem tanıdık: bir LLM ajanı her oturuma sıfırdan başlar. Kullanıcının tercihlerini, daha önce yaşanan hataları, projeye dair öğrenilmiş dersleri bir sonraki gün hatırlamaz. Klasik çözüm olan **RAG** ise “benzer metni bul getir” mantığıyla çalışır; çelişen bilgileri ayıklayamaz, zaman sırasını bilmez, deneyimden ders çıkarmaz.\n\nHindsight üç temel işlem sunuyor:\n\n- **Retain (sakla)** — konuşmadan ya da olaydan gerçekleri, varlıkları, ilişkileri ve zaman bilgisini çıkarıp kaydeder.\n- **Recall (hatırla)** — soruya en uygun hafızaları birden fazla yöntemle bulup getirir.\n- **Reflect (düşün)** — mevcut hafızalar üzerinde akıl yürütüp yeni bağlantılar kurar, “arama” değil “çıkarım” gerektiren sorulara cevap verir.\n\nHafıza **bank** denen izole kutularda tutulur: her kullanıcı, ajan ya da proje için ayrı bir bank. Kısacası: “Ajanım beni tanısın, hatalarından öğrensin” diyen herkese hitap ediyor.",
+        "tech": "**Dört tür hafıza**\n\nHindsight bilgiyi düz metin parçaları olarak değil, türlerine ayırarak saklıyor:\n\n- **Dünya gerçekleri (world facts)** — “Müşteri X'in ERP'si IFS Cloud” gibi nesnel bilgiler.\n- **Deneyimler (experiences)** — ajanın yaşadığı olaylar.\n- **Gözlemler (observations)** — birden çok gerçekten **konsolide edilmiş inançlar**; her birinin kanıt listesi ve “kaç kez doğrulandı” sayacı var. Yeni kanıt gelince üzerine yazılmıyor, **inceltiliyor**.\n- **Zihinsel modeller (mental models)** — bank hakkında sık sorulan sorulara hazır “daimi cevaplar”. Okumak bir veritabanı okumasından ibaret; ne arama ne LLM çağrısı gerekiyor.\n\n**Hibrit arama (recall)**\n\nRecall dört stratejiyi **paralel** çalıştırıyor:\n\n1. **Vektör (semantik) arama** — anlam benzerliği\n2. **BM25** — klasik anahtar kelime araması\n3. **Graf gezintisi** — varlık, zaman ve neden-sonuç bağlantıları üzerinden\n4. **Zaman aralığı filtresi**\n\nSonuçlar **reciprocal rank fusion (RRF)** ile birleştirilip bir **cross-encoder** ile yeniden sıralanıyor, sonra token bütçesine göre kırpılıyor. Neden bu kadar katman? Çünkü tek bir yöntem her soruyu yakalayamıyor: “geçen salı ne konuştuk” sorusu zaman filtresi, “fatura modülündeki o hata” sorusu anahtar kelime, “bu müşteriye benzer vakalar” sorusu semantik arama ister.\n\n**Kendi küçük modelleri**\n\nEkip, her işi büyük LLM'e yaptırmak yerine üç küçük model yayınlamış: karar verici **hs-decide-1-flash** (0.8B, Apache 2.0), yeniden sıralayıcı **hs-rerank-1** (114M) ve 384 boyutlu **embedding** modeli **hs-embed-1** (112M). Bu, hem maliyeti hem gecikmeyi düşürmek için bilinçli bir tercih.\n\n**Depolama ve dağıtım**\n\n- Veritabanı: **PostgreSQL + pgvector** ya da **Oracle AI Database 23ai**; yerel kullanım için gömülü bir Postgres (pg0).\n- 25+ LLM sağlayıcısı (OpenAI, Anthropic, Gemini, Bedrock, Ollama…).\n- Docker, Docker Compose, `pip install hindsight-api`, Kubernetes için **Helm** chart ve yönetilen bulut seçeneği.\n- Python, Node.js ve Go istemcileri; her bank için hazır bir **MCP** uç noktası (`/mcp/{bank_id}/`).\n- **Memory Defense**: kaydedilen içeriği 45 farklı sır/kişisel veri kalıbına karşı tarayıp maskeleyen isteğe bağlı bir politika.",
+        "why": "**Zamanlama:** 2026'nın büyük teması, ajanların “oturumdan oturuma” sürekliliği. Kodlama ajanları (Claude Code, Codex, Cursor) günlük iş aracına dönüştükçe “her sabah projeyi baştan anlatmak” en büyük sürtünme noktası hâline geldi. Hindsight tam bu boşluğa oturuyor ve haftada **8 bin+** yıldızla trendin tepesinde.\n\n**Güvenilirlik sinyali:** README, **LongMemEval** kıyaslamasında en iyi sonucu aldığını iddia ediyor ve bunun **Virginia Tech** ile **The Washington Post** tarafından bağımsız olarak tekrarlandığını belirtiyor. Arkasında bir arXiv makalesi de var. Hafıza alanında herkes kendi rakamını açıkladığı için “bağımsız doğrulama” vurgusu dikkat çekiyor.\n\n**Entegrasyon genişliği:** 60'tan fazla entegrasyon — kodlama ajanları, LangGraph, CrewAI, LlamaIndex, OpenAI Agents SDK gibi framework'ler, n8n/Zapier gibi kodsuz araçlar ve Obsidian. `hindsight-litellm` paketi ise mevcut OpenAI/Anthropic çağrılarını tek satırla sarıp otomatik hatırla-sakla döngüsü kuruyor; yani benimsemenin önündeki engel çok düşük.\n\n**Kimlere hitap ediyor?**\n\n- Kendi ajanını ya da asistanını kuran ürün ekipleri\n- Kodlama ajanlarına kalıcı proje hafızası isteyen geliştiriciler\n- **Oracle** altyapısı olan kurumlar: Oracle AI Database 23ai desteği, ERP verisini zaten Oracle'da tutan ekipler için ajan hafızasını mevcut veritabanında barındırma imkânı demek.\n\nMIT lisansı ve tamamen kendi sunucunda çalışabilmesi de kurumsal tarafta güven veriyor.",
+        "evolve": "**Eksikler ve riskler**\n\n- **Karmaşıklık:** Dört hafıza türü, dört arama stratejisi, konsolidasyon, üç ayrı model… Küçük bir proje için bu kurulum ağır kaçabilir. Daha sade bir “lite” profil işe yarardı.\n- **Yanlış öğrenme:** Ajan zamanla “inanç” oluşturuyorsa, yanlış bir gözlem de pekişebilir. Gözlemlerin kanıtlarını gösteren ve insanın tek tıkla düzeltebildiği bir **denetim arayüzü** kritik.\n- **Unutma politikası:** KVKK/GDPR açısından “şu kişiye dair her şeyi sil” talebinin graf ve konsolide gözlemlere kadar nasıl yayıldığı net belgelenmeli.\n\n**Fırsatlar**\n\n- **ERP/kurumsal hafıza:** IFS ya da Oracle EBS projelerinde müşteri özelleştirmeleri, bilinen hatalar ve PL/SQL paketlerinin geçmişi bir bank'ta tutulursa, destek ve geliştirme ajanları “bu müşteride bu prosedür neden böyle yazılmış” sorusuna kurum hafızasıyla cevap verebilir. Oracle 23ai desteği bu senaryoyu doğrudan mümkün kılıyor.\n- **Takım hafızası:** Bank'lar arası kontrollü paylaşım (örneğin ekip bank'ı + kişisel bank) ile bilgi kişide değil ekipte birikir.\n- **Hafıza değerlendirme araçları:** “Ajan şu an neyi yanlış biliyor?” sorusunu otomatik test eden bir değerlendirme katmanı, hafıza sistemlerinin bir sonraki büyük ihtiyacı olabilir."
+      },
+      "glossary": [
+        {
+          "term": "Agent memory (ajan hafızası)",
+          "def": "Bir yapay zekâ ajanının oturumlar arasında bilgi, tercih ve deneyim saklamasını sağlayan sistem. Ajanın her seferinde sıfırdan başlamasını önler."
+        },
+        {
+          "term": "LLM",
+          "def": "Büyük Dil Modeli. Çok büyük metin verisiyle eğitilmiş, metin anlayıp üretebilen yapay zekâ modeli (ör. GPT, Claude)."
+        },
+        {
+          "term": "RAG",
+          "def": "Retrieval-Augmented Generation. Modele cevap üretmeden önce ilgili belgeleri bulup bağlam olarak veren yöntem."
+        },
+        {
+          "term": "Bank",
+          "def": "Hindsight'ta her kullanıcı, ajan veya proje için ayrılmış izole hafıza kutusu."
+        },
+        {
+          "term": "Konsolidasyon",
+          "def": "Birbiriyle ilişkili tekil bilgilerin birleştirilip daha genel ve kanıtlı bir sonuca dönüştürülmesi."
+        },
+        {
+          "term": "Vektör arama (semantik arama)",
+          "def": "Metinleri sayı dizilerine çevirip anlam bakımından birbirine yakın olanları bulan arama yöntemi; kelimeler birebir eşleşmese bile çalışır."
+        },
+        {
+          "term": "Embedding",
+          "def": "Bir metnin anlamını temsil eden sayı dizisi (vektör). Benzer anlamlı metinlerin embedding'leri birbirine yakındır."
+        },
+        {
+          "term": "BM25",
+          "def": "Kelimelerin bir belgede ne sıklıkta geçtiğine ve ne kadar nadir olduğuna bakarak sıralama yapan klasik anahtar kelime arama algoritması."
+        },
+        {
+          "term": "Graf (bilgi grafı)",
+          "def": "Varlıkları düğüm, aralarındaki ilişkileri bağlantı olarak tutan veri yapısı; “X, Y'nin müşterisidir” gibi ilişkiler üzerinden gezinmeyi sağlar."
+        },
+        {
+          "term": "Reciprocal Rank Fusion (RRF)",
+          "def": "Farklı arama yöntemlerinden gelen sıralı listeleri, her sonucun sırasına göre puan vererek tek bir listede birleştiren basit ve etkili teknik."
+        },
+        {
+          "term": "Cross-encoder",
+          "def": "Soru ile aday metni birlikte okuyup ne kadar alakalı olduklarını puanlayan model; yavaştır ama yeniden sıralamada çok isabetlidir."
+        },
+        {
+          "term": "Reranking (yeniden sıralama)",
+          "def": "İlk aramada bulunan adayların daha hassas bir modelle tekrar puanlanıp en alakalıların öne alınması."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parça (kelime ya da kelime parçası). Maliyet ve bağlam sınırı token ile ölçülür."
+        },
+        {
+          "term": "pgvector",
+          "def": "PostgreSQL'e vektör saklama ve benzerlik araması yeteneği ekleyen eklenti."
+        },
+        {
+          "term": "Oracle AI Database 23ai",
+          "def": "Oracle'ın vektör arama gibi yapay zekâ özelliklerini doğrudan veritabanına ekleyen sürümü."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol. Yapay zekâ ajanlarının harici araç ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Helm chart",
+          "def": "Bir uygulamayı Kubernetes'e kurmak için gereken tüm ayarları paketleyen hazır şablon."
+        },
+        {
+          "term": "LongMemEval",
+          "def": "Sohbet asistanlarının uzun vadeli hafıza yeteneklerini ölçmek için hazırlanmış bir kıyaslama (benchmark) seti."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Farklı sistemlerin aynı koşullarda karşılaştırılması için kullanılan standart test seti."
+        },
+        {
+          "term": "LiteLLM",
+          "def": "Yüzden fazla LLM sağlayıcısını tek ve ortak bir API arayüzüyle kullanmayı sağlayan kütüphane."
+        },
+        {
+          "term": "KVKK / GDPR",
+          "def": "Türkiye'nin ve Avrupa Birliği'nin kişisel verilerin korunmasına dair yasaları; kişiye verisinin silinmesini isteme hakkı tanır."
+        }
+      ]
+    },
+    {
+      "name": "openai/skills",
+      "url": "https://github.com/openai/skills",
+      "stars": "30.0k",
+      "language": "Python",
+      "sections": {
+        "serves": "openai/skills, OpenAI'ın kodlama ajanı **Codex** için hazırlanmış bir **skill kataloğu**. Skill (beceri), bir ajanın belirli bir işi tekrar tekrar aynı kalitede yapabilmesi için paketlenmiş **talimat + betik + kaynak dosya** setidir.\n\nÖrnek düşünün: “PR'daki inceleme yorumlarını tek tek ele al ve düzelt” işi. Her seferinde ajana uzun uzun anlatmak yerine bunu bir skill olarak paketliyorsunuz; ajan ihtiyaç duyduğunda kendisi keşfedip kullanıyor. Repodaki `gh-address-comments` tam olarak bu.\n\nRepo üç katmana ayrılmış:\n\n- **`.system`** — Codex'in son sürümüyle otomatik gelen temel skill'ler\n- **`.curated`** — isimle kurulabilen, OpenAI'ın seçtiği skill'ler\n- **`.experimental`** — klasör adı ya da GitHub URL'si ile kurulan deneysel skill'ler\n\nKurulum Codex içinden tek komut: `$skill-installer gh-address-comments`.\n\n**Önemli not:** README repoyu **kullanımdan kalkmış (deprecated)** olarak işaretliyor ve güncel örnekler için yeni **openai/plugins** reposunu gösteriyor. Yani bu repo artık bir “katalog”dan çok, skill formatının nasıl doğduğunu gösteren referans bir arşiv.",
+        "tech": "**Skill nedir, teknik olarak?**\n\nBir skill, içinde **`SKILL.md`** dosyası olan bir klasördür. Bu dosya, üst kısmında kısa bir **metadata** (ad, açıklama) ve altında ajana yönelik talimatları taşır. Klasörde ayrıca yardımcı betikler, şablonlar ya da referans belgeler bulunabilir.\n\n**Neden bu tasarım?**\n\n- **Aşamalı yükleme (progressive disclosure):** Ajan başta yalnızca skill'lerin kısa açıklamalarını görür. Bir iş o açıklamaya uyduğunda tam talimatı ve dosyaları yükler. Böylece yüzlerce skill kurulu olsa bile **bağlam penceresi** dolmaz.\n- **Düz dosya, sıfır altyapı:** Skill'ler sadece Markdown ve betiklerden oluşuyor; sunucu, veritabanı ya da özel SDK gerekmiyor. Git ile versiyonlanıyor, PR ile gözden geçiriliyor.\n- **Açık standart:** README, **Agent Skills** açık standardına (agentskills.io) bağlantı veriyor. Aynı format Claude Code gibi başka ajanlarda da çalışabiliyor; yani skill yazan biri tek bir araca kilitlenmiyor.\n\n**Lisans modeli:** Repo genelinde tek bir lisans yok; her skill kendi klasöründe ayrı bir `LICENSE.txt` taşıyor. Bu, skill'lerin birer bağımsız paket gibi dağıtılmasına uygun bir tercih.\n\n**Plugin'e geçiş:** Deprecation notu, OpenAI'ın skill'leri daha geniş bir **plugin** kavramının içine taşıdığını gösteriyor. Plugin; skill'lerin yanında komutları, araç bağlantılarını (ör. MCP sunucuları) ve ayarları da tek pakette toplayabiliyor.",
+        "why": "**Neden şimdi tekrar trend?** Repo kullanımdan kalkmış olsa da ~30 bin yıldızla Python trend listesinin başında. Bunun birkaç sebebi var:\n\n- **Skill ekonomisi patladı:** Son haftalarda trend listesi skill paketleriyle dolu — Salesforce'un `sf-skills`'i, Blender skill'leri, YouTube skill'leri, diyagram skill'leri… Skill yazmak isteyen herkes “resmî referans nedir?” diye OpenAI ve Anthropic'in örneklerine bakıyor.\n- **Deprecation duyurusu dikkat çekti:** openai/plugins'e yönlendirme, “skill'ler plugin'lere mi dönüşüyor?” tartışmasını başlattı ve repoya ilgi çekti.\n- **Öğrenme kaynağı:** `.system` klasörü, Codex'in kendi içinde kullandığı temel skill'leri göstermesi açısından ajanların nasıl yönlendirildiğini anlamak isteyenler için değerli.\n\n**Kime hitap ediyor?**\n\n- Codex kullanan ve tekrarlayan işlerini paketlemek isteyen geliştiriciler\n- Kendi şirketi için iç skill kütüphanesi kurmak isteyen platform ekipleri\n- Ajan davranışını “prompt”tan çok “paket” olarak yönetmek isteyen herkes",
+        "evolve": "**Eksikler**\n\n- **Belirsiz geçiş:** Deprecated işareti var ama hangi skill'in plugins reposunda karşılığı olduğu net bir eşleme tablosuyla verilmemiş. Bir **göç rehberi** çok işe yarardı.\n- **Kalite ve güvenlik:** Skill'ler betik çalıştırabildiği için, kurulan bir skill'in ne yaptığını gösteren **izin beyanı** ve imzalama mekanizması eksik. Skill pazarı büyüdükçe bu bir **tedarik zinciri** riski hâline gelir.\n- **Test yok:** Bir skill'in “gerçekten işe yarayıp yaramadığını” ölçen standart bir değerlendirme (eval) formatı yok.\n\n**Fırsatlar**\n\n- **Kurumsal skill kütüphaneleri:** Bir ERP ekibi için “IFS'te yeni bir projection ekle”, “PL/SQL paketine birim testi yaz”, “Oracle hata kodunu yorumla” gibi skill'ler yazılabilir. Ajan bunları ekibin kendi standartlarıyla uygular; yeni gelen bir geliştirici bile ekibin birikimini hazır kullanır.\n- **Çapraz-ajan uyumu:** Agent Skills standardı olgunlaşırsa, bir kez yazılan skill Codex, Claude Code ve diğer ajanlarda aynı şekilde çalışır — tıpkı Dockerfile'ın her yerde çalışması gibi.\n- **Skill keşfi:** Paket yöneticilerindeki gibi arama, sürümleme ve bağımlılık yönetimi sunan bir **skill kayıt merkezi** doğal bir sonraki adım."
+      },
+      "glossary": [
+        {
+          "term": "Codex",
+          "def": "OpenAI'ın terminalde, IDE'de ve bulutta çalışan yapay zekâ kodlama ajanı."
+        },
+        {
+          "term": "Skill (beceri)",
+          "def": "Bir ajanın belirli bir işi tutarlı biçimde yapabilmesi için paketlenmiş talimat, betik ve kaynak dosyalardan oluşan klasör."
+        },
+        {
+          "term": "SKILL.md",
+          "def": "Bir skill'in ana dosyası; skill'in adını, ne işe yaradığını ve ajanın izleyeceği adımları içerir."
+        },
+        {
+          "term": "Metadata",
+          "def": "Bir veri hakkındaki veri; burada skill'in adı ve kısa açıklaması gibi tanıtıcı bilgiler."
+        },
+        {
+          "term": "Deprecated (kullanımdan kalkmış)",
+          "def": "Hâlâ erişilebilen ama artık önerilmeyen ve yerine yenisi gösterilen yazılım ya da özellik."
+        },
+        {
+          "term": "Plugin",
+          "def": "Bir uygulamaya yeni yetenekler ekleyen eklenti paketi; burada skill, komut ve araç bağlantılarını bir arada taşıyan paket."
+        },
+        {
+          "term": "Progressive disclosure (aşamalı yükleme)",
+          "def": "Bilgiyi baştan tümüyle değil, ihtiyaç duyuldukça adım adım açma yaklaşımı; ajanın bağlamını gereksiz yere doldurmamasını sağlar."
+        },
+        {
+          "term": "Bağlam penceresi (context window)",
+          "def": "Bir dil modelinin tek seferde okuyup dikkate alabildiği metin miktarı; dolunca eski bilgiler dışarıda kalır."
+        },
+        {
+          "term": "Agent Skills standardı",
+          "def": "Skill'lerin farklı yapay zekâ ajanlarında aynı şekilde çalışabilmesi için tanımlanmış açık format."
+        },
+        {
+          "term": "PR (Pull Request)",
+          "def": "Bir kod değişikliğinin ana projeye eklenmeden önce incelenmesi için açılan istek."
+        },
+        {
+          "term": "Tedarik zinciri riski",
+          "def": "Dışarıdan alınan bir paket ya da bileşen üzerinden sisteme zararlı kod girmesi tehlikesi."
+        },
+        {
+          "term": "Eval (değerlendirme)",
+          "def": "Bir yapay zekâ sisteminin ya da bileşeninin belirli görevlerde ne kadar başarılı olduğunu ölçen test."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol. Yapay zekâ ajanlarının harici araç ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Projection (IFS)",
+          "def": "IFS Cloud'da veriyi REST/OData servisleri olarak dışarı açan katman."
+        },
+        {
+          "term": "Dockerfile",
+          "def": "Bir uygulamanın çalışacağı ortamı adım adım tarif eden ve her makinede aynı sonucu veren yapılandırma dosyası."
+        }
+      ]
+    },
+    {
+      "name": "sqlc-dev/sqlc",
+      "url": "https://github.com/sqlc-dev/sqlc",
+      "stars": "18.6k",
+      "language": "Go",
+      "sections": {
+        "serves": "sqlc, kendini tek cümleyle tanımlıyor: **“SQL'den tip güvenli kod üret.”** Yani bir **SQL derleyicisi**.\n\nÇözdüğü problem her backend geliştiricinin bildiği bir ikilem:\n\n- **Ham SQL** yazarsanız tam kontrol sizdedir, ama sorgu sonucunu uygulamadaki nesnelere elle eşlemeniz gerekir. Bir sütun adı değişirse hata ancak **çalışma anında** patlar.\n- **ORM** kullanırsanız eşleme otomatiktir, ama SQL'in gücünü kaybedersiniz; karmaşık sorgular ORM'in diline sığmaz, üretilen SQL'in performansı da her zaman öngörülebilir değildir.\n\nsqlc üçüncü yolu sunuyor: **SQL'i siz yazın, gerisini sqlc halletsin.** Akış üç adım:\n\n1. Şemanızı (`CREATE TABLE …`) ve sorgularınızı düz `.sql` dosyalarına yazarsınız.\n2. `sqlc generate` komutunu çalıştırırsınız.\n3. sqlc her sorgu için **tipli bir fonksiyon** ve sonuç için tipli bir yapı üretir; uygulamanız bu kodu çağırır.\n\nSonuç: SQL'in tamamı sizin kontrolünüzde, ama yanlış sütun adı ya da uyumsuz tip **derleme anında** yakalanıyor.",
+        "tech": "**Nasıl çalışıyor?**\n\nsqlc veritabanına bağlanmadan çalışabiliyor: şema dosyalarını gerçek bir veritabanı **ayrıştırıcısıyla (parser)** okuyup tabloların ve sütunların bir modelini çıkarıyor. Sonra her sorguyu bu modele karşı analiz ediyor: hangi tablolara dokunuyor, parametreleri ne tipte, dönen sütunlar ne tipte. Bu bilgiden hedef dilde kod üretiliyor.\n\nSorgular küçük bir yorum satırıyla etiketleniyor, örneğin:\n\n`-- name: GetCustomer :one`\n\nBu satır, üretilecek fonksiyonun adını (`GetCustomer`) ve kaç satır döneceğini (`:one`, `:many`, `:exec`) belirtiyor.\n\n**Desteklenen veritabanları:** PostgreSQL, MySQL ve SQLite.\n\n**Hedef diller ve plugin mimarisi:**\n\n- Resmî üreticiler: **Go**, **Kotlin**, **Python** ve **TypeScript** (`sqlc-gen-go`, `sqlc-gen-python` vb.).\n- Topluluk, kendi **plugin**'leriyle yeni diller ekleyebiliyor. Kod üretimi çekirdekten ayrıldığı için sqlc'nin kendisi yalnızca “SQL'i anlamaktan” sorumlu; “hangi dilde kod yazılacağı” plugin'e kalmış.\n\n**Neden Go?** Tek bir statik **binary** olarak dağıtılabiliyor, CI hattına eklemek bir indirme komutundan ibaret. Ayrıca Go ekosistemi ORM'lere mesafeli, “açık SQL” kültürüne yakın; sqlc bu kültürün en popüler aracı hâline geldi.\n\n**Lisans:** MIT.",
+        "why": "sqlc yeni bir proje değil; ancak bugün Go trend listesinde. Bunun anlamlı bir sebebi var: **yapay zekâ ajanlarıyla kod yazma çağında “SQL-first” yaklaşım yeniden değer kazanıyor.**\n\n- **Ajanlar SQL'de iyi:** LLM'ler düz SQL'i çok iyi yazıyor; ORM'lerin kendine özgü sorgu dillerinde ise daha sık hata yapıyor. sqlc, ajanın yazdığı SQL'i derleme anında doğrulayan bir **güvenlik ağı** sağlıyor: ajan olmayan bir sütuna atıf yaparsa `sqlc generate` hemen hata veriyor.\n- **Okunabilirlik:** Kod incelemesinde ORM zincirleri yerine düz SQL görmek, insan gözden geçirenin işini kolaylaştırıyor.\n- **Performans öngörülebilirliği:** Çalışan SQL tam olarak sizin yazdığınız SQL; gizli N+1 sorguları yok.\n\n**Kime hitap ediyor?**\n\n- Go, Kotlin, Python ya da TypeScript ile veritabanı ağırlıklı backend yazan ekipler\n- ORM'den yorulmuş, SQL'e hâkim geliştiriciler\n- **PL/SQL dünyasından gelenler:** “İş mantığı SQL'de yaşar” anlayışına alışkın Oracle/ERP geliştiricileri için sqlc'nin felsefesi son derece tanıdık. Uygulama katmanı SQL'i saklamıyor, ona saygı duyuyor.",
+        "evolve": "**Eksikler**\n\n- **Oracle ve SQL Server yok:** Desteklenen motorlar PostgreSQL, MySQL ve SQLite ile sınırlı. Kurumsal dünyada, özellikle ERP tarafında hâkim olan **Oracle** desteğinin olmaması büyük bir boşluk. Oracle'ın PL/SQL paketleri, `REF CURSOR` dönüşleri ve paket tipleri için tipli kod üretimi ciddi bir talep görürdü.\n- **Dinamik sorgular:** Filtreleri çalışma anında değişen (ör. kullanıcının seçtiği kriterlere göre oluşan) sorgular sqlc'nin statik modeline zor sığıyor. Opsiyonel parametreler için geçici çözümler var ama zarif değil.\n- **Açık iş yükü:** 600'den fazla açık issue, küçük bir çekirdek ekip için ağır bir yük.\n\n**Fırsatlar**\n\n- **Oracle plugin'i / PL/SQL köprüsü:** Bir topluluk projesi, Oracle veri sözlüğünden (`ALL_ARGUMENTS`, `ALL_TAB_COLUMNS`) şema okuyup PL/SQL prosedürleri için tipli Go/TypeScript/Python sarmalayıcıları üretebilir. Bu, eski ERP iş mantığını modern servislere güvenle açmanın pratik bir yolu olurdu.\n- **Ajan entegrasyonu:** sqlc'nin şema modelini bir **MCP** sunucusu olarak açmak, ajanların sorgu yazmadan önce gerçek tabloları ve tipleri sorgulamasını sağlar; halüsinasyon tablo adları tarih olur.\n- **Migration farkındalığı:** Şema değişikliği yapıldığında hangi sorguların etkileneceğini önceden gösteren bir “etki analizi” raporu, büyük kod tabanlarında çok değerli olur."
+      },
+      "glossary": [
+        {
+          "term": "Tip güvenli (type-safe)",
+          "def": "Değişkenlerin ve verilerin türlerinin derleme sırasında kontrol edildiği, böylece tür uyumsuzluklarının program çalışmadan yakalandığı kod."
+        },
+        {
+          "term": "SQL derleyicisi",
+          "def": "SQL sorgularını analiz edip onlardan başka bir çıktı (burada uygulama kodu) üreten araç."
+        },
+        {
+          "term": "ORM",
+          "def": "Object-Relational Mapping. Veritabanı tablolarını programlama dilindeki nesnelere otomatik eşleyen ve SQL yazmadan veri işlemeyi sağlayan katman."
+        },
+        {
+          "term": "Derleme anı / çalışma anı",
+          "def": "Derleme anı kodun çalıştırılabilir hâle getirildiği aşamadır; çalışma anı programın gerçekten çalıştığı aşamadır. Hatanın derleme anında yakalanması daha güvenlidir."
+        },
+        {
+          "term": "Şema",
+          "def": "Veritabanındaki tabloların, sütunların, tiplerin ve ilişkilerin tanımı."
+        },
+        {
+          "term": "Parser (ayrıştırıcı)",
+          "def": "Bir metni (ör. SQL kodu) okuyup yapısını anlayan ve programın işleyebileceği bir modele dönüştüren bileşen."
+        },
+        {
+          "term": "Plugin",
+          "def": "Ana programa yeni yetenek ekleyen bağımsız eklenti; sqlc'de yeni bir hedef dil desteği eklemek için kullanılır."
+        },
+        {
+          "term": "Binary",
+          "def": "Doğrudan çalıştırılabilen, derlenmiş program dosyası."
+        },
+        {
+          "term": "CI (Sürekli Entegrasyon)",
+          "def": "Her kod değişikliğinde otomatik olarak derleme ve test çalıştıran süreç."
+        },
+        {
+          "term": "N+1 sorgu problemi",
+          "def": "Bir liste için bir sorgu, sonra listedeki her öğe için ayrı bir sorgu daha atılması; özellikle ORM'lerde fark edilmeden oluşan ciddi bir performans sorunu."
+        },
+        {
+          "term": "REF CURSOR",
+          "def": "Oracle PL/SQL'de bir prosedürün sorgu sonucunu çağırana satır kümesi olarak döndürmesini sağlayan işaretçi tipi."
+        },
+        {
+          "term": "Veri sözlüğü (data dictionary)",
+          "def": "Oracle'da tablolar, sütunlar ve prosedür parametreleri gibi tüm nesnelerin bilgisini tutan sistem görünümleri (ör. ALL_TAB_COLUMNS)."
+        },
+        {
+          "term": "Migration",
+          "def": "Veritabanı şemasında yapılan değişikliklerin sürümlü ve tekrarlanabilir şekilde uygulanması."
+        },
+        {
+          "term": "Halüsinasyon",
+          "def": "Yapay zekâ modelinin gerçekte olmayan bir bilgiyi (ör. var olmayan bir tablo adını) güvenle uydurması."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol. Yapay zekâ ajanlarının harici araç ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        }
+      ]
+    },
+    {
+      "name": "weave-os/router",
+      "url": "https://github.com/weave-os/router",
+      "stars": "6.5k",
+      "language": "Go",
+      "sections": {
+        "serves": "Weave Router, yapay zekâ çağrıları için akıllı bir **model yönlendiricisi (model router)**. Uygulamanız ya da kodlama ajanınız tek bir sağlayıcıya değil, bu router'a istek atıyor; router da **her prompt için** en uygun modeli seçiyor.\n\nÇözdüğü problem para ve gecikme: Bir kodlama ajanındaki isteklerin büyük kısmı aslında basit — “bu dosyayı oku”, “şu değişkeni yeniden adlandır”, “testi çalıştır”. Bunlar için en pahalı, en güçlü modeli kullanmak gereksiz maliyet. Öte yandan zor bir mimari kararda ucuz bir modele düşmek de kaliteyi bozar.\n\nRouter'ın başlıktaki iddiası: **“Her prompt'u 50 ms altında doğru modele yönlendir, sadece uç nokta değiştirerek maliyeti %40-70 düşür.”**\n\n- Kod değişikliği yok: Claude Code, Codex CLI, Cursor, GitHub Copilot, opencode gibi araçların adresini router'a çevirmek yeterli.\n- Kendi API anahtarlarınızla (**BYOK**) ya da barındırılan servis üzerinden çalışıyor.\n- `POST /v1/route` ile isteği hiçbir modele göndermeden yalnızca “hangi modeli seçerdin?” kararını da alabiliyorsunuz.",
+        "tech": "**Yönlendirme kararı nasıl veriliyor?**\n\nRouter, etkin modeller arasından seçim yapmak için bir **HMM sınıflandırıcı politikası** kullanıyor. Sınıflandırıcı, prompt'un **embedding**'ini (varsayılan olarak Google'ın embedding API'si) girdi olarak alıyor ve isteğin hangi modele gitmesi gerektiğine karar veriyor. Barındırılan servis bu politikayı sürekli eğitip **çevrimiçi öğrenme** ile güncelliyor; kendi sunucunuzda çalıştırdığınız sürüm ise bu politikanın “dondurulmuş, sade” bir kopyası.\n\n**Çoklu API uyumluluğu**\n\nRouter'ın en akıllıca tasarım kararı, büyük sağlayıcıların API biçimlerinin hepsini birden konuşması:\n\n- `/v1/messages` — Anthropic Messages\n- `/v1/chat/completions` — OpenAI Chat Completions\n- `/v1/responses` — OpenAI Responses\n- `/v1beta/models/:action` — Gemini\n\nBöylece hangi aracı kullanırsanız kullanın, router o aracın beklediği dili konuşuyor. **Streaming**, araç çağrıları (tool calls) ve görsel girdi destekleniyor; `/ui/` altında bir kontrol paneli var.\n\n**Altyapı**\n\n- Çekirdek **Go** ile yazılmış (Go 1.26+): düşük gecikme ve yüksek eşzamanlılık için doğal seçim.\n- **PostgreSQL** kurulumları, anahtarları (şifrelenmiş BYOK anahtarları dahil) ve kullanım verisini tutuyor.\n- Gözlemlenebilirlik için **OpenTelemetry**; çok kopyalı kurulumlarda önbellek geçersizleştirme için **Pub/Sub**.\n- Kurulum: `npx @weave-os/router` ile barındırılan sürüm ya da Docker ile kendi sunucunuzda.\n\n**Lisans:** `router-v0.2.24` sürümünden itibaren **Apache 2.0**.",
+        "why": "**Zamanlama:** 2026'da kodlama ajanları gün boyu açık duruyor ve binlerce istek atıyor. Ekiplerin yapay zekâ faturaları, bulut faturalarıyla yarışır hâle geldi. “Model seçimi”, bir kerelik bir karar olmaktan çıkıp **her istek için** verilmesi gereken bir optimizasyona dönüştü. Trend listesinde Microsoft'un TokenEconomizer'ı, ücretsiz LLM API toplayıcıları gibi maliyet odaklı projelerin üst üste görünmesi de bu ihtiyacın göstergesi.\n\n**Düşük benimseme maliyeti:** Yalnızca uç nokta değiştirmek yeterli. Mevcut iş akışını bozmadan denenebiliyor; beğenmezseniz adresi geri alıyorsunuz. Kurulum aracı da her kodlama ajanının ayarını otomatik yapıp geri alabiliyor.\n\n**Açık kaynak lisans değişikliği:** Apache 2.0'a geçiş, kurumsal ekiplerin projeyi incelemesini ve kendi altyapısında çalıştırmasını mümkün kıldı; bu da ilgiyi artırdı.\n\n**Kime hitap ediyor?**\n\n- Yapay zekâ faturasını düşürmek isteyen geliştirme ekipleri ve CTO'lar\n- Birden fazla sağlayıcıyı tek noktadan yönetmek isteyen platform ekipleri\n- Kendi ürününde LLM kullanan ve maliyet/kalite dengesini otomatikleştirmek isteyen girişimler",
+        "evolve": "**Dikkat edilmesi gerekenler**\n\n- **Kanıtlanmamış iddialar:** README'de “%40-70 tasarruf” ve “<50 ms” iddiaları var ama yayımlanmış bir kıyaslama verisi yok; bir `bench/` klasörü mevcut ama sonuçları paylaşılmamış. Bağımsız ölçüm yapılana kadar bunlar **satıcı iddiası** olarak değerlendirilmeli.\n- **Açık kaynak ile yönetilen servis arasındaki fark:** Gerçek “zekâ” (sürekli eğitilen politika) barındırılan serviste; kendi sunucunuzdaki sürüm dondurulmuş ve sade. Yerel geliştirme yığınının “üretimde kullanmayın” uyarısı taşıması da bunu destekliyor.\n- **Veri akışı:** Prompt'ların sınıflandırılması için varsayılan olarak harici bir embedding servisine gönderilmesi, hassas kod ya da müşteri verisi işleyen kurumlar için bir veri gizliliği sorusu doğuruyor.\n\n**Fırsatlar**\n\n- **Yerel embedding:** Sınıflandırmayı tamamen kendi sunucunuzda yapan küçük bir embedding modeli seçeneği, kurumsal benimsemenin önündeki en büyük engeli kaldırır.\n- **Görev farkındalığı:** Yalnızca prompt'a değil, ajanın o anki adımına (planlama mı, dosya okuma mı, test mi) bakan bir politika çok daha isabetli seçim yapabilir.\n- **Kalite geri bildirimi:** Testlerin geçip geçmemesi ya da kullanıcının değişikliği kabul edip etmemesi gibi sinyallerle politikayı yerelde eğitebilmek, “dondurulmuş” sürümü gerçekten öğrenen bir sisteme dönüştürür.\n- **Kurumsal bütçe yönetimi:** Ekip ya da proje bazında bütçe tavanı, otomatik ucuz modele düşme ve aylık raporlama, router'ı bir “yapay zekâ FinOps” aracına dönüştürebilir."
+      },
+      "glossary": [
+        {
+          "term": "Model router (model yönlendiricisi)",
+          "def": "Gelen her yapay zekâ isteğini inceleyip o iş için en uygun (ucuz, hızlı ya da güçlü) modele ileten ara katman."
+        },
+        {
+          "term": "Prompt",
+          "def": "Bir yapay zekâ modeline verilen talimat ya da soru metni."
+        },
+        {
+          "term": "Uç nokta (endpoint)",
+          "def": "Bir API'ye istek gönderilen adres (URL)."
+        },
+        {
+          "term": "BYOK (Bring Your Own Key)",
+          "def": "Kullanıcının servis sağlayıcıların API anahtarlarını kendisinin getirip kullandığı model; faturalama doğrudan kullanıcıya yansır."
+        },
+        {
+          "term": "HMM (Hidden Markov Model)",
+          "def": "Gözlenen verilerin arkasındaki gizli durumları olasılıklarla tahmin eden istatistiksel model; burada isteğin türünü sınıflandırmak için kullanılıyor."
+        },
+        {
+          "term": "Sınıflandırıcı (classifier)",
+          "def": "Bir girdiyi önceden tanımlı kategorilerden birine atayan model ya da algoritma."
+        },
+        {
+          "term": "Embedding",
+          "def": "Bir metnin anlamını temsil eden sayı dizisi (vektör). Benzer anlamlı metinlerin embedding'leri birbirine yakındır."
+        },
+        {
+          "term": "Çevrimiçi öğrenme (online learning)",
+          "def": "Modelin toplu yeniden eğitim beklemeden, yeni veri geldikçe sürekli güncellenmesi."
+        },
+        {
+          "term": "Streaming",
+          "def": "Modelin cevabını tamamlanmasını beklemeden parça parça, üretildikçe göndermesi."
+        },
+        {
+          "term": "Tool call (araç çağrısı)",
+          "def": "Bir dil modelinin cevap üretirken harici bir fonksiyonu ya da aracı (ör. dosya okuma, arama) çağırması."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Uygulamalardan iz (trace), metrik ve log toplamak için kullanılan açık standart ve araç seti."
+        },
+        {
+          "term": "Pub/Sub",
+          "def": "Yayıncı-abone mesajlaşma modeli; bir bileşen mesaj yayınlar, ilgilenen tüm bileşenler bu mesajı alır."
+        },
+        {
+          "term": "Önbellek geçersizleştirme (cache invalidation)",
+          "def": "Değişen verinin eski kopyalarının önbellekten silinmesi ya da güncellenmesi işlemi."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma, değiştirmeye ve dağıtmaya izin veren, patent koruması da içeren yaygın açık kaynak lisansı."
+        },
+        {
+          "term": "FinOps",
+          "def": "Bulut ve benzeri değişken maliyetli teknoloji harcamalarını izleme, bütçeleme ve optimize etme disiplini."
+        },
+        {
+          "term": "Gecikme (latency)",
+          "def": "Bir isteğin gönderilmesiyle cevabın başlaması arasında geçen süre."
+        }
+      ]
+    }
+  ]
+}
