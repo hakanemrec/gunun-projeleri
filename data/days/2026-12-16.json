@@ -1,0 +1,365 @@
+{
+  "date": "2026-12-16",
+  "projects": [
+    {
+      "name": "danieldaeschle/rusty-teams",
+      "url": "https://github.com/danieldaeschle/rusty-teams",
+      "stars": "2.0k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Rusty Teams, **Microsoft Teams için resmî olmayan, açık kaynak ve native (yerel) bir masaüstü istemcisi**. Teams'in resmî uygulaması uzun süredir “ağır, yavaş, çok RAM yiyor” şikâyetleriyle anılıyor; bu proje aynı işi Rust ile yazılmış hafif bir uygulamayla yapmayı vaat ediyor.\n\nKapsamı şaşırtıcı derecede geniş:\n\n- **Sohbet ve kanallar** — klasörler, sabitlenmiş sohbetler, kanal gönderileri ve yanıtlar, okundu bilgisi, “yazıyor…” göstergesi, aktivite akışı ve `Ctrl+K` ile hızlı geçiş.\n- **Mesajlaşma** — düzenleme, silme, tepki, alıntılı yanıt, yönlendirme, @bahsetme, dosya/görsel, GIF, Adaptive Card, Markdown kısayolları, zamanlanmış gönderim ve yeniden başlatmada kaybolmayan taslaklar.\n- **Çevrimdışı tam metin arama** — mesajlar yerel veritabanında indekslenir, internet yokken bile aranabilir.\n- **Aramalar ve toplantılar** — birebir ve grup aramaları, görüntü, ekran paylaşımı, arka plan bulanıklaştırma, canlı altyazı.\n- **Takvim** — Outlook takvimi, istenirse Google Takvim ile birleşik.\n- **Ajan desteği (MCP)** — varsayılan olarak kapalı yerel bir MCP sunucusu; Claude Code, Codex, Cursor gibi araçlar izin verdiğin sohbetleri okuyup yanıt **önerebilir**, ama gönder tuşuna sen basarsın.\n\nWindows, Linux (deb, rpm, AppImage, Flatpak…) ve Apple Silicon macOS için paketleri var. Uygulama kayıt etmeye ya da şifre girmeye gerek yok: iş hesabınla normal şekilde giriş yapıyorsun. Önemli not: Microsoft ile bir bağı yok ve Teams web uygulamasının **belgelenmemiş API'lerini** kullanıyor.",
+        "tech": "Projenin mimarisi, “resmî API'ye erişimim yok ama resmî web uygulaması var” problemine zekice bir cevap.\n\n**Arayüz: GPUI.** Zed editörünün GPU hızlandırmalı UI çatısı GPUI kullanılmış. Electron gibi gömülü bir tarayıcı yerine ekran doğrudan GPU'da çiziliyor; bu da hem açılış hızını hem bellek tüketimini dramatik biçimde düşürüyor. Tema, ortak bileşenler ve arama arayüzü ayrı crate'lerde.\n\n**Kimlik doğrulama: gizli bir tarayıcı sayfası.** Uygulama, kendi profiliyle arka planda `teams.cloud.microsoft` sayfasını açıyor (Windows'ta WebView2, diğerlerinde başsız sistem tarayıcısı + **Chrome DevTools Protocol**). Kullanıcı bu sayfada normal şekilde giriş yapıyor; ardından küçük bir script sayfanın **MSAL** önbelleğinden erişim token'larını alıyor. Token'lar yalnızca bellekte tutuluyor, Google Takvim yenileme token'ları ise işletim sisteminin **keyring**'inde. Böylece Azure'da uygulama kaydı gerekmiyor.\n\n**Veri katmanı:**\n- **Microsoft Graph** — sohbet ve kanal senkronu için toplu (batched), sayfalı ve **delta sorgular** (yalnızca değişenleri çekmek).\n- **Teams sohbet servisi (ic3)** — sabitlemeler, klasörler gibi Graph'ta olmayan şeyler için.\n- **Trouter soketi** — gerçek zamanlı “şu sohbet değişti” bildirimleri; uygulama bildirimi alınca taze içeriği çekiyor.\n\n**Yerel depolama: SQLite + FTS5.** Arayüz açılışta önce yerel önbellekten çiziliyor (anında açılış hissi), sonra arka planda senkron oluyor. Mesajlar **FTS5** ile indeksleniyor; çevrimdışı arama buradan geliyor. Bu klasik bir **local-first** deseni.\n\n**Aramalar: libwebrtc.** Teams sinyalleşmesi ve **SDP** çevirisi kendi kodlarıyla yapılıyor, ses/görüntü için Google'ın libwebrtc kütüphanesi kullanılıyor.\n\nKod tabanı `core`, `store`, `calling`, `graph`, `chatsvc`, `session`, `mcp` gibi crate'lere bölünmüş; derleme tarafında clang, mold (hızlı linker) ve sccache tercih edilmiş. Repoda yapay zekâ ajanları için kod haritası sunan bir `AGENTS.md` de var.",
+        "why": "Bugün **621 yıldızla** Rust kategorisinin ikinci sırasında; toplamda henüz ~2k yıldız, yani ivme çok taze.\n\n**Neden şimdi?**\n\n- **Ortak bir acı noktası.** Teams, kurumsal dünyada neredeyse zorunlu ve en çok şikâyet edilen masaüstü uygulamalarından biri. “Teams'i hızlı yapan bir şey” başlığı tek başına tıklanma garantisi.\n- **Linux kullanıcılarının yarası.** Microsoft'un resmî Linux istemcisini kaldırmasından beri Linux'taki geliştiriciler PWA'larla ya da topluluk sarmalayıcılarıyla idare ediyor. Flatpak, AppImage, Wayland ekran paylaşımı ve Intune/Himmelblau SSO desteği tam bu kitleye konuşuyor.\n- **GPUI ekosisteminin yükselişi.** Zed'in başarısından sonra GPUI ile yazılmış “gerçek dünya” uygulamaları ilgi görüyor; Rusty Teams, sadece bir demo değil, sesli/görüntülü arama dahil komple bir ürün olması açısından vitrin niteliğinde.\n- **Ajan entegrasyonu.** Yerel MCP sunucusu sayesinde Claude Code veya Cursor, iş sohbetlerini okuyup taslak yanıt hazırlayabiliyor. “İnsan onayı olmadan gönderme yok” tasarımı da kurumsal kullanıcıların güvenlik kaygısını hafifletiyor.\n\n**Kime hitap ediyor?** Gün boyu Teams'te yaşayan geliştiriciler, eski/zayıf donanımda çalışan danışmanlar, Linux masaüstü kullananlar ve iş iletişimini AI ajanlarıyla otomatikleştirmek isteyenler. ERP danışmanlığı gibi müşteri tarafında Teams'e mahkûm olan, birden çok misafir organizasyon arasında gidip gelen ekipler için **guest-org geçişi ve okunmamış sayaçları** özellikle değerli.",
+        "evolve": "**Riskler ve eksikler:**\n\n- **Belgelenmemiş API bağımlılığı** projenin Aşil topuğu. Microsoft tek bir iç değişiklikle istemciyi kırabilir; ayrıca token'ları web sayfasının önbelleğinden almak bazı şirketlerin güvenlik politikalarıyla çatışabilir. Kurumsal BT ekiplerinin onayını almak zor olacaktır.\n- **149 açık issue, 63 açık PR** — hızlı büyüyen ama bakım yükü artan bir proje. Tek geliştirici ağırlıklıysa sürdürülebilirlik soru işareti.\n- macOS'ta yalnızca Apple Silicon paketlenmiş, Linux'ta otomatik güncelleme isteğe bağlı.\n\n**Fırsatlar:**\n\n- **Daha güçlü ajan araçları:** MCP tarafı şu an okuma + öneri ile sınırlı. Toplantı altyazılarından otomatik özet, “bugün bana sorulan ve yanıtlamadığım sorular” listesi, sohbetten iş kaydı (Jira, Azure DevOps, ERP talebi) açma gibi akışlar eklenebilir — onay mekanizması korunarak.\n- **Kurumsal politika katmanı:** BT yöneticilerinin MCP'yi kapatabildiği, veri saklama süresini belirleyebildiği bir yapılandırma dosyası, kurumsal benimsenmenin önünü açar.\n- **Çoklu platform mesajlaşma:** Aynı mimari (gizli web sayfası + Rust çekirdek + SQLite) Slack veya Google Chat için de uygulanabilir; bir “native iş mesajlaşma ailesi” doğabilir.\n- **Genel bir GPUI uygulama şablonu:** Senkron motoru, önbellek-önce render ve FTS arama parçaları ayrıştırılırsa, başka local-first masaüstü uygulamalarına temel olabilir."
+      },
+      "glossary": [
+        {
+          "term": "Native istemci",
+          "def": "İşletim sisteminde doğrudan çalışan, içinde gömülü bir web tarayıcısı barındırmayan uygulama. Genelde daha hızlı açılır ve daha az bellek kullanır."
+        },
+        {
+          "term": "Rust",
+          "def": "Bellek güvenliğini derleme anında garanti eden, C/C++ hızında çalışan modern bir sistem programlama dili."
+        },
+        {
+          "term": "GPUI",
+          "def": "Zed editörünü geliştiren ekibin Rust ile yazdığı, arayüzü doğrudan ekran kartı (GPU) üzerinde çizen masaüstü arayüz çatısı."
+        },
+        {
+          "term": "Electron",
+          "def": "Web teknolojileriyle (HTML/JS) masaüstü uygulaması yazmayı sağlayan, her uygulamanın içine bir Chromium tarayıcısı gömen çatı. Resmî Teams istemcisinin eski sürümleri buna dayanıyordu."
+        },
+        {
+          "term": "Crate",
+          "def": "Rust dünyasında bir paket ya da kütüphane birimi. Büyük projeler birbirine bağımlı birçok crate'e bölünür."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Belgelenmemiş API",
+          "def": "Bir hizmetin dışarıya resmî olarak sunmadığı, kendi uygulamasının kullandığı iç arayüz. Haber verilmeden değişebilir."
+        },
+        {
+          "term": "WebView2",
+          "def": "Microsoft Edge motorunu Windows uygulamalarının içine gömmeye yarayan bileşen."
+        },
+        {
+          "term": "Chrome DevTools Protocol (CDP)",
+          "def": "Bir Chrome/Chromium tarayıcısını dışarıdan programla kontrol etmeyi sağlayan protokol; sayfa açma, script çalıştırma gibi işlemler yapılabilir."
+        },
+        {
+          "term": "MSAL",
+          "def": "Microsoft Authentication Library; Microsoft hesaplarıyla oturum açma ve erişim token'larını yönetme kütüphanesi."
+        },
+        {
+          "term": "Token (erişim belirteci)",
+          "def": "Kullanıcının kimliğini doğruladıktan sonra verilen, API isteklerinde şifre yerine kullanılan süreli dijital anahtar."
+        },
+        {
+          "term": "Keyring",
+          "def": "İşletim sisteminin şifre ve anahtarları şifreli biçimde sakladığı güvenli kasa (ör. macOS Anahtar Zinciri, Windows Credential Manager)."
+        },
+        {
+          "term": "Microsoft Graph",
+          "def": "Microsoft 365 hizmetlerine (Teams, Outlook, OneDrive vb.) tek bir yerden erişim sağlayan resmî REST API."
+        },
+        {
+          "term": "Delta sorgu",
+          "def": "Bir veri setinin tamamını değil, son senkrondan bu yana yalnızca değişen kısmını isteyen sorgu türü; ağ trafiğini azaltır."
+        },
+        {
+          "term": "Soket (WebSocket)",
+          "def": "Sunucu ile istemci arasında sürekli açık kalan, iki yönlü anlık veri akışına izin veren bağlantı."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı bir sunucu gerektirmeyen, tek bir dosyada çalışan hafif ilişkisel veritabanı."
+        },
+        {
+          "term": "FTS5",
+          "def": "SQLite'ın tam metin arama (full-text search) eklentisi; büyük metin yığınlarında kelime bazlı hızlı arama sağlar."
+        },
+        {
+          "term": "Local-first",
+          "def": "Verinin önce kullanıcının cihazında tutulduğu, sunucuyla arka planda senkronlandığı uygulama yaklaşımı. Hızlı ve çevrimdışı çalışabilir."
+        },
+        {
+          "term": "WebRTC / libwebrtc",
+          "def": "Tarayıcılar ve uygulamalar arasında gerçek zamanlı ses, görüntü ve veri aktarımı standardı; libwebrtc bunun Google tarafından geliştirilen kütüphanesi."
+        },
+        {
+          "term": "SDP",
+          "def": "Session Description Protocol; bir görüntülü/sesli bağlantıda hangi codec'lerin, adreslerin kullanılacağını tarif eden metin formatı."
+        },
+        {
+          "term": "Wayland",
+          "def": "Linux'ta eski X11'in yerini alan modern ekran sunucu protokolü; ekran paylaşımı gibi işlemleri güvenlik için 'portal'lar üzerinden yapar."
+        },
+        {
+          "term": "SSO (Single Sign-On)",
+          "def": "Tek bir oturum açma işlemiyle birden çok kurumsal uygulamaya erişebilme."
+        },
+        {
+          "term": "Flatpak / AppImage",
+          "def": "Linux'ta dağıtımdan bağımsız uygulama paketleme formatları; uygulama bağımlılıklarıyla birlikte paketlenir."
+        }
+      ]
+    },
+    {
+      "name": "longbridge/gpui-kit",
+      "url": "https://github.com/longbridge/gpui-kit",
+      "stars": "23.0k",
+      "language": "Rust",
+      "sections": {
+        "serves": "GPUI Kit, Rust ile **çapraz platform masaüstü uygulaması** yazmak isteyenlere hazır, şık ve hızlı bir **bileşen kütüphanesi + uygulama çatısı** sunuyor. Temelinde Zed editörünün GPU hızlandırmalı arayüz motoru **GPUI** var; GPUI Kit bunun üzerine “web'deki shadcn/ui deneyimini masaüstüne taşıyan” bir katman ekliyor.\n\nÇözdüğü problem şu: GPUI çok hızlı ama ham bir motor. Buton, tablo, form, sekme, açılır menü gibi temel parçaları her uygulamanın sıfırdan yazması gerekiyordu. GPUI Kit bunları hazır veriyor:\n\n- **75+ belgelenmiş bileşen** — formlar, navigasyon, katmanlar (overlay), veri gösterimi, düzenleme, geri bildirim ve yerleşim.\n- **Veri tabloları** — yüz binlerce satırda sanal kaydırma, sabit ve yeniden boyutlanabilen kolonlar, sıralama, hücre seçimi.\n- **Kod editörü** — Tree-sitter renklendirme ve LSP tanılama/tamamlama ile 200 bin satırda stabil performans iddiası.\n- **Dock yerleşimi** — IDE'lerdeki gibi sürüklenebilir sekmeler, iç içe bölünmeler, kaydedilebilir pencere düzenleri.\n- **Zengin içerik** — yerel Markdown/HTML render, grafikler, Lucide ikonları.\n- **Erişilebilirlik ve test** — AccessKit desteği, başsız pencerede UI testleri.\n\nmacOS, Windows ve Linux'u tek kod tabanından hedefliyor; WebAssembly çıktısı da alınabiliyor. Proje, Longbridge'in ticari borsa uygulaması **Longbridge Pro**'nun ihtiyaçlarından doğmuş — yani laboratuvar ürünü değil, sahada test edilmiş bir kütüphane.",
+        "tech": "**Katmanlı paket mimarisi** projenin en dikkat çekici tasarım kararı:\n\n- **`gpui-kit`** — uygulamanın bağımlı olduğu tek crate. Uyumlu bir GPUI sürümünü sabitliyor ve alttaki her şeyi yeniden dışa aktarıyor. Bu sayede “GPUI'nin hangi commit'i hangi bileşen sürümüyle uyumlu?” cehennemi ortadan kalkıyor.\n- **`gpui-base`** — stilsiz davranış ve durum katmanı (**headless** bileşenler). Kendi tasarım sistemini kurmak isteyen buradan başlayabilir.\n- **`gpui-component`** — temalı, hazır stilli tam UI sistemi.\n- **`gpui-shell`** — Rust tarafından barındırılan ayrı bir **JavaScript eklenti çalışma zamanı**; eklentilere her yetki tek tek, açıkça veriliyor (capability tabanlı güvenlik).\n- **`gpui-fast` özelliği** — alternatif bir GPUI arka ucuna geçiş için Cargo **feature flag**'i.\n\n**Neden bu teknolojiler?**\n\n- **GPU ile render:** Arayüz her karede GPU'da çiziliyor, 120 FPS hedefleniyor. Finans uygulamasında anlık akan fiyat tablolarını takılmadan göstermek için kritik.\n- **Sanallaştırma (virtualization):** Tablolar ve listeler yalnızca ekranda görünen satırları çiziyor; 500 bin satırlık bir tablo bellekte 30 satır kadar yer tutuyor.\n- **Tree-sitter + LSP:** Kod editörü, Zed ve VS Code'daki modern editörlerin kullandığı aynı iki standart üzerine kurulu; renklendirme hızlı ve doğru, dil zekâsı dışarıdaki dil sunucusundan geliyor.\n- **shadcn/ui esinli tasarım:** Web geliştiricilerinin tanıdığı bir görsel dil; masaüstü uygulaması “2010'dan kalma” görünmüyor.\n- **AccessKit:** Ekran okuyucular için rol, isim ve durum bilgisini platformun yerel erişilebilirlik API'lerine aktaran Rust kütüphanesi.\n\nBir de güncel bir dokunuş: `npx skills add longbridge/gpui-kit` ile **AI kodlama ajanlarına beceri (skill)** olarak yüklenebiliyor; Claude Code eklentisi de mevcut. Yani “bileşen kütüphanesini ajanına öğret” yaklaşımı resmî olarak destekleniyor.",
+        "why": "Bugün **467 yıldız** aldı, toplamda ~23k yıldıza ulaştı ve Rust trendlerinde üst sıralarda.\n\n**İvmenin sebepleri:**\n\n- **Electron yorgunluğu.** Geliştiriciler, her masaüstü uygulamasının ayrı bir Chromium taşımasından ve yüzlerce MB RAM tüketmesinden bıkmış durumda. Tauri bir alternatifti ama yine web görünümüne dayanıyor; GPUI Kit **tamamen native ve GPU çizimli** bir yol sunuyor.\n- **GPUI ekosisteminin olgunlaşması.** Zed'in başarısı GPUI'yi cazip yaptı ama bileşen eksikliği giriş bariyeriydi. GPUI Kit bu bariyeri kaldıran fiili standart haline geliyor. Bugün trend olan **rusty-teams** gibi projelerin aynı GPUI temeli üzerinde yükselmesi bu ekosistemin ivme kazandığını gösteriyor.\n- **“Sürüm 1” sinyali.** `gpui-kit = \"1\"` ifadesi ve tek crate'te toplanmış yapı, API'nin kararlı hale geldiği mesajını veriyor; kurumsal ekipler için benimseme eşiği bu.\n- **Ajan dostu dokümantasyon.** Skill/eklenti paketleri sayesinde AI ajanlarıyla GPUI uygulaması yazmak çok kolaylaştı — vibe coding dönemi için önemli bir avantaj.\n\n**Kime hitap ediyor?** Hızlı ve hafif masaüstü araçları yazmak isteyen Rust geliştiricileri; büyük veri tabloları gösteren finans, analitik ve **veritabanı istemcisi** geliştiricileri; IDE benzeri dock yerleşimi isteyen araç yapımcıları. Bir SQL istemcisi veya ERP raporlama aracı yazmayı düşünen biri için “sanal tablo + kod editörü + dock” üçlüsü neredeyse hazır bir iskelet.",
+        "evolve": "**Eksikler:**\n\n- README'de bir yol haritası veya bilinen kısıtlar listesi yok; performans iddiaları (200K satır, 120 FPS) projenin kendi beyanı.\n- GPUI'nin kendisi hâlâ hızlı değişiyor; GPUI Kit sürüm sabitlemesi bu riski azaltıyor ama yukarı akıştaki büyük değişiklikler uyum yükü getirecek.\n- Rust öğrenme eğrisi, web geliştiricilerinin geçişini zorlaştırıyor; React/Vue'nun bildirime dayalı rahatlığıyla kıyaslanınca durum yönetimi daha zahmetli.\n\n**Fırsatlar:**\n\n- **Görsel tasarımcı / form oluşturucu:** Bileşenleri sürükle-bırak ile dizip Rust kodu üreten bir araç, düşük kodlu (low-code) iş uygulamalarına kapı açar.\n- **Veri odaklı hazır şablonlar:** “Veritabanı istemcisi”, “log görüntüleyici”, “admin paneli” gibi uçtan uca örnek uygulamalar, benimsemeyi hızlandırır. Örneğin bir Oracle/PostgreSQL sorgu aracı için sanal tablo + SQL editörü kombinasyonu hazır gelebilir.\n- **gpui-shell eklenti pazarı:** JavaScript eklenti çalışma zamanı olgunlaşırsa, VS Code eklenti ekosistemine benzer bir model kurulabilir — hem de yetki bazlı güvenlik modeliyle.\n- **Mobil hedefler:** WebAssembly desteği zaten var; iOS/Android hedefi eklenirse Flutter'a ciddi bir Rust alternatifi doğabilir."
+      },
+      "glossary": [
+        {
+          "term": "Bileşen kütüphanesi (component library)",
+          "def": "Buton, tablo, form gibi hazır arayüz parçalarını bir arada sunan, uygulamalarda tekrar tekrar kullanılabilen paket."
+        },
+        {
+          "term": "Çapraz platform",
+          "def": "Aynı kod tabanından birden çok işletim sisteminde (Windows, macOS, Linux) çalışabilen uygulama."
+        },
+        {
+          "term": "shadcn/ui",
+          "def": "Web dünyasında çok popüler, sade ve modern görünümlü React bileşen koleksiyonu; GPUI Kit görsel dilini buradan alıyor."
+        },
+        {
+          "term": "Headless bileşen",
+          "def": "Görünümü (stili) olmayan, yalnızca davranış ve durum mantığını sağlayan bileşen; görsel tasarımı geliştirici belirler."
+        },
+        {
+          "term": "Sanallaştırma (virtualization)",
+          "def": "Uzun liste veya tablolarda yalnızca ekranda görünen satırları çizme tekniği; büyük veride bellek ve hız sağlar."
+        },
+        {
+          "term": "Tree-sitter",
+          "def": "Kaynak kodu hızlıca ayrıştırıp söz dizimi ağacına çeviren kütüphane; editörlerde renklendirme ve kod gezinme için kullanılır."
+        },
+        {
+          "term": "LSP (Language Server Protocol)",
+          "def": "Editörlerin bir dil sunucusundan otomatik tamamlama, hata, tanıma gitme gibi 'dil zekâsı' bilgilerini almasını sağlayan standart protokol."
+        },
+        {
+          "term": "Dock yerleşimi",
+          "def": "IDE'lerdeki gibi panellerin kenarlara sabitlenebildiği, sekmelerin sürüklenip bölünebildiği esnek pencere düzeni."
+        },
+        {
+          "term": "AccessKit",
+          "def": "Rust arayüzlerinin ekran okuyucular gibi erişilebilirlik araçlarına işletim sisteminin standart API'leriyle bilgi vermesini sağlayan kütüphane."
+        },
+        {
+          "term": "WebAssembly (Wasm)",
+          "def": "Tarayıcıda ve başka ortamlarda neredeyse yerel hızda çalışan, derlenmiş ikili kod formatı."
+        },
+        {
+          "term": "Feature flag (Cargo feature)",
+          "def": "Rust paketlerinde derleme sırasında belirli özellikleri açıp kapatmayı sağlayan seçenek."
+        },
+        {
+          "term": "Capability tabanlı güvenlik",
+          "def": "Bir eklentinin yalnızca kendisine açıkça verilen yetkileri (dosya okuma, ağ erişimi vb.) kullanabildiği güvenlik modeli."
+        },
+        {
+          "term": "FPS",
+          "def": "Frames per second; ekranın saniyede kaç kez yeniden çizildiği. Yüksek değer daha akıcı görüntü demektir."
+        },
+        {
+          "term": "Tauri",
+          "def": "Rust arka uç ile işletim sisteminin yerleşik web görünümünü birleştiren, Electron'a hafif alternatif masaüstü çatısı."
+        },
+        {
+          "term": "Skill (ajan becerisi)",
+          "def": "Bir AI kodlama ajanına belirli bir kütüphaneyi veya iş akışını öğreten, talimat ve örneklerden oluşan paket."
+        },
+        {
+          "term": "Low-code",
+          "def": "Uygulamaların az kod yazarak, çoğunlukla görsel araçlarla oluşturulmasını sağlayan yaklaşım."
+        }
+      ]
+    },
+    {
+      "name": "AgnesAI-Labs/agnes-harness",
+      "url": "https://github.com/AgnesAI-Labs/agnes-harness",
+      "stars": "4.6k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Agnes Harness (AGH), **Forward Deployed Engineering (FDE)** için tasarlanmış açık kaynak, eklenti tabanlı bir **ajan çalıştırma altyapısı (agent harness)**. Kendini “model, araç, görev durumu ve iş arayüzlerini birbirine bağlayan katman” olarak tanımlıyor.\n\n**FDE nedir?** Palantir'in popülerleştirdiği bir model: mühendisler müşterinin kendi ortamına gidip oradaki sistemleri entegre eder, kullanılabilir bir arayüz kurar ve sürekli iyileştirir. Sorun şu ki her müşteri farklı: farklı veritabanı, farklı ERP, farklı onay süreçleri. Her seferinde sıfırdan başlamak pahalı.\n\nAGH'nin fikri: **müşteriye özel farklılıklar eklentilere konur, harness işi çalıştırıp kayıt altına alır, doğrulanmış eklentiler bir sonraki kuruluma taşınır.** Yani her saha projesi, bir sonrakini hızlandıran yeniden kullanılabilir bir varlık bırakır.\n\nSunduğu başlıca şeyler:\n\n- **Her şey eklenti** — araçlar, ajan döngüleri, model adaptörleri, web panelleri, Skill'ler, servisler. Varsayılan ajan döngüsü bile bir eklenti.\n- **Onay ve iz (Trace)** — komut çalıştırmalar varsayılan olarak onay bekler; model çağrıları, araç kullanımları ve onaylar kayıt altına alınır.\n- **Paylaşılan oturumlar** — web arayüzünde başla, terminalde `/resume` ile devam et.\n- **Ajanın kendi eklentisini yazması** — ajan bir eklenti/Skill taslağı hazırlar, test eder; bir insan dosyaları ve izinleri inceleyip yayına onay verir.\n- **Tetikleyiciler** — GitHub ve genel webhook'lar normal politika altında oturum açabilir.\n\nŞu an **pre-alpha geliştirici önizlemesi**: kaynak koddan derleniyor, kendi ortamında çalıştırılıyor, barındırılan bir hizmet değil.",
+        "tech": "**Dört rollü mimari** (beyin metaforuyla anlatılıyor):\n\n- **LLM (beyin)** — görevi düşünür, eylem önerir. Model hesapları ve model adaptörü eklentileriyle bağlanır; sağlayıcıdan bağımsız.\n- **Agnes Sys1 (beyincik)** — küçük, hızlı bir “yargı modeli”. Büyük modeli meşgul etmeden yapılandırılmış yan soruları yanıtlar (ör. “oturum başlığı hâlâ uygun mu?”). Bu, maliyeti düşüren bir **yan model (side model)** deseni.\n- **Harness (hafıza)** — oturum geçmişi, görev durumu, çalıştırma kayıtları ve Skill'lerde saklanan yeniden kullanılabilir yöntemler.\n- **MHS (beden)** — Agnes'in MCP'den bağımsız kendi cihaz protokolü; görevlerin fiziksel durumu okuyup aksiyon istemesi için. **MOS** standardı cihaz gözlemlerini akış olarak iletir. Entegrasyonu henüz sürüyor.\n\n**Çalışma zamanı yapısı:** Web, CLI, terminal UI ve SDK istemcileri, her “home” için tek bir **App Server**'a bağlanıyor. **Core** kalıcı gerçeklerden, yetkilendirmeden ve kurtarmadan sorumlu; **Worker**'lar eklenti nesillerini barındırıyor.\n\n**Akıllıca bir karar — sürüm sabitleme:** Eklenti kodu **oturum başına sabitleniyor**. Yeni bir eklenti sürümü yüklendiğinde yeni oturumlar onu kullanıyor, ama eski oturumlar yeniden başlatmalarda bile kendi orijinal kodlarıyla devam ediyor. Bu, uzun süren saha görevlerinde “ortasında davranışı değişen ajan” sorununu çözüyor (**hot upgrade**). MCP tanımları ve Skill'ler ise canlı kaynak olarak, oturum kompozisyonuna göre filtreleniyor.\n\n**Tedarik zinciri güvenliği:** Eklenti kurulmadan önce sürüm, kaynak, **bütünlük özeti (integrity digest)**, istenen yetkiler ve lisans gösteriliyor. Eklentiler GitHub'da `agh-plugin` etiketiyle paylaşılıp `agh plugins add git:<repo>#<tag>` ile kuruluyor.\n\n**Teknoloji yığını:** Node.js 24, pnpm workspace'leri (monorepo), TypeScript, test için Vitest, lint/format için Biome, araç sürümleri için **mise**. Yani modern ve tutarlı bir TypeScript monorepo.",
+        "why": "Bugün **172 yıldızla** TypeScript trendlerinde; toplam ~4.6k yıldız ve 573 fork ile genç ama hızlı yükselen bir proje.\n\n**Neden ilgi gördü?**\n\n- **FDE modası.** 2025-2026'da OpenAI, Anthropic ve birçok AI girişimi “forward deployed engineer” pozisyonları açtı; kurumsal AI'ın asıl zorluğunun model değil **entegrasyon** olduğu konusunda uzlaşı var. AGH, bu yeni mesleğin araç setini doğrudan hedefleyen ilk açık kaynak projelerden biri.\n- **“Harness” kavramının yükselişi.** Ajanlarda başarının büyük kısmının modelden değil, onu çevreleyen döngüden, araçlardan ve hafızadan geldiği artık kabul görüyor. Agents' Last Exam (ALE) liderlik tablosunda yayımlanan sonuç (%21.7 geçme oranı) da harness odaklı bir kıyaslama.\n- **Kurumsal kaygılara cevap.** Onay mekanizması, Trace kayıtları, eklenti inceleme ekranı ve kaynak takibi (provenance) — kurumsal güvenlik ekiplerinin ilk soracağı sorulara hazır yanıtlar.\n- **Fiziksel dünya iddiası.** MHS/MOS ile cihazlara ve fiziksel duruma bağlanma vizyonu, onu klasik kodlama ajanlarından ayırıyor.\n\n**Kime hitap ediyor?** Müşteri sahasında AI çözümü kuran entegratörler ve danışmanlık firmaları, iç araç geliştiren platform ekipleri ve ajan mimarisi üzerine çalışan geliştiriciler. **ERP danışmanlığı** dünyası için özellikle ilginç: her müşterinin IFS/SAP/Oracle kurulumu farklıdır; müşteriye özel entegrasyonları eklenti olarak paketleyip bir sonraki projeye taşımak, tam da ERP danışmanlarının yıllardır elle yaptığı “şablon proje” işinin AI çağındaki karşılığı.",
+        "evolve": "**Mevcut kısıtlar:**\n\n- **Pre-alpha:** paket sürümü, kurulum aracı veya güncelleme taahhüdü yok; önceki üründen veri taşınmıyor.\n- **Eklenti izolasyonu zayıf:** sıradan arka uç eklentileri güvenilir kod olarak aynı süreçte çalışıyor; onaylar ve komut sandbox'ı rastgele eklenti kodunu izole etmiyor. Kurumsal ortamda bu ciddi bir risk.\n- **Windows** uçtan uca test edilmemiş — oysa kurumsal sahaların büyük kısmı Windows ağırlıklı.\n- **Tam olarak bir kez çalıştırma (exactly-once)** garantisi yok; belirsiz dış etkiler manuel uzlaştırma gerektiriyor.\n- Kod katkıları şimdilik davetle sınırlı; topluluk büyümesini yavaşlatabilir.\n\n**Fırsatlar:**\n\n- **Eklenti izolasyonu:** WebAssembly veya ayrı süreç sandbox'ları ile eklentileri gerçek anlamda izole etmek, kurumsal benimsemenin kilidini açar.\n- **Sektörel eklenti paketleri:** “ERP entegrasyon paketi” (IFS projeksiyonları, Oracle PL/SQL paketlerini araç olarak açma, SAP OData), “CRM paketi” gibi hazır setler FDE'nin vaat ettiği yeniden kullanımı somutlaştırır.\n- **Veritabanı araçları:** Salt okunur SQL sorgulama, şema keşfi ve onaylı DML çalıştırma eklentisi; Trace kayıtlarıyla birleşince denetlenebilir veri değişiklikleri sağlar.\n- **Değerlendirme (eval) altyapısı:** Her saha kurulumunun başarısını ölçen otomatik testler, eklentilerin “doğrulanmış” etiketini somut bir metriğe bağlar."
+      },
+      "glossary": [
+        {
+          "term": "Agent harness",
+          "def": "Bir AI modelini çevreleyen; araç çağırma, hafıza, döngü, onay ve kayıt işlerini yöneten çalıştırma altyapısı. Modelin 'işe koşulduğu koşum takımı'."
+        },
+        {
+          "term": "Forward Deployed Engineering (FDE)",
+          "def": "Mühendislerin müşterinin ortamına yerleşip sistemleri entegre ettiği, kullanılabilir çözümü sahada kurup sürekli iyileştirdiği çalışma modeli."
+        },
+        {
+          "term": "Eklenti (plugin)",
+          "def": "Ana yazılımı değiştirmeden ona yeni yetenek ekleyen, ayrı paketlenmiş kod parçası."
+        },
+        {
+          "term": "Ajan döngüsü (agent loop)",
+          "def": "Modelin düşün → araç çağır → sonucu gör → tekrar düşün adımlarını görev bitene kadar tekrarladığı çalışma mantığı."
+        },
+        {
+          "term": "Model adaptörü",
+          "def": "Farklı yapay zekâ sağlayıcılarının API'lerini ortak bir arayüze çeviren ara katman; modeli değiştirmeyi kolaylaştırır."
+        },
+        {
+          "term": "Yan model (side model)",
+          "def": "Ana büyük modelin yanında, basit ve yapılandırılmış soruları hızlı ve ucuza yanıtlayan küçük model."
+        },
+        {
+          "term": "Skill",
+          "def": "Bir AI ajanına belirli bir görevin nasıl yapılacağını öğreten talimat ve kaynak paketi."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Trace (iz kaydı)",
+          "def": "Bir ajan oturumunda yapılan model çağrılarının, araç kullanımlarının ve onayların adım adım kaydı; hata ayıklama ve denetim için kullanılır."
+        },
+        {
+          "term": "Webhook",
+          "def": "Bir sistemde olay olduğunda (ör. GitHub'da yeni issue) başka bir sisteme otomatik HTTP isteği gönderme mekanizması."
+        },
+        {
+          "term": "Hot upgrade",
+          "def": "Sistemi durdurmadan yeni sürüme geçme. AGH'de yeni oturumlar yeni kodu, eski oturumlar eski kodu kullanmaya devam eder."
+        },
+        {
+          "term": "Integrity digest",
+          "def": "Bir dosyanın içeriğinden hesaplanan özet değer (hash); dosyanın değiştirilip değiştirilmediğini doğrulamaya yarar."
+        },
+        {
+          "term": "Provenance (kaynak takibi)",
+          "def": "Bir yazılım parçasının kim tarafından, hangi süreçte üretildiği ve kimin onayladığı bilgisinin kayıt altında tutulması."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Kodun ana sistemden yalıtılmış, kısıtlı yetkilerle çalıştırıldığı güvenli ortam."
+        },
+        {
+          "term": "Monorepo",
+          "def": "Birden çok paketin veya projenin tek bir git deposunda birlikte yönetildiği yapı."
+        },
+        {
+          "term": "pnpm workspace",
+          "def": "pnpm paket yöneticisinin, bir monorepo içindeki birden çok paketi birbirine bağlı şekilde yönetme özelliği."
+        },
+        {
+          "term": "mise",
+          "def": "Proje başına Node.js, Python gibi araçların doğru sürümünü kuran ve seçen sürüm yöneticisi."
+        },
+        {
+          "term": "Exactly-once",
+          "def": "Bir işlemin hata ve tekrar denemelerde bile tam olarak bir kez gerçekleşeceği garantisi; dağıtık sistemlerde zor bir problemdir."
+        },
+        {
+          "term": "Pre-alpha",
+          "def": "Yazılımın erken geliştirme aşaması; özellikler eksik, API'ler değişken ve üretim kullanımına uygun değil."
+        }
+      ]
+    },
+    {
+      "name": "oraios/serena",
+      "url": "https://github.com/oraios/serena",
+      "stars": "32.3k",
+      "language": "Python",
+      "sections": {
+        "serves": "Serena, AI kodlama ajanlarına **IDE benzeri yetenekler** kazandıran açık kaynak bir **MCP araç seti**. Temel fikir: ajanlar kodu satır numaraları ve düz metin aramasıyla değil, **sembol düzeyinde** — yani fonksiyon, sınıf, metot gibi anlamlı birimler ve aralarındaki ilişkilerle — okusun ve düzenlesin.\n\nÇözdüğü problem çok somut. Claude Code veya Codex gibi bir ajan büyük bir kod tabanında çalışırken genelde şunları yapar: `grep` ile arar, dosyanın tamamını okur, metin değiştirme yapar. Bu hem **bağlam penceresini (context window)** gereksiz yere doldurur hem de hataya açıktır: aynı isimli iki fonksiyonu karıştırabilir, bir yeniden adlandırmada bir referansı atlayabilir.\n\nSerena'nın sunduğu araçlar:\n\n- **Arama/keşif** — sembol bul, dosyanın sembol özetini çıkar, bir sembole referans veren yerleri bul, tanıma git, implementasyonları bul, tanılama (hata/uyarı) al.\n- **Refactoring** — sembol yeniden adlandırma (JetBrains arka ucunda taşıma, inline etme vb. de var).\n- **Sembolik düzenleme** — bir fonksiyonun gövdesini değiştir, bir sembolün önüne/arkasına ekle, güvenli sil.\n- **Etkileşimli hata ayıklama** (JetBrains) — breakpoint, değişken inceleme, ifade değerlendirme.\n- **Hafıza** — oturumlar arası paylaşılan basit bilgi deposu.\n\n40'tan fazla dili destekliyor (Python, Java, TypeScript, Go, Rust, C#, C/C++, Kotlin, PHP…) ve Claude Code, Codex, OpenCode, Gemini CLI, VS Code, Cursor, JetBrains IDE'leri, Claude Desktop gibi istemcilerle çalışıyor.",
+        "tech": "**İki arka uç, tek arayüz.**\n\n- **LSP arka ucu (varsayılan, ücretsiz):** Serena, her dil için standart **Language Server Protocol** sunucularını sarmalıyor. Bu işi yapan katmanın adı **SolidLSP** ve MIT lisanslı ayrı bir kütüphane. Avantajı: VS Code'un kullandığı aynı dil sunucuları (Pyright, gopls, rust-analyzer, jdtls…) kullanılıyor, yani dil zekâsı sıfırdan yazılmıyor, 40+ dile ölçeklenebiliyor.\n- **JetBrains arka ucu (ücretli eklenti):** IntelliJ, PyCharm, WebStorm gibi IDE'lerin çok daha derin statik analizini kullanıyor. Taşıma, inline, tip hiyerarşisi, bağımlılık arama ve hata ayıklama bu arka uçta.\n\n**Neden sembol düzeyi?** Bir ajan “`UserService.save` fonksiyonunun gövdesini değiştir” dediğinde Serena, LSP'den o sembolün tam konumunu alıp yalnızca o bloğu değiştiriyor. Dosyanın tamamını okumaya gerek yok → daha az token, daha az maliyet, daha az hata. Rename işlemi dil sunucusu üzerinden yapıldığı için tüm referanslar doğru güncelleniyor.\n\n**MCP sunucusu olarak çalışma:** İstemci Serena'yı bir komutla başlatabiliyor ya da Serena HTTP modunda ayrı çalıştırılıp URL verilebiliyor. Claude Code gibi harness'ler kendi dosya okuma/shell araçlarına sahip olduğu için Serena'nın bu “temel” araçları bu ortamlarda varsayılan olarak kapatılıyor — gereksiz çakışma önleniyor.\n\n**Katmanlı yapılandırma:** YAML ile; global, CLI başlatma komutu, proje (yerel geçersiz kılmalarla), **context** (istemciye özel) ve dinamik birleştirilebilir **mode** parçaları. Bu sayede aynı Serena kurulumu Claude Desktop'ta “sohbet asistanı”, Codex'te “saf düzenleme aracı” gibi farklı davranabiliyor.\n\n**Kurulum:** Python ile yazılmış, `uv tool install -p 3.13 serena-agent` ve `serena init`. Docker, Compose ve Nix flake desteği de var. Lisans karma: SolidLSP MIT, Serena uygulaması GPL-3.0.",
+        "why": "Serena aslında yeni bir proje değil (~32k yıldız, 3.600+ commit), ama bugün yeniden Python trendlerine girdi. Sebebi büyük ihtimalle **Serena v2** duyurusu: yeni **REPL tabanlı ajan arayüzü** ile ajan, araçları tek tek çağırmak yerine kalıcı bir etkileşimli ortamda kod çalıştırarak Serena'yı kullanabiliyor.\n\n**Neden önemli?**\n\n- **Bağlam ekonomisi gündemde.** Son haftalarda trend olan context-mode, headroom gibi projeler hep aynı sorunu çözüyor: ajanların bağlam penceresini israf etmesi. Serena bu soruna “az ama doğru oku” cevabını veriyor.\n- **Büyük kod tabanları.** Ajanlar küçük projelerde harika ama kurumsal monolitlerde (yüz binlerce satır Java, C#) kayboluyor. Sembol düzeyinde gezinme tam bu boşluğu dolduruyor.\n- **Harness bağımsızlığı.** Hangi ajanı kullanırsan kullan (Claude Code, Codex, Cursor, Gemini CLI) aynı araç seti çalışıyor; bir ajan değiştirdiğinde iş akışın bozulmuyor.\n- **REPL tabanlı ajan yaklaşımının yükselişi.** “Araç çağrısı yerine kod yaz” (code-mode) fikri son dönemde hız kazandı; v2 bu dalgaya katılıyor.\n\n**Kime hitap ediyor?** Büyük ve çok dilli kod tabanlarında AI ajanlarıyla çalışan geliştiriciler, refactoring'i ajanlara güvenle devretmek isteyen ekipler ve JetBrains IDE kullanan kurumsal Java/Kotlin ekipleri. ERP dünyasında büyük Java/C# katmanları ve özelleştirme kodları olan ekipler için, ajanın “bu metodu kim çağırıyor?” sorusunu doğru yanıtlaması kritik.",
+        "evolve": "**Eksikler:**\n\n- **LSP arka ucu sınırlı:** taşıma, inline, tip hiyerarşisi, bağımlılık arama ve hata ayıklama yok; rename yalnızca sembollerde çalışıyor. En güçlü özellikler ücretli JetBrains arka ucunda.\n- Harici bağımlılıklardaki tanımlara gitme güvenilir değil; implementasyon bulma her dil sunucusunda yok.\n- Bazı diller ek kurulum gerektiriyor; dil sunucularını ayakta tutmak büyük projelerde bellek ve başlangıç süresi maliyeti getiriyor.\n- GPL-3.0 lisansı, Serena'yı kapalı kaynak ürünlere gömmek isteyen şirketler için engel olabilir.\n\n**Fırsatlar:**\n\n- **SQL ve PL/SQL desteği:** Veritabanı kodları (stored procedure, paket, trigger) ajanlar için en karanlık bölge. Bir PL/SQL dil sunucusu entegrasyonu, “bu tabloya kim yazıyor?”, “bu paket fonksiyonunu kim çağırıyor?” gibi soruları ajanlara açar — IFS/Oracle ERP özelleştirmeleri yapan ekipler için büyük değer.\n- **Çapraz dil referansları:** Java kodundan çağrılan bir veritabanı prosedürünü veya TypeScript'ten çağrılan bir API'yi uçtan uca izleyebilen bir bağımlılık grafiği.\n- **Kod grafiği ile birleşim:** LSP'nin anlık sorgularını kalıcı bir kod grafiği indeksiyle (code-graph-rag, GitNexus benzeri) birleştirmek, büyük repolarda yanıt süresini düşürür.\n- **Refactoring güvenlik ağı:** Her sembolik düzenlemeden sonra tanılama ve ilgili testleri otomatik çalıştıran bir “doğrula” adımı, ajanların hatalı değişikliklerini anında yakalar."
+      },
+      "glossary": [
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Kodlama ajanı",
+          "def": "Kod okuyup yazabilen, komut çalıştırabilen ve bir yazılım görevini adım adım kendi başına yürütebilen yapay zekâ aracı (ör. Claude Code, Codex)."
+        },
+        {
+          "term": "Sembol",
+          "def": "Kodda adı olan anlamlı birim: fonksiyon, sınıf, metot, değişken gibi."
+        },
+        {
+          "term": "LSP (Language Server Protocol)",
+          "def": "Editörlerin bir dil sunucusundan otomatik tamamlama, hata, tanıma gitme gibi 'dil zekâsı' bilgilerini almasını sağlayan standart protokol."
+        },
+        {
+          "term": "Dil sunucusu (language server)",
+          "def": "Belirli bir programlama dilini anlayan ve LSP üzerinden editörlere analiz hizmeti veren arka plan programı (ör. Pyright, rust-analyzer)."
+        },
+        {
+          "term": "Bağlam penceresi (context window)",
+          "def": "Bir dil modelinin tek seferde 'aklında tutabildiği' toplam metin miktarı; dolunca eski bilgiler unutulur ve maliyet artar."
+        },
+        {
+          "term": "Token",
+          "def": "Dil modellerinin metni işlerken kullandığı küçük parçalar (kelime veya kelime parçası); maliyet ve bağlam sınırı token ile ölçülür."
+        },
+        {
+          "term": "Refactoring",
+          "def": "Kodun dışarıdan görünen davranışını değiştirmeden iç yapısını iyileştirme (yeniden adlandırma, taşıma, bölme vb.)."
+        },
+        {
+          "term": "Inline etme",
+          "def": "Bir fonksiyon veya değişkeni, kullanıldığı her yere doğrudan içeriğini yazarak kaldırma refactoring işlemi."
+        },
+        {
+          "term": "Tip hiyerarşisi",
+          "def": "Bir sınıfın hangi sınıflardan türediğini ve hangi sınıfların ondan türediğini gösteren ağaç yapısı."
+        },
+        {
+          "term": "Breakpoint",
+          "def": "Hata ayıklarken programın çalışmasının durdurulacağı, işaretlenmiş kod satırı."
+        },
+        {
+          "term": "REPL",
+          "def": "Read-Eval-Print Loop; komut yazıp anında sonucunu gördüğün etkileşimli programlama ortamı (ör. Python kabuğu)."
+        },
+        {
+          "term": "Statik analiz",
+          "def": "Kodu çalıştırmadan inceleyerek hata, tip uyuşmazlığı veya bağımlılık bilgisi çıkarma."
+        },
+        {
+          "term": "YAML",
+          "def": "İnsan tarafından okunması kolay, girinti tabanlı bir yapılandırma dosyası formatı."
+        },
+        {
+          "term": "uv",
+          "def": "Rust ile yazılmış, çok hızlı Python paket ve araç yöneticisi."
+        },
+        {
+          "term": "GPL-3.0",
+          "def": "Türetilmiş yazılımların da aynı açık kaynak lisansla dağıtılmasını şart koşan 'copyleft' lisans."
+        },
+        {
+          "term": "Nix flake",
+          "def": "Nix paket yöneticisinde bir projenin bağımlılıklarını ve derleme ortamını tekrarlanabilir şekilde tanımlayan yapı."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının prosedürel programlama dili; stored procedure, paket ve trigger yazmak için kullanılır."
+        }
+      ]
+    }
+  ]
+}
