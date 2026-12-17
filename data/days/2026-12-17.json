@@ -1,0 +1,337 @@
+{
+  "date": "2026-12-17",
+  "projects": [
+    {
+      "name": "walidboulanouar/freefall",
+      "url": "https://github.com/walidboulanouar/freefall",
+      "stars": "20.6k",
+      "language": "Python",
+      "sections": {
+        "serves": "Freefall, **sesle konuştuğun ve ekranını görerek senin yerine tıklayan, yazan, kaydıran bir masaüstü ajanı**. Kendini açıkça OpenAI'nin kapalı “Skydive” ürününün açık kaynak alternatifi olarak konumluyor: “Konuş, o tıklasın.”\n\nPratikte şöyle çalışıyor: `⌃Space`'e basılı tutup “Safari'yi aç, X'i ara, ilk sonucu yeni sekmede aç” diyorsun; Freefall ekranını izliyor, sen daha cümleyi bitirmeden planlamaya başlıyor ve adımları fare/klavye ile uyguluyor.\n\nÖne çıkanlar:\n\n- **Her modelle çalışır** — OpenAI, Anthropic, Gemini, OpenRouter, Ollama, LM Studio, vLLM ya da ChatGPT aboneliğin (Codex CLI üzerinden, API anahtarsız).\n- **Dört mod** — *Dry-run* (sadece nereye tıklayacağını gösterir), *Background* (imlecin yerinde kalırken başka bir uygulamada çalışır), *Drive* (tam kontrol) ve *Guide* (hiçbir şeye dokunmaz, sadece anlatır ve işaret eder).\n- **Anında komutlar** — “aşağı kaydır”, “yeni sekme”, “tekrar” gibi basit komutlar hiç model çağırmadan ~1 ms'de çalışır.\n- **Güvenlik kapısı** — göndermek, silmek, ödeme yapmak veya şifre girmek gibi riskli adımlardan önce onay ister; `Esc`'e iki kez basmak her şeyi durdurur.\n- **MCP sunucusu** — Claude Code, Codex, Cursor gibi diğer ajanlar da Freefall üzerinden ekranı görüp aynı güvenlik kurallarıyla işlem yaptırabilir.\n\nAna hedef macOS 14+ (Apple Silicon); Windows ve Linux önizleme aşamasında.",
+        "tech": "Mimarinin ana fikri: **büyük model sadece planlasın, küçük ve hızlı kararları başka biri versin.**\n\n**İki katmanlı model düzeni.**\n- **Planner (planlayıcı) model** — her satıra tek bir komut yazar (`click`, `type`, `press`, `scroll`…). Kritik detay: çıktı **streaming** ile gelir ve **her satır tamamlandığı anda çalıştırılır**; tüm planın bitmesi beklenmez. Gecikmenin büyük kısmı böyle kazanılıyor.\n- **Decision (karar) modeli** — “bu konuşma bana mı?”, “adım bitti mi?”, “bu işlem riskli mi?”, “plan bayatladı mı?” gibi sınırlı, evet/hayır tipi soruları yanıtlar. Bunun için **structured output** (tipli, şemaya uyan çıktı) veren hızlı bir model ya da tamamen çevrimdışı bir sezgisel kural seti kullanılabiliyor.\n\n**Ekran yakalama.** macOS'ta **ScreenCaptureKit** ile ekran sürekli izleniyor ama yalnızca *değişen* kareler, küçültülüp zaman damgasıyla gönderiliyor. Retina ve çoklu monitör destekli; istenen uygulamalar yakalamadan hariç tutulabiliyor.\n\n**Hedef bulma.** “Gönder düğmesine tıkla” denince önce hedef uygulamanın **accessibility tree**'sine (erişilebilirlik ağacı) bakılıyor; bulunamazsa görsel bir **grounding** modeline düşülüyor. Ham koordinatlar yalnızca bu yöntemle bulunmuş bir öğenin yakınındaysa kabul ediliyor — halüsinasyonla rastgele bir yere tıklamayı engelleyen akıllıca bir kural.\n\n**Ses.** Mikrofon girişi **kısmi transkriptlerle** işleniyor, istek tamamlanır tamamlanmaz ajan başlıyor. İstenirse konuşma metne yalnızca yerel bir **Whisper** sunucusunda çevriliyor; ses bilgisayardan çıkmıyor.\n\n**Yapı.** Ağır iş Python'da bir “beyin” (`freefall serve`) olarak yerel **WebSocket** arkasında çalışıyor; macOS arayüzü SwiftUI ile yazılmış ve kare/ses akışını bu beyne gönderiyor. Satıcı SDK'ları yok, her sağlayıcı ince bir HTTP istemcisi. Bilgisayara giriş enjekte eden bir araç olduğu için bağımlılıklar bilinçli olarak **tam sürüme sabitlenmiş** (exact pin) ve kurulum betiği indirmeyi **SHA-256** ile doğruluyor.\n\n**Ölçülebilirlik.** Her eylem için altı ayrı süre (gözlem, iletim, çıkarım, gönderim, uygulama yanıtı, geri bildirim) yerel **JSONL** dosyasına yazılıyor; `freefall bench` ve `freefall replay` ile darboğaz görülebiliyor.",
+        "why": "Repo 15 Aralık'ta açıldı ve iki günde **20 binin üzerinde yıldız** topladı — bu, bugün listedeki en sert ivme.\n\n**Zamanlama.** OpenAI'nin kapalı, tek modele bağlı ekran ajanı Skydive gündemdeyken “aynısını açık kaynak ve istediğin modelle” vaadi tam isabet. Bilgisayar kullanan ajanlar (computer-use) 2026'nın en hızlı büyüyen kategorilerinden biri ve kullanıcılar tek bir sağlayıcıya kilitlenmek istemiyor.\n\n**Kime hitap ediyor?**\n- **Yerel model meraklıları** — Ollama/LM Studio ile tamamen yerel, sesi bile dışarı çıkmayan bir ekran ajanı.\n- **Erişilebilirlik ihtiyacı olanlar** — sesle bilgisayar kullanmak isteyen ya da fare/klavye kullanımı kısıtlı kişiler.\n- **Ajan geliştiricileri** — MCP sunucusu sayesinde Claude Code gibi kod ajanları artık GUI uygulamalarını da kullanabiliyor.\n\n**Güven tasarımı.** “Bilgisayarıma tıklayan bir yapay zekâ” korkutucu bir fikir; proje bunu dry-run ilk açılış, “neyi kime gönderiyorum” açıklaması, risk onayı ve iki kez `Esc` ile ciddiye aldığını gösteriyor. Bu şeffaflık, yıldızların hızla güvene dönüşmesinin sebebi.",
+        "evolve": "- **İmzalı dağıtım.** Uygulama henüz Apple Developer ID ile imzalı değil; kurumsal ortamlarda kullanılabilmesi için imza + notarization ve Homebrew paketi şart.\n- **Windows/Linux olgunluğu.** Asıl kitlenin büyük kısmı Windows'ta. Windows'ta UI Automation, Linux'ta AT-SPI ile accessibility tabanlı hedef bulma macOS seviyesine getirilirse kitle katlanır.\n- **Kurumsal uygulamalar için “uygulama notları”.** ERP ekranları (IFS, SAP gibi) yoğun form ve tablolardan oluşur; uygulamaya özel ipucu dosyaları ve kayıtlı iş akışları (örn. “satın alma siparişi aç, şu alanları doldur”) Freefall'ı bir **RPA** aracının sesli, akıllı versiyonuna dönüştürebilir.\n- **Tekrarlanabilir makrolar.** Başarılı bir oturumu modelsiz tekrar oynatılabilir bir betiğe dönüştürmek, hem maliyeti hem riski düşürür.\n- **Denetim kaydı.** Kurumsal kullanımda “ajan ne zaman neye tıkladı” sorusu için imzalı, değiştirilemez eylem günlüğü büyük artı olur.\n- **Güvenlik testleri.** Ekranda görünen metinle ajanı yönlendirmeye çalışan **prompt injection** saldırılarına karşı açık bir test paketi ve kırmızı takım sonuçları yayımlanmalı."
+      },
+      "glossary": [
+        {
+          "term": "Computer-use ajanı",
+          "def": "Ekran görüntüsüne bakıp fare ve klavyeyi kullanarak bir insan gibi bilgisayarı kullanan yapay zekâ ajanı."
+        },
+        {
+          "term": "Planner model",
+          "def": "Bir görevi adımlara bölen ve hangi eylemin yapılacağına karar veren büyük dil modeli."
+        },
+        {
+          "term": "Decision model",
+          "def": "“Bitti mi?”, “Riskli mi?” gibi kısa ve sınırlı soruları hızlıca yanıtlayan küçük, ucuz model."
+        },
+        {
+          "term": "Streaming",
+          "def": "Modelin cevabını bitirmesini beklemeden, üretildikçe parça parça almak."
+        },
+        {
+          "term": "Structured output",
+          "def": "Modelden serbest metin yerine önceden tanımlı bir şemaya (örn. JSON) uyan cevap istemek."
+        },
+        {
+          "term": "ScreenCaptureKit",
+          "def": "Apple'ın macOS'ta ekranı ve pencereleri verimli şekilde yakalamak için sunduğu sistem kütüphanesi."
+        },
+        {
+          "term": "Accessibility tree",
+          "def": "İşletim sisteminin ekran okuyucular için tuttuğu, ekrandaki düğme, alan ve menülerin yapılandırılmış listesi."
+        },
+        {
+          "term": "Grounding",
+          "def": "“Kaydet düğmesi” gibi bir tarifi ekrandaki gerçek konuma (koordinata) eşleme işlemi."
+        },
+        {
+          "term": "Whisper",
+          "def": "OpenAI'nin açık kaynak konuşmayı metne çevirme modeli; yerel bilgisayarda da çalıştırılabilir."
+        },
+        {
+          "term": "WebSocket",
+          "def": "İstemci ile sunucu arasında sürekli açık kalan, iki yönlü ve gerçek zamanlı iletişim kanalı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının harici araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Dry-run",
+          "def": "Bir işlemin gerçekten yapılmadan, ne yapılacağının sadece gösterildiği deneme çalıştırması."
+        },
+        {
+          "term": "SHA-256",
+          "def": "Bir dosyanın parmak izini çıkaran özet algoritması; indirilen dosyanın değiştirilmediğini doğrulamaya yarar."
+        },
+        {
+          "term": "Exact pin",
+          "def": "Bir bağımlılığın “şu sürüm veya üstü” değil, tam olarak belirli bir sürümüne sabitlenmesi."
+        },
+        {
+          "term": "JSONL",
+          "def": "Her satırı ayrı bir JSON kaydı olan metin dosyası formatı; günlük (log) tutmak için yaygındır."
+        },
+        {
+          "term": "Notarization",
+          "def": "Apple'ın uygulamaları zararlı yazılım açısından tarayıp onayladığı, macOS'ta uyarısız açılmayı sağlayan süreç."
+        },
+        {
+          "term": "RPA",
+          "def": "Robotic Process Automation; tekrarlayan ofis işlerini ekran üzerinde otomatikleştiren yazılım robotları."
+        },
+        {
+          "term": "Prompt injection",
+          "def": "Modelin okuduğu içeriğe gizlenmiş talimatlarla onu asıl görevinden saptırmaya çalışan saldırı türü."
+        }
+      ]
+    },
+    {
+      "name": "wrong-nebula/sculta",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "stars": "30.3k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Sculta, **yapay zekâ ajanlarının 3D model üretebilmesi için tasarlanmış, ~1.7 MB'lık saf Rust bir 3D modelleme motoru**. Bugüne kadar bir ajan “bana delikli bir flanş tasarla” isteğini karşılamak için genellikle başsız (headless) **Blender**'ı Python betikleriyle (`bpy`) yönetiyordu: ~950 MB kurulum, saniyeler süren açılış ve kırılgan betikler.\n\nSculta bunu tek bir küçük binary ile değiştiriyor:\n\n- **Sculta-Pipe dili** — `box | bevel | shell | cut` gibi okunması kolay, borulu (pipe) bir dil. Vertex numarası yerine `top_rim`, `vertical`, `sides` gibi **anlamsal seçiciler** kullanılıyor; model “3 numaralı kenar” yerine “üst kenar” diyebiliyor.\n- **Üç kullanım yolu** — komut satırı (CLI), tarayıcıda/Node'da çalışan **WASM** paketi (`npx sculta-3d`) ve ajanlar için **MCP sunucusu**.\n- **Render ve teknik çizim** — GPU gerektirmeden 4 açılı stüdyo PNG'si ve ölçülendirilmiş SVG teknik çizim üretiyor; böylece ajan yaptığını “görüp” düzeltebiliyor.\n- **Geniş format desteği** — `.glb`, `.obj`, `.stl`, `.3mf` ve gerçek CAD dünyasının dili `.step` dışa aktarımı; yani çıktı 3D yazıcıya da, mühendislik yazılımına da gidebiliyor.\n\nKısacası: **LLM'lerin 3D modellemeyi kod yazar gibi yapabilmesi için baştan tasarlanmış bir araç.**",
+        "tech": "**Neden saf Rust?** Ajan döngülerinde araç yüzlerce kez çağrılır; her çağrıda 1.3 saniyelik Blender açılışı yerine ~15 ms'lik soğuk başlangıç oyunu değiştiriyor. Rust hem C++ hızını hem bellek güvenliğini veriyor, üstelik aynı kod **WASM**'a derlenip ~0.8 MB'lık bir paket olarak her yerde çalışıyor.\n\n**Geometri çekirdeği.**\n- Çift hassasiyetli (double-precision) **polihedral mesh** çekirdeği; çıktılar varsayılan olarak **watertight/manifold** (su geçirmez, kapalı yüzey) olmak zorunda — 3D baskı ve boolean işlemler için kritik.\n- **CSG boolean** işlemleri (birleştir, kes, kesiştir) **BVH** ile hızlandırılmış; çok delikli desenlerde otomatik parçalama ve geri dönüş stratejisi var.\n- Bevel, shell, Catmull-Clark subdivision, loft, sweep, helisel diş (`thread`), 3D metin, doğrusal/dairesel desenler.\n- **QEM** tabanlı topolojiyi koruyan mesh sadeleştirme (decimation).\n\n**Ajan dostu tasarım kararları.**\n- **İşlemsel anlık görüntüler** (transactional snapshots): hatalı bir adım tüm modeli bozmaz, geri alınabilir.\n- **Denetim ve lint:** `clearance(a, b)` ile parçalar arası boşluk, `section` ile kesit alanı, et kalınlığı, simetri gibi geometrik olgular ve `INTERSECTING / CONTACT / NEAR_GAP` gibi montaj ilişkileri — modele sayısal geri bildirim veriliyor, temiz yapılarda hiç ek token harcanmıyor.\n- MCP araç şeması yalnızca ~900 token; tek turda “değerlendir + çıktı üret” birleştirilmiş.\n\n**Render.** GPU'suz, saf Rust bir rasterleştirici; SSAO-lite ortam gölgelemesi ve derinlik silüetleriyle ~3 ms'de PNG üretiyor. Deflate sıkıştırması bile kendi yazılmış.\n\n**STEP çıktısı.** Düzlem, silindir, koni, küre, torus yüzeylerini analitik **B-Rep** olarak yazıyor ve OpenCASCADE ile doğrulanmış; deforme meshler için düz yüzeyli güvenli bir yedek yol var.\n\nSonuç: README'deki ölçümlere göre Blender'a kıyasla ~80× daha hızlı açılış, ~3.5× daha az token ve 12 modelde %79'dan %95–100'e çıkan başarı oranı.",
+        "why": "2 Aralık'ta açılan repo iki haftada **30 binin üzerinde yıldıza** ulaştı; bugün de listenin üst sıralarında.\n\n**Doğru boşluk.** Kod ajanları yazılımda olgunlaştı; sıradaki cephe “fiziksel dünya”: ürün tasarımı, 3D baskı, oyun varlıkları, mimari maketler. Ama mevcut araçlar insanlar için yapılmış, ajanlar için değil. Sculta “ajan-önce” (agent-first) tasarımın somut bir örneği.\n\n**Benchmark odaklı anlatım.** Blender'la yan yana hız, bellek, token ve başarı oranı tablosu, geliştiricilerin “dene ve gör” motivasyonunu tetikliyor. `npx` ile sıfır kurulumla denenebilmesi viral yayılımı hızlandırıyor.\n\n**Kitle.**\n- Claude Code / Codex kullanıcıları — MCP ile ajanına 3D modelleme yeteneği eklemek isteyenler.\n- 3D baskı ve maker topluluğu — “metinden STL” iş akışı.\n- CAD/mühendislik meraklıları — STEP çıktısı ciddi bir sinyal.\n- WASM ile tarayıcıda 3D konfigüratör kurmak isteyen web geliştiricileri.",
+        "evolve": "- **Parametrik geçmiş ve kısıtlar.** Şu an mesh tabanlı; gerçek parametrik CAD (ölçüyü değiştirince modelin yeniden hesaplanması, eskiz kısıtları) eklenirse SolidWorks/Fusion iş akışlarına yaklaşır.\n- **Malzeme ve üretilebilirlik kontrolleri.** Minimum et kalınlığı, çıkıntı açısı, kalıptan çıkma açısı gibi kontroller 3D baskı ve enjeksiyon için hazır profiller olarak sunulabilir.\n- **ERP/PLM entegrasyonu.** Üretim yapan şirketlerde ürün ağacı (BOM) ERP'de yaşar. Sculta modellerinden otomatik parça listesi, hacim/ağırlık ve malzeme bilgisi çıkarıp ERP'ye (örn. IFS'te parça kartlarına) aktaran bir köprü, tasarım–üretim arasındaki kopukluğu azaltır.\n- **Görsel geri bildirim döngüsü.** Render çıktısını çok modlu bir modele değerlendirtip otomatik düzeltme turu yapan yerleşik bir “öz eleştiri” modu.\n- **Montaj ve hareket.** Menteşe, ray gibi eklem tanımları ve basit çarpışma simülasyonu, mekanizma tasarımının kapısını açar."
+      },
+      "glossary": [
+        {
+          "term": "Headless",
+          "def": "Grafik arayüzü olmadan, yalnızca komutlarla ya da programatik olarak çalıştırılan yazılım modu."
+        },
+        {
+          "term": "bpy",
+          "def": "Blender'ı Python koduyla kontrol etmeyi sağlayan resmî betik kütüphanesi."
+        },
+        {
+          "term": "WASM (WebAssembly)",
+          "def": "Rust, C++ gibi dillerde yazılmış kodun tarayıcıda ve Node.js'te neredeyse yerel hızda çalışmasını sağlayan ikili format."
+        },
+        {
+          "term": "Mesh",
+          "def": "3D bir nesnenin yüzeyini köşe noktaları, kenarlar ve yüzlerle tarif eden ağ yapısı."
+        },
+        {
+          "term": "Manifold / Watertight",
+          "def": "Deliksiz, kapalı ve tutarlı bir 3D yüzey; 3D baskı ve boolean işlemler için gereklidir."
+        },
+        {
+          "term": "CSG (Constructive Solid Geometry)",
+          "def": "Karmaşık şekilleri basit katıların birleştirilmesi, çıkarılması ve kesiştirilmesiyle oluşturma yöntemi."
+        },
+        {
+          "term": "Boolean işlem",
+          "def": "İki 3D şekli birleştirme, birinden diğerini çıkarma veya ortak kısmını alma işlemleri."
+        },
+        {
+          "term": "BVH",
+          "def": "Bounding Volume Hierarchy; 3D nesneleri iç içe kutulara bölerek çarpışma ve kesişim aramalarını hızlandıran veri yapısı."
+        },
+        {
+          "term": "Bevel",
+          "def": "Keskin kenarları pahlama ya da yuvarlatma işlemi."
+        },
+        {
+          "term": "Catmull-Clark subdivision",
+          "def": "Bir mesh'i tekrar tekrar bölerek daha pürüzsüz ve yumuşak bir yüzey elde eden algoritma."
+        },
+        {
+          "term": "QEM decimation",
+          "def": "Bir mesh'teki üçgen sayısını, şekli en az bozacak şekilde azaltan sadeleştirme yöntemi."
+        },
+        {
+          "term": "SSAO",
+          "def": "Screen-Space Ambient Occlusion; köşe ve girintilerde gerçekçi yumuşak gölgeler üreten render tekniği."
+        },
+        {
+          "term": "STEP",
+          "def": "Mühendislik ve CAD yazılımları arasında 3D modeli kesin geometrisiyle taşımak için kullanılan ISO standardı dosya formatı."
+        },
+        {
+          "term": "B-Rep",
+          "def": "Boundary Representation; bir katıyı yüzeyleri, kenarları ve köşelerinin matematiksel tanımlarıyla temsil etme yöntemi."
+        },
+        {
+          "term": "glTF / GLB",
+          "def": "3D modeller için web dostu, “3D'nin JPEG'i” olarak anılan açık dosya formatı; GLB onun tek dosyalık ikili hali."
+        },
+        {
+          "term": "Lint",
+          "def": "Kodu ya da çıktıyı çalıştırmadan, kurallara göre olası hata ve kötü uygulamalar açısından tarayan otomatik kontrol."
+        },
+        {
+          "term": "BOM (Bill of Materials)",
+          "def": "Bir ürünü oluşturan tüm parça ve malzemelerin miktarlarıyla birlikte listelendiği ürün ağacı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının harici araçlara standart bir arayüzle bağlanmasını sağlayan protokol."
+        }
+      ]
+    },
+    {
+      "name": "erkamyaman/rust-anything",
+      "url": "https://github.com/erkamyaman/rust-anything",
+      "stars": "17.2k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Rust Anything, **bir uygulamayı Rust'a parça parça taşırken, yeni kodun eskisiyle birebir aynı davrandığını kanıtlamaya yarayan bir doğrulama aracı**.\n\nKod dönüştürmenin (migration) zor kısmı yeni kodu yazmak değil — **hangi davranışın aynen korunması gerektiğini bilmek ve bunu yakalayacak girdileri seçmek**. README'deki örnek bunu güzel anlatıyor: “metinde `@` var mı?” diye bakan bir TypeScript fonksiyonu Rust'a `starts_with('@')` ile yanlış taşınıyor; iki test de tüm satırları çalıştırıyor ama hata gözden kaçabiliyor.\n\nRust Anything'in yaklaşımı:\n\n- **Kaydet** — orijinal program gerçek iş yükünde çalışırken girdileri ve çıktıları kaydeder (fonksiyon çağrıları, CLI çıktıları, hatta HTTP trafiği).\n- **Tekrar oynat** — aynı girdileri Rust portuna verir, farkları satır/sütun seviyesinde gösterir.\n- **Kapı (gate)** — derleme kalitesi, testler ve **daha önce görülmemiş, rastgele bozulmuş girdilerle** ek karşılaştırma yapar; cevapları ezberleyen (hard-coded) bir portu bile yakalar.\n- **Planla** — `analyze` komutu, hangi modülün önce taşınması gerektiğini bağımlılık sırasına göre önerir.\n\nTypeScript/JS, Python, Go, Ruby, Java, C, C#, PHP doğrulanmış diller arasında. Bir kodlama ajanıyla (Codex, Claude Code) ya da tamamen elle kullanılabiliyor; hesap ve telemetri yok.",
+        "tech": "**Kayıt–tekrar oynatma (record/replay) mimarisi.** Araç orijinal programı gerçek bir iş yüküyle (örn. `node bench.mjs`) çalıştırıp her çağrının girdisini ve sonucunu `inputs.jsonl` gibi dosyalara yazıyor. Bu kayıt, portun uyması gereken **davranış sözleşmesi** haline geliyor. Bu yaklaşım yazılım dünyasında **characterization test** (karakterizasyon testi) olarak bilinir: “doğru olan” spesifikasyon değil, mevcut sistemin fiilen yaptığıdır.\n\n**Ezberi yakalamak.** Ajanlar bazen testi geçmek için beklenen çıktıları koda gömer. Gate aşaması kayıttaki örneklerin dışında **held-out** (ayrılmış) ve **perturbed** (hafifçe bozulmuş) girdiler üretip karşılaştırıyor; yerleşik `selftest` deneyinde 35 kayıtlı değeri kopyalayan port yakalanıyor.\n\n**Kademeli geçiş: “Rust ön kapı”.** Uygulamanın tamamını bir anda değiştirmek yerine Rust bir giriş noktası olarak öne konuyor; henüz taşınmamış istekler orijinal programa geri gönderiliyor (**fallback**). Rapor, işlerin ne kadarının “yalnızca Rust” ile tamamlandığını ayrıca sayıyor. Bu, klasik **strangler fig** desenidir.\n\n**Sonuçlar.** Prettier'da 17.224/17.224 eşleşme ve bayt-bayt aynı çıktı, ESLint'te stdout/stderr/çıkış kodu eşleşmesi, json-server'da Node olmadan 514/514 HTTP isteği. Prettier CLI'da 18× hızlanma — büyük kısmı Node açılış maliyetinden kurtulmaktan geliyor.\n\n**Dil sınırı maliyeti.** Rust'a geçiş her zaman hız getirmez; diller arası çağrı (FFI) maliyetini ölçen ayrı bir deney (`three-rs`) var ve hangi boyutta toplu çağrının kârlı olduğunu gösteriyor.\n\n**Dağıtım.** Cargo, npm, Homebrew, Scoop, Debian ve Nix paketleri; ajanlar için `llms.txt` referansı ve GitHub Action desteği.",
+        "why": "Kasım ortasında açılan proje **17 bin yıldızı** geçti ve ivmesini koruyor.\n\n**“Rust'a yeniden yaz” dalgası + ajanlar.** Kodlama ajanları büyük çeviri işlerini ucuzlattı; ama “ajan çevirdi, peki doğru mu?” sorusu cevapsız kaldı. Rust Anything tam bu güven açığını kapatıyor: çeviriyi ajan yapıyor, **kanıtı araç üretiyor**.\n\n**Somut, ünlü örnekler.** Prettier, ESLint, ffmpeg'in libavutil'i gibi herkesin bildiği projelerde sayılarla sonuç göstermek, “oyuncak demo” şüphesini ortadan kaldırıyor.\n\n**Kime hitap ediyor?**\n- Node/Python servislerinde performans ya da bellek sorunu yaşayan ekipler.\n- Eski (legacy) kodu modernize etmekle görevli mühendisler — ki bu her şirketin derdi.\n- Ajan geliştiricileri — doğrulanabilir hedef (“gate geçti mi?”) ajan döngüleri için mükemmel bir ödül sinyali.\n\n“Kripto token yok, olmayacak” uyarısı bile topluluğun projeye gösterdiği ilginin büyüklüğünü (ve dolandırıcıların ilgisini) gösteriyor.",
+        "evolve": "- **PL/SQL ve veritabanı mantığı.** Desteklenen diller arasında PL/SQL yok; oysa ERP dünyasında (IFS, Oracle EBS) iş kuralları çoğunlukla saklı yordamlarda yaşar. Aynı kayıt–tekrar oynatma fikri, bir PL/SQL paketinin girdi/çıktılarını ve **tablo yan etkilerini** kaydedip yeni bir servisle (Rust ya da başka bir dil) karşılaştırmaya uyarlanırsa ERP modernizasyonu için çok değerli olur.\n- **Hedef dilden bağımsızlaşma.** Çekirdek fikir (davranış kaydı + fark + gate) Rust'a özgü değil; “Go Anything”, “Java 21 Anything” gibi hedefler aynı motorla eklenebilir.\n- **Yan etki ve zaman.** Dosya sistemi, saat, rastgelelik ve ağ çağrıları gibi deterministik olmayan davranışların otomatik sabitlenmesi (mocking) iyileştirilirse daha fazla gerçek dünya kodu kapsanır.\n- **Veri gizliliği.** HTTP kayıtlarında gerçek müşteri verisi olabilir; otomatik maskeleme/sentetik veri üretimi kurumsal kullanımın önünü açar.\n- **Kapsam görselleştirmesi.** “Kaydın neyi kaçırdığı” raporu IDE'de kod üzerine boyanabilir."
+      },
+      "glossary": [
+        {
+          "term": "Port (taşıma)",
+          "def": "Bir programın aynı işlevi koruyarak başka bir programlama diline ya da platforma yeniden yazılması."
+        },
+        {
+          "term": "Migration",
+          "def": "Bir sistemi, kodu ya da veriyi eski yapıdan yenisine aktarma süreci."
+        },
+        {
+          "term": "Record/replay",
+          "def": "Bir programın gerçek çalışmasındaki girdi ve çıktıları kaydedip daha sonra aynı girdileri başka bir sürüme vererek karşılaştırma tekniği."
+        },
+        {
+          "term": "Characterization test",
+          "def": "Mevcut bir sistemin şu anki davranışını, doğru ya da yanlış olduğuna bakmaksızın kayda geçiren ve korunmasını sağlayan test."
+        },
+        {
+          "term": "Held-out girdi",
+          "def": "Geliştirme sırasında hiç gösterilmeyen, yalnızca son kontrolde kullanılan ayrılmış test verisi."
+        },
+        {
+          "term": "Perturbed girdi",
+          "def": "Mevcut bir örneğin hafifçe değiştirilmesiyle üretilen, kenar durumlarını yakalamaya yarayan test girdisi."
+        },
+        {
+          "term": "Gate",
+          "def": "Bir değişikliğin kabul edilmeden önce geçmesi gereken otomatik kontroller bütünü."
+        },
+        {
+          "term": "Fallback",
+          "def": "Birincil yol bir isteği karşılayamadığında devreye giren yedek yol."
+        },
+        {
+          "term": "Strangler fig deseni",
+          "def": "Eski sistemi bir anda değil, yenisini önüne koyup işlevleri adım adım devralarak emekliye ayırma yaklaşımı."
+        },
+        {
+          "term": "FFI",
+          "def": "Foreign Function Interface; bir programlama dilinden başka bir dilde yazılmış fonksiyonları çağırma mekanizması."
+        },
+        {
+          "term": "Cargo",
+          "def": "Rust'ın resmî paket yöneticisi ve derleme aracı."
+        },
+        {
+          "term": "Clippy",
+          "def": "Rust kodunda yaygın hataları ve kötü kullanımları yakalayan resmî lint aracı."
+        },
+        {
+          "term": "Legacy kod",
+          "def": "Hâlâ kullanılan ama eski teknolojiyle yazılmış, bakımı ve değiştirilmesi zorlaşmış kod."
+        },
+        {
+          "term": "Saklı yordam (stored procedure)",
+          "def": "Veritabanının içinde saklanan ve orada çalışan, iş mantığı içeren program parçası; PL/SQL bunun Oracle dilidir."
+        },
+        {
+          "term": "Deterministik",
+          "def": "Aynı girdiyle her çalıştırıldığında tam olarak aynı sonucu üreten davranış."
+        },
+        {
+          "term": "llms.txt",
+          "def": "Bir projenin belgelerini yapay zekâ modellerinin kolayca okuyabileceği sade formatta sunan dosya."
+        }
+      ]
+    },
+    {
+      "name": "microsoft/FreeHand",
+      "url": "https://github.com/microsoft/FreeHand",
+      "stars": "12.7k",
+      "language": "Python",
+      "sections": {
+        "serves": "Freehand, Microsoft'un yayımladığı **“kararları modele bırakan” bir kodlama/terminal ajanı harness'ı**. Claude Code, Codex veya Gemini CLI gibi araçların yaptığı işi yapıyor — kodu okuyor, komut çalıştırıyor, hataları düzeltiyor — ama felsefesi tam tersi.\n\nYaygın ajan araçları modele çok şey dayatıyor: uzun sistem promptları, onlarca hazır araç, sabit zaman aşımları, belirli bir eşikte otomatik özetleme. Freehand ise modele yalnızca:\n\n- **~200 kelimelik** sade bir çalışma ortamı tarifi,\n- **tek bir araç: `bash`**,\n- **kendi bağlamını (context) yönetme yetkisi**,\n- ve her turdan sonra bir **sayaç** (bağlam boyutu, token, maliyet, süre) veriyor.\n\nGerisini model kendisi kurguluyor. Sonuç, makaleye göre çarpıcı: beş benchmark ve üç model ailesinde (GPT-6-astra, Claude Opus 5.5, Gemini 4 Carbon) her ayarda **en yüksek skor ve en düşük maliyet** — birinci taraf araçlara göre ortalama +5.1 puan, %45 daha ucuz.\n\nTerminal arayüzü, tarayıcı arayüzü (`freehand web`) ve beta masaüstü uygulaması var; editörler için **ACP** desteği sunuyor. Önemli uyarı: **sandbox yok** — komutlar senin yetkilerinle, onay sorulmadan çalışıyor.",
+        "tech": "**Felsefi temel: “The Bitter Lesson”.** Rich Sutton'ın ünlü yazısı, insan bilgisinin elle gömüldüğü sistemlerin başta işe yaradığını ama zamanla genel yöntemlerin bunları geçtiğini söyler. Freehand bunu ajan harness'larına uyguluyor: zayıf modeller için hazır iş akışları bir **koltuk değneği**, güçlü modeller için ise bir **kafes**.\n\n**Dört karar, modele devredilmiş:**\n- **Strateji** — kural içermeyen, sadece betimleyici bir prompt.\n- **Araçlar** — yalnızca `bash`; model ihtiyaç duyduğu yardımcıları kendisi yazıyor.\n- **Zamanlama** — her komutun zaman aşımını model belirliyor, uzun işleri arka planda (detached) çalıştırabiliyor.\n- **Bellek** — eşik bazlı otomatik **compaction** varsayılan olarak kapalı; model kendi geçmişini **budayarak** (prune) bağlamı yönetiyor. Yalnızca bağlam pencereye sığmayacaksa son çare özetleme devreye giriyor.\n\n**Neden daha ucuz?** Başlangıçta model ~0.35K token ve tek bir araç görüyor; onlarca aracın şeması her çağrıda tekrar tekrar gönderilmiyor. Kendi bağlamını budayan model gereksiz geçmişi taşımıyor ve **prompt caching**'den daha verimli yararlanıyor. Sayaç (meter) sayesinde model maliyet ve süreyi görerek davranışını ayarlayabiliyor.\n\n**İnsan tarafı eksiksiz.** Modelin gördüğü kasıtlı olarak minimal, ama kullanıcı tarafında streaming Markdown, kesme, oturum devam ettirme, tur bazında geri alma, model değiştirme, maliyet göstergesi ve HTML dışa aktarma var. Masaüstü uygulaması dosyaları, Git değişikliklerini ve terminali konuşmanın yanında gösteriyor ve oturumları CLI ile paylaşıyor.\n\n**Kurulum ve yapı.** Python paketi (`freehand-ai`), `uv` ile izole Python 3.12 kurulumu; masaüstü uygulaması Node tabanlı. ChatGPT aboneliği ya da OpenAI/Anthropic API anahtarıyla giriş yapılabiliyor; ağ geçitleri (gateway) üzerinden başka sağlayıcılar da bağlanabiliyor.",
+        "why": "Kasım sonunda açılan repo makalenin yayımlanmasıyla birlikte hızlandı ve **12 binin üzerinde yıldıza** ulaştı.\n\n**Provokatif tez, sağlam veri.** “Daha az araç, daha az kural = daha iyi sonuç” iddiası ajan geliştiricilerin yıllardır yaptığı her şeyi sorguluyor. Üstelik bunu Terminal-Bench 4, OSWorld 2.1 gibi tanınmış benchmark'larda, rakiplerin **kendi** harness'larına karşı ve maliyetle birlikte gösteriyor. Örneğin Claude Opus 5.5 ile Terminal-Bench 4'te %61.9 / görev başı $3.38, Claude Code'da %54.9 / $4.91.\n\n**Dürüst sınır çizimi.** README, daha küçük modellerde (Sonnet 5.5, GPT-6 Sol, DeepSeek V4.1 Flash) sıralamanın tersine döndüğünü açıkça yazıyor. Bu dürüstlük, iddiaya güveni artırıyor ve “hangi modele hangi harness” tartışmasını başlatıyor.\n\n**Kime hitap ediyor?**\n- Ajan aracı geliştiren ekipler ve araştırmacılar — mimari kararlarını yeniden düşünmek için.\n- Maliyet bilinçli ağır kullanıcılar — aynı modelle daha ucuza daha iyi sonuç.\n- Microsoft'un AgentOpt serisini (SkillOpt, EvalOpt vb.) takip edenler.",
+        "evolve": "- **Sandbox varsayılanı.** En büyük eksik güvenlik: komutlar onaysız ve kullanıcının yetkileriyle çalışıyor. Hazır bir konteyner/VM modu ya da dosya sistemi ve ağ için ince ayarlı izinler, kurumsal benimsemenin ön şartı.\n- **Uyarlanabilir harness.** Sonuçlar modelin gücüne göre değişiyor; modelin seviyesini algılayıp zayıf modellerde otomatik olarak daha yapılandırılmış moda geçen hibrit bir yaklaşım her iki dünyanın en iyisini sunabilir.\n- **Native Windows desteği.** Şu an yalnızca macOS/Linux (ve WSL2); Windows ağırlıklı kurumsal geliştiriciler için önemli bir engel.\n- **Alan bilgisi nereye?** “Kural yok” yaklaşımı, PL/SQL ya da ERP gibi kapalı/niş alanlarda modelin bilmediği konvansiyonları nasıl öğreneceği sorusunu doğuruyor. Kuralları prompt yerine modelin ihtiyaç anında okuyacağı **skill** dosyalarına taşımak, felsefeyi bozmadan bu açığı kapatabilir.\n- **Gözlemlenebilirlik.** Modelin kendi bağlamından neyi neden budadığını gösteren bir denetim görünümü, hata ayıklamayı çok kolaylaştırır."
+      },
+      "glossary": [
+        {
+          "term": "Harness",
+          "def": "Bir yapay zekâ modelini saran; ona araçları, promptları ve çalışma döngüsünü sağlayan yazılım katmanı (örn. Claude Code, Codex)."
+        },
+        {
+          "term": "The Bitter Lesson",
+          "def": "Rich Sutton'ın, yapay zekâda elle kodlanmış insan bilgisinin uzun vadede genel ve ölçeklenebilir yöntemlere yenildiğini savunan ünlü yazısı."
+        },
+        {
+          "term": "Frontier model",
+          "def": "Belirli bir dönemde mevcut en yetenekli, en üst seviye yapay zekâ modelleri."
+        },
+        {
+          "term": "Sistem promptu",
+          "def": "Modelin davranışını belirlemek için her konuşmanın başında ona verilen gizli talimat metni."
+        },
+        {
+          "term": "Context (bağlam) penceresi",
+          "def": "Modelin tek seferde görebildiği ve dikkate alabildiği maksimum metin miktarı."
+        },
+        {
+          "term": "Compaction",
+          "def": "Bağlam dolmaya yaklaştığında konuşma geçmişini özetleyip kısaltma işlemi."
+        },
+        {
+          "term": "Prune (budama)",
+          "def": "Artık gerekmeyen eski mesajları veya çıktıları bağlamdan çıkararak yer açma."
+        },
+        {
+          "term": "Token",
+          "def": "Modellerin metni işlerken kullandığı, kabaca bir kelime parçasına denk gelen birim; maliyet de buna göre hesaplanır."
+        },
+        {
+          "term": "Prompt caching",
+          "def": "Tekrar eden prompt başlangıçlarının sağlayıcı tarafında önbelleğe alınarak daha ucuz ve hızlı işlenmesi."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Farklı sistemlerin performansını aynı görevler üzerinde karşılaştırmak için kullanılan standart test seti."
+        },
+        {
+          "term": "Terminal-Bench",
+          "def": "Yapay zekâ ajanlarının terminalde gerçekçi görevleri ne kadar başarıyla tamamladığını ölçen benchmark."
+        },
+        {
+          "term": "OSWorld",
+          "def": "Ajanların gerçek bir işletim sistemi masaüstünde uygulamaları kullanarak görev çözme becerisini ölçen benchmark."
+        },
+        {
+          "term": "ACP (Agent Client Protocol)",
+          "def": "Kod editörlerinin farklı yapay zekâ ajanlarıyla standart bir yolla konuşmasını sağlayan protokol."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın sistemin geri kalanına zarar veremeyeceği şekilde yalıtılmış ortamda çalıştırılması."
+        },
+        {
+          "term": "Detached işlem",
+          "def": "Başlatan oturumdan bağımsız olarak arka planda çalışmaya devam eden süreç."
+        },
+        {
+          "term": "uv",
+          "def": "Astral'ın geliştirdiği, Python paket ve sürüm yönetimini çok hızlı yapan araç."
+        },
+        {
+          "term": "Skill",
+          "def": "Bir ajanın ihtiyaç duyduğunda yükleyip okuduğu, belirli bir görev için talimat ve betikler içeren paket."
+        }
+      ]
+    }
+  ]
+}
