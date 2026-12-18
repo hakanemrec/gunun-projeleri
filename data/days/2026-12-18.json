@@ -1,0 +1,417 @@
+{
+  "date": "2026-12-18",
+  "projects": [
+    {
+      "name": "google-gemini/gemini-skills",
+      "url": "https://github.com/google-gemini/gemini-skills",
+      "stars": "6.2k",
+      "language": "Python",
+      "sections": {
+        "serves": "gemini-skills, **kodlama ajanlarına Gemini API'yi \"güncel ve doğru\" kullanmayı öğreten bir beceri (skill) kütüphanesi**. Google'ın Gemini ekibinin reposu, ama kendi notuyla \"resmi olarak desteklenen bir Google ürünü değil\".\n\nÇözdüğü problem çok tanıdık: bir dil modeli, eğitildiği tarihteki bilgiyle donmuş durumda. Gemini SDK'ları ve önerilen kullanım kalıpları ise birkaç ayda bir değişiyor. Sonuç: ajan sana eski bir SDK sürümüyle, kaldırılmış bir parametreyle ya da artık önerilmeyen bir yöntemle kod yazıyor. Skill'ler bu boşluğu, ajana **ihtiyaç anında güncel bağlam** vererek kapatıyor.\n\nRepodaki beceriler:\n\n- **gemini-api-dev** — Interactions/Decisions API'leri, sohbet, streaming, function calling, structured output, görsel/müzik üretimi, TTS, Deep Research; Python ve TypeScript SDK'ları.\n- **gemini-api-cli** — `gemini-api` komut satırı aracıyla terminalden API çağırmak.\n- **gemini-embeddings-rag** — Gemini embedding'leri ve File Search ile RAG kurmak.\n- **gemini-live-api-dev** — WebRTC/WebSocket üzerinden gerçek zamanlı ses-görüntü uygulamaları.\n- **gemini-omni-flash-api** — video üretimi ve düzenleme.\n- **genie-4-live-world** — Genie 4 ile gerçek zamanlı etkileşimli 3B dünya simülasyonu.\n\nREADME'deki iddia: Google'ın kendi testlerinde bu skill eklendiğinde \"doğru ve en iyi pratiğe uygun Gemini kodu\" üretme oranı Gemini 3 Flash'ta **%87'ye**, Gemini 3.1 Pro'da **%96'ya** çıkıyor.",
+        "tech": "Teknik olarak repo bir uygulama değil, **yapılandırılmış bilgi paketi**. Asıl ilginç kısım dağıtım mimarisi.\n\n**Skill formatı.** Her beceri `skills/` altında ayrı bir klasör. Bu format (bir `SKILL.md` + yardımcı dosyalar) ajan dünyasında fiilen ortak standart haline geldi: ajan önce sadece kısa açıklamayı görüyor, işle ilgili olduğuna karar verirse tam içeriği yüklüyor. Böylece **context window** gereksiz yere dolmuyor (progressive disclosure).\n\n**Çok-ajanlı paketleme.** Kökte her ajan için ayrı manifest klasörü var:\n- `.claude-plugin/` → Claude Code (`/plugin marketplace add` + `/plugin install`)\n- `.codex-plugin/` → OpenAI Codex\n- `.cursor-plugin/` → Cursor\n- `.agents/plugins/` → Antigravity ve genel ajanlar\n- ayrıca `npx skills add` (Vercel skills CLI) ve Context7 CLI desteği\n\nYani **aynı içerik, tek kaynaktan, altı farklı kurulum kanalına** yayılıyor. Google'ın kendi modelinin bilgisini rakip ajanlara (Claude Code, Codex) da paketlemesi bilinçli bir karar: geliştirici hangi ajanı kullanırsa kullansın, yazdığı kod Gemini API'yi doğru çağırsın.\n\n**Neden kod değil de doküman?** Çünkü model zaten kod yazmayı biliyor; eksik olan *güncel API yüzeyi* ve *gotcha'lar*. Bunu fine-tuning ile çözmek pahalı ve yavaş; markdown ile çözmek ucuz ve SDK her değiştiğinde bir commit'le güncellenebilir. Repoda 226 commit olması da bu \"yaşayan doküman\" yaklaşımını gösteriyor.\n\nEk olarak README, Gemini API'nin **MCP sunucusuyla** birlikte kullanımı için harici dokümana yönlendiriyor: skill'ler bilgi verir, MCP sunucusu canlı araç erişimi.",
+        "why": "**Zamanlama:** Son aylarda trend listesi skill repolarıyla dolu (mattpocock/skills, obra/superpowers, openai/plugins hep aynı dalga). Skill formatı Anthropic'ten çıkıp OpenAI, Cursor ve Google tarafında da benimsenince, **model sağlayıcıların kendi API'leri için resmi skill yayınlaması** doğal sonraki adım oldu. Google'ın kendi ekibinden gelmesi güvenilirlik katıyor.\n\n**Somut sayı:** \"%96 doğru kod\" gibi ölçülmüş bir iddia, \"şu promptu dene\" tarzı topluluk repolarından ayrışıyor. Geliştiriciye net bir fayda vaat ediyor.\n\n**Kime hitap ediyor:**\n- Gemini API ile uygulama yazan ama kodunu bir ajana yazdıran geliştiriciler\n- RAG, sesli asistan veya video üretimi gibi hızlı değişen alanlarda çalışan ekipler\n- Birden fazla model sağlayıcısını aynı ajan içinde kullanan \"multi-model\" kurgular\n\n**Yeni modeller:** Gemini Omni ve Genie 4 gibi yeni ürünlerin skill'lerinin eklenmesi, her yeni lansmanla repoya yeni bir ilgi dalgası getiriyor.",
+        "evolve": "- **Otomatik güncellik testi:** SDK yeni sürüm çıkardığında skill'lerdeki örnek kodları CI'da çalıştırıp bozulanları yakalayan bir eval hattı, \"güncel bağlam\" vaadini garantiye bağlar.\n- **Sürüm bilinci:** Skill'ler şu an \"en güncel\"i anlatıyor; eski SDK sürümüne kilitli projeler için sürüm etiketli varyantlar faydalı olur.\n- **Maliyet ve kota rehberi:** Hangi model/özellik ne kadar token harcar, ne zaman batch API kullanılmalı — ajanın maliyet bilinciyle kod yazması büyük bir eksik.\n- **Kurumsal entegrasyon:** Vertex AI skill'i ayrı repoya taşınmış; kurumsal kullanıcılar (ör. ERP verisini RAG ile sorgulayan ekipler) için güvenlik, IAM ve veri yerleşimi odaklı bir skill değerli olur.\n- **Ortak benchmark:** Raporlanan %87/%96 skorlarının değerlendirme setinin açık yayınlanması, diğer sağlayıcıların skill'leriyle karşılaştırma yapmayı mümkün kılar."
+      },
+      "glossary": [
+        {
+          "term": "Skill (beceri)",
+          "def": "Bir yapay zekâ ajanına belirli bir işi nasıl yapacağını anlatan, genellikle SKILL.md adlı markdown dosyası ve yardımcı dosyalardan oluşan talimat paketi. Ajan ihtiyaç duyduğunda yükler."
+        },
+        {
+          "term": "SDK",
+          "def": "Software Development Kit; bir servisi (burada Gemini API) kendi kodundan kolayca kullanmanı sağlayan hazır kütüphane ve araç seti."
+        },
+        {
+          "term": "API",
+          "def": "Bir yazılımın başka yazılımlarla konuşmak için sunduğu kapı; hangi isteği gönderirsen hangi yanıtı alacağını tanımlayan kurallar bütünü."
+        },
+        {
+          "term": "Streaming",
+          "def": "Yanıtın tamamı bitmeden parça parça gönderilmesi; sohbet botlarında metnin kelime kelime akması böyle olur."
+        },
+        {
+          "term": "Function calling",
+          "def": "Dil modelinin, cevabı kendisi uydurmak yerine senin tanımladığın bir fonksiyonu (ör. hava durumu sorgusu) hangi parametrelerle çağırması gerektiğini söylemesi."
+        },
+        {
+          "term": "Structured output",
+          "def": "Modelin serbest metin yerine önceden belirlenmiş bir şemaya (ör. JSON alanları) uyan çıktı üretmesi; programın bu çıktıyı güvenle okuyabilmesini sağlar."
+        },
+        {
+          "term": "TTS",
+          "def": "Text-to-Speech; yazılı metni sentetik sesle okunur hale getiren teknoloji."
+        },
+        {
+          "term": "Embedding",
+          "def": "Bir metnin anlamını temsil eden sayı dizisi; anlamca benzer metinlerin sayıları da birbirine yakın olur, böylece anlamsal arama yapılabilir."
+        },
+        {
+          "term": "RAG",
+          "def": "Retrieval-Augmented Generation; modelin cevap vermeden önce kendi belgelerinden ilgili parçaları bulup bunlara dayanarak cevap üretmesi."
+        },
+        {
+          "term": "Vector store",
+          "def": "Embedding'leri saklayan ve 'buna en çok benzeyenleri getir' sorgusunu hızlı yapan veritabanı türü."
+        },
+        {
+          "term": "WebRTC",
+          "def": "Tarayıcılar ve uygulamalar arasında düşük gecikmeli, gerçek zamanlı ses-görüntü aktarımı sağlayan açık standart."
+        },
+        {
+          "term": "WebSocket",
+          "def": "İstemci ile sunucu arasında sürekli açık kalan, iki yönlü veri akışına izin veren bağlantı türü."
+        },
+        {
+          "term": "Context window",
+          "def": "Modelin tek seferde 'aklında tutabildiği' metin miktarı; dolduğunda eski bilgiler unutulur veya kalite düşer."
+        },
+        {
+          "term": "Progressive disclosure",
+          "def": "Bilginin hepsini baştan vermek yerine önce özetini gösterip gerektiğinde detayını açma yaklaşımı."
+        },
+        {
+          "term": "Manifest",
+          "def": "Bir eklentinin adını, sürümünü ve neleri içerdiğini tanımlayan, araçların okuduğu küçük yapılandırma dosyası."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Fine-tuning",
+          "def": "Hazır bir modeli ek verilerle yeniden eğiterek belirli bir işe uyarlamak; güçlü ama pahalı ve zaman alıcıdır."
+        },
+        {
+          "term": "Gotcha",
+          "def": "Bir araçta ilk bakışta fark edilmeyen, sık hataya yol açan tuzak veya istisna durum."
+        },
+        {
+          "term": "Eval",
+          "def": "Bir modelin veya sistemin belirli görevlerdeki başarısını ölçmek için hazırlanmış test seti ve ölçüm süreci."
+        },
+        {
+          "term": "CI",
+          "def": "Continuous Integration; koda her değişiklik geldiğinde testlerin ve kontrollerin otomatik çalıştırılması."
+        },
+        {
+          "term": "Batch API",
+          "def": "Çok sayıda isteği tek seferde, anlık yanıt beklemeden ve genelde daha ucuza işleten API modu."
+        },
+        {
+          "term": "IAM",
+          "def": "Identity and Access Management; bulut ortamında kimin hangi kaynağa ne yetkiyle erişebileceğini yöneten sistem."
+        }
+      ]
+    },
+    {
+      "name": "shanraisshan/claude-code-best-practice",
+      "url": "https://github.com/shanraisshan/claude-code-best-practice",
+      "stars": "72.8k",
+      "language": "HTML",
+      "sections": {
+        "serves": "claude-code-best-practice, **Claude Code'u \"şansa kod yazdıran\" araçtan \"disiplinli bir mühendislik ortağına\" dönüştürmek için derlenmiş bir pratikler ve örnekler rehberi**. Sloganı da bunu söylüyor: *\"vibe coding'den agentic engineering'e.\"*\n\nRepo iki şeyi birlikte sunuyor: **ne yapmalı** (best practice) ve **nasıl yapılır** (repoda gerçekten çalışan örnek dosyalar). İçerik kabaca şöyle:\n\n- **Kavram tablosu** — subagent, command, skill, hook, MCP, CLAUDE.md, settings, plugin gibi her özelliğin dosya konumu ve açıklaması.\n- **Sıcak özellikler** — Auto Mode, Agent Teams, Routines, Git Worktrees, dinamik workflow'lar gibi yeni/beta özellikler.\n- **Orkestrasyon kalıbı** — *Command → Agent → Skill* zinciri, diyagram ve demoyla.\n- **Workflow karşılaştırması** — Superpowers, Matt Pocock Skills, Spec Kit, BMAD gibi topluluk yöntemlerinin yan yana analizi.\n- **~84 ipucu** — prompting, planlama, bağlam yönetimi, hook'lar, Git/PR, hata ayıklama gibi başlıklarda.\n\nKısaca: dağınık blog yazıları, tweet'ler ve dokümanlarda gezen bilgiyi **tek, güncel bir harita** halinde topluyor.",
+        "tech": "Burada bir uygulama yığını yok; **\"konfigürasyon bir koddur\"** yaklaşımının vitrini. GitHub dil olarak HTML gösteriyor ama asıl içerik markdown ve JSON.\n\n**Dosya düzeni (Claude Code'un kendi konvansiyonu):**\n- `.claude/agents/<isim>.md` → subagent tanımları\n- `.claude/commands/<isim>.md` → slash komutları\n- `.claude/skills/<isim>/SKILL.md` → beceriler\n- `.claude/hooks/` → olay tetiklemeli betikler\n- `.mcp.json`, `.claude/settings.json` → MCP sunucuları ve izinler\n- `CLAUDE.md`, `AGENTS.md`, `.claude/rules/` → kalıcı proje hafızası\n\n**Öne çıkan mimari fikirler:**\n- **Command → Agent → Skill:** Komut işi başlatır, bir subagent'a devreder, subagent gereken skill'i yükler. Böylece ana oturumun **context**'i araç çıktılarıyla kirlenmez.\n- **Deterministik olanı ayara koy:** İzinler veya commit imzası gibi \"her zaman aynı olmalı\" kurallar prompt metnine değil `settings.json`'a yazılmalı; model unutabilir, ayar dosyası unutmaz.\n- **Kuralları yol bazlı yükle:** CLAUDE.md'yi ~200 satırın altında tut, geri kalanı `paths:` frontmatter'ı olan `.claude/rules/` dosyalarına böl; sadece ilgili klasörde çalışırken yüklensin.\n- **Hook'larla otomatik kalite:** PostToolUse ile her düzenlemeden sonra formatlama, Stop hook'u ile \"iş gerçekten bitti mi\" doğrulaması.\n- **Bağlam ekonomisi:** README, kalitenin bağlam ~%40 dolulukta düşmeye başladığını söylüyor; `/compact` ve `/clear` kullanımı, hatalı denemeyi düzeltmek yerine geri sarma (rewind) öneriliyor.",
+        "why": "**Kitle büyüklüğü:** Claude Code artık milyonlarca geliştiricinin günlük aracı ve her ay yeni özellik geliyor (Routines, Agent Teams, Auto Mode…). Resmi doküman özellikleri anlatıyor ama \"hangisini ne zaman, nasıl birlikte kullanmalı\" sorusunu topluluk cevaplıyor. Bu repo o soruya en kapsamlı cevaplardan biri.\n\n**Ağ etkisi:** Bugünkü trend listesinde mattpocock/skills ve obra/superpowers da var; bu repo onları karşılaştıran bir \"harita\" olduğu için birinden gelen ilgi diğerine akıyor. 3.000'i aşkın commit, sürekli güncellendiğini gösteriyor — bu da tekrar tekrar trend'e çıkmasının nedeni.\n\n**Kime hitap ediyor:**\n- Claude Code'a yeni başlayan ve nereden başlayacağını bilmeyen geliştiriciler\n- Ekip içinde ortak CLAUDE.md / skill / hook standardı kurmak isteyen teknik liderler\n- Kendi workflow'unu başkalarınınkiyle kıyaslamak isteyen ileri kullanıcılar\n\nYıldızların bir kısmı da klasik \"yer imi\" davranışı: insanlar \"sonra okurum\" diye yıldızlıyor.",
+        "evolve": "- **Ölçülebilir öneriler:** \"%40 bağlamda kalite düşer\" gibi iddiaların kaynağı ve test yöntemi eklenirse rehber görüş toplamından kanıta dayalı kılavuza yükselir.\n- **Hazır şablon üretici:** Proje tipine göre (ör. Python servisi, frontend, veritabanı projesi) başlangıç `.claude/` klasörü üreten bir CLI, okumayı uygulamaya çevirir.\n- **Kurumsal senaryolar:** PL/SQL paketleri, ERP özelleştirmeleri gibi eski (legacy) kod tabanlarında ajan kullanımına özel bir bölüm — örneğin veritabanına salt-okunur MCP bağlantısı ve şema keşfi için skill — büyük bir boşluk.\n- **Sürüm takibi:** Claude Code çok hızlı değişiyor; her ipucuna \"hangi sürümde geçerli\" etiketi koymak, eskimiş tavsiyeleri ayıklamayı kolaylaştırır.\n- **Çoklu dil:** İçerik şu an İngilizce; çeviriler daha geniş bir kitleye ulaşır."
+      },
+      "glossary": [
+        {
+          "term": "Vibe coding",
+          "def": "Kodun ne yaptığını tam anlamadan, yapay zekâya istekleri söyleyip çıkanı kabul ederek yazılım üretme tarzı."
+        },
+        {
+          "term": "Agentic engineering",
+          "def": "Yapay zekâ ajanlarını plan, test ve gözden geçirme adımlarıyla disiplinli biçimde kullanarak yazılım geliştirme yaklaşımı."
+        },
+        {
+          "term": "Subagent",
+          "def": "Ana ajanın bir alt görevi devrettiği, kendi ayrı bağlamında çalışıp sadece sonucu geri getiren yardımcı ajan."
+        },
+        {
+          "term": "Slash komutu",
+          "def": "Sohbet arayüzünde '/' ile başlayan, önceden tanımlanmış bir iş akışını tek kelimeyle başlatan kısayol."
+        },
+        {
+          "term": "Hook",
+          "def": "Belirli bir olay olduğunda (ör. dosya düzenlendikten sonra) otomatik çalışan küçük betik."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "CLAUDE.md",
+          "def": "Claude Code'un her oturumda otomatik okuduğu, projeye özel kuralları ve bilgileri içeren markdown dosyası."
+        },
+        {
+          "term": "Context (bağlam)",
+          "def": "Modelin o anki konuşmada gördüğü tüm metin; dosyalar, araç çıktıları ve mesajlar bu alanı doldurur."
+        },
+        {
+          "term": "Frontmatter",
+          "def": "Markdown dosyasının en başında '---' çizgileri arasına yazılan, dosya hakkında yapılandırılmış bilgiler (ör. hangi klasörlerde geçerli olduğu)."
+        },
+        {
+          "term": "Deterministik",
+          "def": "Aynı girdiyle her seferinde kesinlikle aynı sonucu veren; yapay zekâ modellerinin aksine sürprizsiz davranış."
+        },
+        {
+          "term": "Git worktree",
+          "def": "Aynı Git deposunun birden fazla dalını aynı anda farklı klasörlerde açık tutmaya yarayan özellik; paralel çalışan ajanlar için kullanılır."
+        },
+        {
+          "term": "Orkestrasyon",
+          "def": "Birden fazla ajanın veya adımın hangi sırayla, kime devredilerek çalışacağını düzenleme."
+        },
+        {
+          "term": "/compact",
+          "def": "Claude Code'da uzun konuşmayı özetleyip bağlamı küçülten komut."
+        },
+        {
+          "term": "Legacy kod",
+          "def": "Uzun yıllardır kullanılan, genellikle eski teknolojilerle yazılmış ve değiştirilmesi riskli kabul edilen kod tabanı."
+        },
+        {
+          "term": "CLI",
+          "def": "Command Line Interface; programı grafik arayüz yerine terminalden komut yazarak kullanma biçimi."
+        }
+      ]
+    },
+    {
+      "name": "Zaneris/passenger",
+      "url": "https://github.com/Zaneris/passenger",
+      "stars": "2.2k",
+      "language": "C#",
+      "sections": {
+        "serves": "Passenger, **C# ve .NET için ücretsiz, açık kaynak, Windows/macOS/Linux'ta çalışan tam teşekküllü bir IDE**. Sloganı: *\"Debugger, profiler ve Hot Reload yerleşik.\"* Hesap, lisans anahtarı ya da telemetri istemiyor.\n\n.NET dünyasında uzun süredir iki seçenek vardı: Windows'a bağlı ve ağır Visual Studio ya da ücretli JetBrains Rider. VS Code + C# eklentisi ise profiler, gelişmiş debugger ve tasarımcı gibi araçlarda zayıf kalıyordu. Passenger bu boşluğa \"her şey kutudan çıksın, para ödeme\" iddiasıyla giriyor.\n\nÖne çıkanlar:\n\n- **Geriye adım atabilen debugger** — program çalışırken çağrıları kaydediyor; bir hataya düştüğünde (unhandled exception sonrası bile) oraya götüren çağrılarda **geriye doğru** gezebiliyorsun.\n- **Profiler** — CPU için flame graph, call tree; bellek için karşılaştırılabilir snapshot'lar.\n- **DB Deck** — birçok SQL, NoSQL ve veri ambarı veritabanında şema farkındalıklı tamamlama ile sorgu, transaction içinde satır düzenleme.\n- **Web/ORM araçları** — HTTP isteğinin altında çalışan SQL'leri gösteren ve **N+1 sorgularını işaretleyen** görüntüleyici, EF Core migration penceresi.\n- **Tasarımcılar** — Avalonia, WPF, MAUI, WinUI XAML önizlemeleri; Windows Forms tasarımcısı; Godot 4 oyun geliştirme desteği.\n- **MCP sunucusu** — Claude Code, Codex, Copilot gibi ajanlar IDE üzerinden derleyip test edip debug/profil alabiliyor.",
+        "tech": "Passenger'ın ilginç yanı, büyük IDE'lerin yıllarda biriktirdiği altyapıyı **açık kaynak bileşenler üzerine** yeniden kurması.\n\n**Dil zekâsı: Roslyn.** C# derleyicisinin kendisi olan Roslyn'i doğrudan kullanıyor; tanı (diagnostics), tamamlama ve refactoring bu sayede Microsoft'un derleyicisiyle birebir tutarlı. JS/TS/HTML/CSS/YAML gibi diller için ise Node.js veya Bun üzerinde çalışan **language server**'lar kullanılıyor (LSP yaklaşımı).\n\n**Editör: immutable rope.** Metin kontrolü sıfırdan yazılmış ve **rope** veri yapısı üzerine kurulu. Rope, büyük dosyalarda ekleme/silme işlemlerini hızlı yapar; *immutable* olması ise geri alma (undo), çoklu imleç ve arka plan analizlerinin aynı metnin farklı sürümleri üzerinde güvenle çalışmasını sağlar.\n\n**Debugger: ICorDebug + SharpDbg.** .NET runtime'ın yerel hata ayıklama arayüzü ICorDebug'ın üzerine yönetilen (managed) bir katman kurulmuş. \"Geriye adım\" özelliği gerçek bir zaman yolculuğu değil, **çağrı kaydı** (call recording) — her durağın öncesindeki çağrı zincirini saklıyor. Snapshot noktaları ise programı durdurmadan değişken değerlerini yakalıyor.\n\n**Profiler: EventPipe.** .NET runtime'ın platform bağımsız izleme altyapısı EventPipe ile örnekleme (sampling) yapılıyor; böylece Windows'a özgü ETW'ye bağımlı kalmadan üç işletim sisteminde aynı profiler çalışıyor.\n\n**UI:** README açıkça söylemese de proje konuları **Avalonia**'ya işaret ediyor — WPF benzeri ama çapraz platform bir .NET UI çatısı. IDE kendi .NET runtime'ını paketliyor; derleme otomasyonu için `just` ve Python kullanılıyor.\n\n**Ajan entegrasyonu:** IDE'nin MCP sunucusu olarak çalışması, ajana sadece dosya düzenleme değil, **çalışan uygulamayı kullanma, breakpoint koyma, profil alma** yetkisi veriyor; değişiklikler bir izin istemiyle korunuyor.",
+        "why": "**Fiyat ve özgürlük:** Profesyonel .NET araçları ya Windows'a ya da yıllık lisansa bağlıydı. MIT lisanslı, telemetrisiz, üç platformda çalışan bir alternatif özellikle Mac/Linux kullanan .NET geliştiricileri için güçlü bir çekim.\n\n**Güncel hedef:** .NET 11 ve C# 15'i hedeflemesi, projenin eski bir klon değil, ekosistemin en yeni haliyle yarışan bir araç olduğunu gösteriyor. 9.000'i aşan commit sayısı da etkileyici bir geliştirme temposu.\n\n**Ajan çağına hazır IDE:** Bugünkü trend'in büyük kısmı ajan araçları. Passenger \"ajan da IDE'yi kullanabilsin\" fikriyle bu dalgaya bağlanıyor: Claude Code bir testi yazıp IDE'nin debugger'ında çalıştırabiliyor. Bu, geleneksel IDE'lerin henüz tam yapamadığı bir şey.\n\n**Kime hitap ediyor:**\n- Rider lisansı ödemek istemeyen bireysel ve küçük ekip .NET geliştiricileri\n- Godot ile C# oyun geliştirenler\n- EF Core kullanan ve N+1 sorgu problemlerinden muzdarip backend ekipleri; DB Deck sayesinde veritabanı ağırlıklı çalışanlar",
+        "evolve": "- **Olgunluk:** 0.5.x sürümü ve 160'tan fazla açık issue, henüz 1.0 öncesi olduğunu gösteriyor. Kurumsal benimseme için kararlı sürüm ve uzun vadeli destek planı şart.\n- **Eklenti ekosistemi:** VS Code ve Rider'ın asıl gücü eklentileri. Passenger'ın kendi eklenti API'si ya da VS Code eklentileriyle uyumluluk katmanı olmadan \"tek kişinin yaptığı her şey\" ile sınırlı kalır.\n- **Veritabanı derinliği:** DB Deck'e Oracle PL/SQL paketleri, stored procedure debug'ı ve şema karşılaştırma (diff) eklenirse, .NET ile ERP/Oracle entegrasyonu yazan ekipler için ciddi bir değer üretir.\n- **Gerçek zaman yolculuğu:** Çağrı kaydının değişken durumlarını da kapsayan tam bir **time-travel debugging**'e dönüşmesi, projeyi rakiplerinden net ayırır.\n- **Sürdürülebilirlik:** Tek kişi/küçük ekip ağırlıklı görünen bir proje için sponsorluk ya da açık bir yönetişim modeli, kullanıcılara güven verir."
+      },
+      "glossary": [
+        {
+          "term": "IDE",
+          "def": "Integrated Development Environment; kod yazma, derleme, hata ayıklama ve test araçlarını tek bir uygulamada toplayan geliştirme ortamı."
+        },
+        {
+          "term": ".NET",
+          "def": "Microsoft'un C# gibi dillerle uygulama geliştirmek için sunduğu, artık açık kaynak ve çapraz platform olan çalışma ortamı ve kütüphane seti."
+        },
+        {
+          "term": "Debugger",
+          "def": "Programı adım adım çalıştırıp değişkenlerin değerlerini inceleyerek hataları bulmaya yarayan araç."
+        },
+        {
+          "term": "Profiler",
+          "def": "Programın zamanını ve belleğini en çok nerede harcadığını ölçen performans analiz aracı."
+        },
+        {
+          "term": "Hot Reload",
+          "def": "Uygulama çalışırken kodda yapılan değişikliğin, programı yeniden başlatmadan anında uygulanması."
+        },
+        {
+          "term": "Telemetri",
+          "def": "Bir yazılımın kullanım verilerini otomatik olarak üreticisine göndermesi."
+        },
+        {
+          "term": "Unhandled exception",
+          "def": "Kodda yakalanmamış ve programın çökmesine yol açan hata."
+        },
+        {
+          "term": "Flame graph",
+          "def": "Programın hangi fonksiyonlarda ne kadar zaman harcadığını üst üste yığılmış yatay çubuklarla gösteren grafik."
+        },
+        {
+          "term": "Snapshot",
+          "def": "Belirli bir andaki durumun (ör. bellekteki nesnelerin) kaydedilmiş görüntüsü; iki snapshot karşılaştırılarak sızıntılar bulunabilir."
+        },
+        {
+          "term": "Transaction",
+          "def": "Veritabanında birlikte ya hep ya hiç uygulanan işlemler grubu; yarıda kalırsa tümü geri alınır."
+        },
+        {
+          "term": "N+1 sorgu problemi",
+          "def": "Bir liste için 1 sorgu, sonra listedeki her eleman için ayrı birer sorgu atılması; veritabanını gereksiz yere yoran yaygın performans hatası."
+        },
+        {
+          "term": "ORM",
+          "def": "Object-Relational Mapping; veritabanı tablolarını koddaki nesnelere eşleyip SQL yazmadan veri okumayı/yazmayı sağlayan katman."
+        },
+        {
+          "term": "EF Core",
+          "def": "Entity Framework Core; .NET'in en yaygın kullanılan ORM kütüphanesi."
+        },
+        {
+          "term": "Migration",
+          "def": "Veritabanı şemasındaki değişikliklerin (yeni tablo, sütun vb.) sürümlenmiş ve sırayla uygulanabilir adımlar halinde tutulması."
+        },
+        {
+          "term": "XAML",
+          "def": "WPF, MAUI, Avalonia gibi .NET arayüz çatılarında ekran tasarımını tanımlamak için kullanılan XML tabanlı dil."
+        },
+        {
+          "term": "Avalonia",
+          "def": "Windows, macOS ve Linux'ta aynı kodla masaüstü arayüz yapmayı sağlayan açık kaynak .NET UI çatısı."
+        },
+        {
+          "term": "Roslyn",
+          "def": "Microsoft'un açık kaynak C# derleyicisi; aynı zamanda kod analizi ve otomatik tamamlama için de kullanılabilen bir platform."
+        },
+        {
+          "term": "Refactoring",
+          "def": "Kodun davranışını değiştirmeden yapısını iyileştirme (ör. yeniden adlandırma, fonksiyona ayırma)."
+        },
+        {
+          "term": "Language server (LSP)",
+          "def": "Bir dilin tamamlama, hata gösterme gibi özelliklerini editörden bağımsız sunan arka plan programı ve onunla konuşma protokolü."
+        },
+        {
+          "term": "Rope",
+          "def": "Çok uzun metinleri küçük parçalardan oluşan bir ağaç olarak tutan veri yapısı; büyük dosyalarda ekleme/silme hızlı olur."
+        },
+        {
+          "term": "Immutable",
+          "def": "Oluşturulduktan sonra değiştirilemeyen; değişiklik gerektiğinde yeni bir kopya üretilen veri."
+        },
+        {
+          "term": "ICorDebug",
+          "def": ".NET runtime'ın hata ayıklayıcılara sunduğu düşük seviyeli arayüz."
+        },
+        {
+          "term": "EventPipe",
+          "def": ".NET runtime'ın tüm işletim sistemlerinde çalışan performans ve olay izleme altyapısı."
+        },
+        {
+          "term": "ETW",
+          "def": "Event Tracing for Windows; Windows'a özgü olay izleme ve performans ölçüm sistemi."
+        },
+        {
+          "term": "Sampling",
+          "def": "Programın durumunu sürekli değil, kısa aralıklarla örnek alarak ölçme; düşük ek yükle profil çıkarmayı sağlar."
+        },
+        {
+          "term": "Time-travel debugging",
+          "def": "Programın yürütülmesini kaydedip istenen ana geri dönerek o anki tüm değişkenleri inceleyebilme tekniği."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Stored procedure",
+          "def": "Veritabanı içinde saklanan ve çağrıldığında çalışan hazır SQL/PL/SQL programı."
+        }
+      ]
+    },
+    {
+      "name": "aquasecurity/trivy",
+      "url": "https://github.com/aquasecurity/trivy",
+      "stars": "40.9k",
+      "language": "Go",
+      "sections": {
+        "serves": "Trivy, **tek bir komutla yazılımının neresinde güvenlik açığı, hatalı yapılandırma ya da sızmış şifre olduğunu bulan açık kaynak bir güvenlik tarayıcısı**. Aqua Security tarafından geliştiriliyor ve bulut-yerel dünyanın fiilen standart tarayıcılarından biri.\n\nMantığı iki eksenli: **neyi taradığın** (target) ve **ne aradığın** (scanner).\n\n**Taranabilenler:**\n- Container image'ları\n- Yerel dosya sistemi / proje klasörü\n- Uzak Git depoları\n- Sanal makine imajları\n- Kubernetes kümeleri\n\n**Aradıkları:**\n- Bilinen güvenlik açıkları (**CVE**'ler) — hem işletim sistemi paketlerinde hem de uygulama bağımlılıklarında\n- **IaC** dosyalarındaki hatalı yapılandırmalar (Terraform, Kubernetes YAML, Dockerfile…)\n- Koda gömülmüş şifreler, API anahtarları (**secrets**)\n- Yazılım lisansları\n- **SBOM** üretimi — yazılımın içinde ne olduğunun tam envanteri\n\nKullanımı sade: `trivy image python:3.12` ya da `trivy fs --scanners vuln,secret,misconfig .` gibi. Homebrew, Docker ya da tek bir binary ile kuruluyor.",
+        "tech": "**Neden Go?** Trivy tek, statik bağlanmış bir binary olarak dağıtılıyor. Bağımlılık kurmadan CI sunucusuna, geliştirici laptopuna ya da bir container'a atıp çalıştırmak mümkün. Go'nun çapraz derleme kolaylığı ve hızlı başlangıç süresi, \"her pipeline adımında çalışacak araç\" için ideal.\n\n**Mimari: target × scanner ayrımı.** Her hedef türü (image, fs, repo, vm, k8s) önce bir **artifact** analizinden geçiyor: katmanlar açılıyor, paket yöneticisi dosyaları (`package-lock.json`, `go.sum`, `requirements.txt`, rpm/dpkg veritabanları…) ayrıştırılıyor. Ardından seçilen scanner'lar bu ortak envanter üzerinde çalışıyor. Bu ayrım sayesinde yeni bir hedef türü eklemek tüm tarayıcıları otomatik kazandırıyor.\n\n**Zafiyet veritabanı.** Trivy açık veritabanlarını (NVD, dağıtım güvenlik bültenleri, GitHub Advisory vb.) birleştiren kendi **vulnerability DB**'sini düzenli yayınlıyor ve istemci bunu yerel önbelleğe indiriyor. Tarama bu yüzden hızlı ve internet bağlantısı kısıtlı ortamlarda (air-gapped) da çalışabiliyor.\n\n**Misconfig tarama.** IaC kontrolleri **policy-as-code** ile yazılıyor (Rego dili); kurumlar kendi kurallarını ekleyebiliyor.\n\n**SBOM.** CycloneDX ve SPDX formatlarında envanter üretebiliyor, ya da var olan bir SBOM'u girdi olarak alıp tarayabiliyor — bu, tedarik zinciri güvenliği regülasyonları için kritik.\n\n**Entegrasyonlar:** GitHub Actions, Kubernetes operatörü (kümeyi sürekli tarayan), VS Code eklentisi. Her `main` push'unda canary build yayınlanıyor.",
+        "why": "**Kalıcı bir ihtiyaç:** Trivy yeni bir proje değil; 40 bini aşkın yıldızıyla zaten sektör standardı. Trend listesine tekrar çıkması, yazılım tedarik zinciri güvenliğinin gündemde kalmasıyla ilgili.\n\n**Ajan çağında güvenlik:** Bugünkü trend listesinin çoğu kod yazan ajanlar ve hatta otonom saldırı ajanları. Ajanlar çok hızlı kod ve bağımlılık ekliyor; bunların içinde ne olduğunu otomatik kontrol eden bir \"kapı\" ihtiyacı artıyor. Trivy, ajanın ürettiği kodu ve container'ı commit veya deploy öncesi tarayan doğal bir adım.\n\n**Regülasyon baskısı:** AB Siber Dayanıklılık Yasası (CRA) gibi düzenlemeler yazılım üreticilerinden SBOM ve açık yönetimi bekliyor. Ücretsiz ve tek komutla SBOM üreten bir araç bu yüzden kurumsal ilgi görüyor.\n\n**Kime hitap ediyor:**\n- DevOps / platform mühendisleri (CI pipeline'a tarama eklemek isteyenler)\n- Kubernetes kümesi yöneten ekipler\n- Güvenlik ekipleri ve denetime hazırlanan şirketler\n- Kendi container'ını yayınlamadan önce kontrol etmek isteyen her geliştirici",
+        "evolve": "- **Ajan entegrasyonu:** Trivy'nin bir MCP sunucusu veya skill olarak sunulması, kod yazan ajanın \"bu bağımlılığı eklemeden önce tara, açık varsa alternatif öner\" döngüsünü kurmasını sağlar.\n- **Erişilebilirlik analizi:** Raporlanan CVE'nin kodda gerçekten çağrılan bir fonksiyonda olup olmadığını (reachability) gösterebilmek, gürültüyü ciddi şekilde azaltır; şu an bu daha çok ticari araçların alanı.\n- **Veritabanı ve ERP katmanı:** Oracle/PL/SQL paketlerinde hardcoded şifre, aşırı yetkili kullanıcı veya güvensiz dinamik SQL gibi bulguları tarayan bir scanner, kurumsal ERP ortamları için yeni bir alan açar.\n- **Önceliklendirme:** Sadece CVSS skoru yerine istismar edilme olasılığı (EPSS) ve aktif istismar listeleriyle sıralama, ekiplerin önce neyi düzelteceğini netleştirir.\n- **Tedarik zinciri sertleştirme:** Trivy'nin kendisi de birçok pipeline'da çalıştığı için, imzalı sürümler ve doğrulanabilir build (provenance) konularında örnek olması ekosisteme güven verir."
+      },
+      "glossary": [
+        {
+          "term": "Container image",
+          "def": "Bir uygulamanın çalışması için gereken her şeyi (kod, kütüphaneler, işletim sistemi parçaları) paketleyen, Docker gibi araçlarla çalıştırılan taşınabilir dosya."
+        },
+        {
+          "term": "Kubernetes",
+          "def": "Çok sayıda container'ı sunucular üzerinde otomatik dağıtan, ölçekleyen ve yöneten açık kaynak platform."
+        },
+        {
+          "term": "CVE",
+          "def": "Common Vulnerabilities and Exposures; herkese açıklanmış her güvenlik açığına verilen benzersiz kimlik numarası (ör. CVE-2024-1234)."
+        },
+        {
+          "term": "IaC",
+          "def": "Infrastructure as Code; sunucu, ağ ve bulut kaynaklarını elle değil, Terraform gibi araçlarla yazılan dosyalarla tanımlama yöntemi."
+        },
+        {
+          "term": "Misconfiguration",
+          "def": "Bir sistemin güvensiz ayarlanması; ör. herkese açık bırakılmış bir depolama alanı veya root olarak çalışan container."
+        },
+        {
+          "term": "Secret",
+          "def": "Kodda veya yapılandırmada saklanmaması gereken şifre, API anahtarı, token gibi gizli bilgi."
+        },
+        {
+          "term": "SBOM",
+          "def": "Software Bill of Materials; bir yazılımın içinde hangi kütüphanelerin, hangi sürümlerle bulunduğunu listeleyen envanter, bir nevi içindekiler etiketi."
+        },
+        {
+          "term": "Bağımlılık (dependency)",
+          "def": "Projenin çalışmak için kullandığı, başkaları tarafından yazılmış harici kütüphane."
+        },
+        {
+          "term": "Binary",
+          "def": "Derlenmiş, doğrudan çalıştırılabilir program dosyası."
+        },
+        {
+          "term": "Statik bağlama",
+          "def": "Programın ihtiyaç duyduğu tüm kütüphanelerin tek dosyanın içine gömülmesi; ek kurulum gerektirmeden çalışmasını sağlar."
+        },
+        {
+          "term": "CI pipeline",
+          "def": "Koda yapılan her değişiklikte derleme, test ve tarama gibi adımları sırayla otomatik çalıştıran süreç."
+        },
+        {
+          "term": "Air-gapped",
+          "def": "İnternete veya dış ağlara fiziksel/mantıksal olarak bağlı olmayan, izole edilmiş ortam."
+        },
+        {
+          "term": "Policy-as-code",
+          "def": "Güvenlik ve uyumluluk kurallarını belgelerde değil, otomatik denetlenebilen kod olarak yazma yaklaşımı."
+        },
+        {
+          "term": "Rego",
+          "def": "Open Policy Agent projesinin politika kuralları yazmak için kullandığı sorgu dili."
+        },
+        {
+          "term": "CycloneDX / SPDX",
+          "def": "SBOM'ları makinelerin okuyabileceği şekilde yazmak için kullanılan iki yaygın standart format."
+        },
+        {
+          "term": "Tedarik zinciri güvenliği",
+          "def": "Yazılımın kullandığı tüm dış bileşenlerin, araçların ve derleme süreçlerinin güvenilir olduğundan emin olma çabası."
+        },
+        {
+          "term": "Canary build",
+          "def": "Ana daldaki her değişiklikten otomatik üretilen, en yeni ama henüz yeterince test edilmemiş deneme sürümü."
+        },
+        {
+          "term": "Kubernetes operatörü",
+          "def": "Kubernetes içinde çalışıp belirli bir işi (burada sürekli tarama) otomatik yöneten yazılım."
+        },
+        {
+          "term": "Reachability",
+          "def": "Bir güvenlik açığı içeren kodun, uygulamanın çalışması sırasında gerçekten çağrılıp çağrılmadığının analizi."
+        },
+        {
+          "term": "CVSS",
+          "def": "Bir güvenlik açığının ciddiyetini 0-10 arası puanlayan standart sistem."
+        },
+        {
+          "term": "EPSS",
+          "def": "Exploit Prediction Scoring System; bir açığın yakın gelecekte gerçekten istismar edilme olasılığını tahmin eden puanlama."
+        },
+        {
+          "term": "Provenance",
+          "def": "Bir yazılım sürümünün hangi kaynaktan, hangi süreçle derlendiğini kanıtlayan doğrulanabilir kayıt."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; yapay zekâ ajanlarının dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Hardcoded",
+          "def": "Bir değerin (ör. şifrenin) ayar dosyası yerine doğrudan kodun içine yazılmış olması."
+        }
+      ]
+    }
+  ]
+}
