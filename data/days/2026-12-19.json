@@ -1,0 +1,373 @@
+{
+  "date": "2026-12-19",
+  "projects": [
+    {
+      "name": "anthropics/rattle",
+      "url": "https://github.com/anthropics/rattle",
+      "stars": "11.9k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Rattle, Anthropic'in araştırma önizlemesi olarak yayımladığı **Rust benzeri, bağımlı tipli (dependently-typed) bir programlama dili**. Tek bir iddiası var: yazdığın programın **doğru çalıştığını matematiksel olarak kanıtlayabilmek** — hem de kaynak koddan işlemcide çalışan makine kodu baytlarına kadar.\n\nÇözdüğü problem şu: testler hatanın *olduğunu* gösterebilir ama *olmadığını* gösteremez. Kodun giderek daha büyük kısmını yapay zekâ yazdıkça, \"bu kod gerçekten doğru mu?\" sorusunun cevabını insan incelemesine bırakmak ölçeklenmiyor. Rattle'ın önerisi: fonksiyona bir **sözleşme** (`requires` / `ensures`) yaz, derleyici bu sözleşmenin her çağrıda sağlandığını kanıtlatsın.\n\nÖrnek: bir `Vec`'in `at` fonksiyonu sınır kontrolü (bounds check) yapmıyor, çünkü her çağıran taraf indeksin sınır içinde olduğunu **kanıtlamak zorunda**. Yani hem güvenli hem hızlı.\n\nRepoda üç büyük parça var:\n\n- **rattle/** — dilin derleyicisi, program mantığı, standart kütüphane ve örnekler\n- **antt/** — sözleşme ve kanıtların yazıldığı tip teorisi ve kanıt asistanı (AnTT)\n- **x86-model/** — x86 işlemcilerin ve Linux süreçlerinin Lean ve AnTT'de yazılmış biçimsel modeli\n\n**Önemli uyarı:** Proje bakımı yapılmayan, katkı kabul etmeyen bir araştırma önizlemesi; güvenlik denetiminden geçmemiş ve üretimde kullanılmamalı.",
+        "tech": "Rattle'ın mimarisi \"neye güveniyoruz, neyi kanıtlıyoruz\" ayrımı üzerine kurulu:\n\n- **Rust'tan miras:** Sözdizimi, tip sistemi, MIR (derleyicinin ara temsili) ve standart kütüphane Rust'ı takip ediyor; borrow checker Polonius modelini izliyor. Bu bilinçli bir seçim: sistem programcılarının zaten bildiği bir dil, öğrenme maliyetini düşürüyor.\n- **MIR üzerinde biçimsel semantik:** Sözleşmeler MIR seviyesinde **kanıt yükümlülüklerine** dönüştürülüyor. Kaynak koddan MIR'e çeviri (frontend) şimdilik *güvenilen* kısım; MIR'den sonrası kanıtlı.\n- **Doğrulanmış arka uç (verified backend):** MIR'i x86 Linux çalıştırılabilir dosyasına çeviren her backend, programın anlamını koruduğunu kanıtlamak zorunda. CompCert geleneğinden geliyor ama hedef iddialı: **LLVM O3 ile rekabet eden, kendini barındıran (self-hosted) bir optimize edici**.\n- **AnTT:** Kartezyen kübik tip teorisi üzerine kurulu kanıt asistanı. Lean'in Mathlib kütüphanesinin neredeyse tamamı (230.000+ teorem) AnTT'ye çevrilip kontrol edilmiş.\n- **x86 modeli:** Kanıtların \"bittiği\" yer. Model o kadar eksiksiz ki üzerinde Linux açılıyor; GCC, Python, nginx, hatta Doom çalışıyor. Programın teoremi \"Linux bu baytları yükleyip çalıştırdığında şunu yapar\" biçiminde ifade ediliyor.\n- **Bazel ile monorepo derleme**, ve hedef: Rust'tan **10 kat hızlı debug derleme**, artımlı modda düzenlemeden binary'ye 100 ms altı.\n\nDemolar etkileyici: libdeflate'ten ~1.5x hızlı **doğrulanmış bir zlib** (inline AVX-512 assembly dahil kanıtlı), fizik denklemlerinden kayan noktaya kadar kanıtlanmış bir ışın izleyici (ray tracer), ve belirtimi bir yorumlayıcıdan ibaret olan doğrulanmış bir küçük derleyici.\n\nRepo ayrıca yapay zekâ modellerine verilmek üzere **iki Agent Skill** içeriyor — kanıt yazımının ajanlara devredilmesi tasarımın merkezinde.",
+        "why": "Yıldız ivmesi olağanüstü: **iki günde ~12 bin yıldız**. Sebepleri:\n\n- **Anthropic imzası ve sürpriz:** Bir yapay zekâ laboratuvarından tam teşekküllü bir programlama dili + kanıt asistanı + işlemci modeli gelmesi beklenmedik bir hamle.\n- **Tez çok güncel:** README açıkça söylüyor — \"LLM'ler kodun çoğunu yazdığında doğru ve güvenli yazılım geliştirmek için biçimsel doğrulama kritik bir teknoloji.\" Yani ajanlı kodlama çağının \"güven\" problemine somut bir cevap.\n- **Demo yoğunluğu:** Doğrulanmış zlib'in en hızlı doğrulanmamış kütüphaneyi geçmesi, \"güvenlik = yavaşlık\" önyargısını kırıyor. Üzerinde Linux açılan bir x86 modeli ve Generalized Riemann Hipotezi kanıtının (henüz hakemli değil) 1.4 GB'lık AnTT terimlerine çevrilip kontrol edilmesi gibi başlıklar da ilgiyi katladı.\n\n**Kime hitap ediyor?** Programlama dili ve biçimsel yöntem araştırmacıları, Rust ekosistemi, güvenlik kritik yazılım (kernel, kriptografi, sıkıştırma) geliştiricileri ve \"ajanlar kod yazarken doğruluğu nasıl garanti ederiz\" sorusunu düşünen herkes. Günlük iş uygulaması geliştiricisi için bugün doğrudan kullanılabilir değil; ama yönü göstermesi açısından önemli.",
+        "evolve": "README kendi açık sorularını dürüstçe listeliyor, ve fırsatlar da tam orada:\n\n- **Kademeli benimseme:** En büyük engel bu. Mevcut bir Rust crate grafiğine, JavaScript, JVM veya .NET ekosistemine adım adım eklenebilmesi, Rattle'ı araştırmadan sahaya taşıyacak anahtar.\n- **Okunabilir sözleşmeler:** Sözleşmeler AnTT ile yazılıyor; AnTT bilmeyen biri için okunması zor. Doğal dile yakın sözleşme gösterimi veya yapay zekânın sözleşmeyi açıklaması büyük fark yaratır.\n- **Daha fazla hedef:** Şu an yalnızca glibc'siz x86-64 Linux. ARM, macOS, bağımsız (freestanding) kernel hedefi eklenmeli.\n- **FFI kanıtları:** C çağrıları şimdilik aksiyom kabul ediliyor; diller arası teorem birleştirme çözülürse gerçek sistemlere entegrasyon kolaylaşır.\n- **Paket yöneticisi:** Bazel'e bağlı monorepo varsayımı topluluk benimsemesini sınırlıyor.\n- **Veritabanı ve iş yazılımı açısından:** Bir sorgu motorunun veya muhasebe kurallarının (ör. \"borç = alacak\") sözleşme olarak yazılıp kanıtlanması uzak ama çok çekici bir senaryo — özellikle ajanlar iş mantığı kodu üretmeye başladığında.\n\nNot: Proje \"katkı kabul etmiyor\" diyor; yani evrim büyük ihtimalle Anthropic içinden veya fikirlerini alan başka projelerden gelecek."
+      },
+      "glossary": [
+        {
+          "term": "Bağımlı tip (dependent type)",
+          "def": "Bir tipin bir değere bağlı olabildiği tip sistemi; örneğin \"uzunluğu n olan liste\" gibi. Bu sayede programın davranışına dair iddialar tipin içine yazılabilir."
+        },
+        {
+          "term": "Biçimsel doğrulama (formal verification)",
+          "def": "Bir programın belirtilen kurallara uyduğunu test ederek değil, matematiksel kanıtla göstermek."
+        },
+        {
+          "term": "Sözleşme (requires/ensures)",
+          "def": "Fonksiyonun çağrılmadan önce neyin doğru olması gerektiğini (requires) ve çalıştıktan sonra neyi garanti ettiğini (ensures) yazan kurallar."
+        },
+        {
+          "term": "MIR",
+          "def": "Mid-level Intermediate Representation; Rust (ve Rattle) derleyicisinin kaynak kod ile makine kodu arasında kullandığı sadeleştirilmiş ara dil."
+        },
+        {
+          "term": "Borrow checker",
+          "def": "Rust'ta bellek referanslarının güvenli kullanılıp kullanılmadığını derleme anında denetleyen bileşen."
+        },
+        {
+          "term": "Bounds check (sınır kontrolü)",
+          "def": "Bir diziye erişirken indeksin dizi boyutunu aşmadığının çalışma anında kontrol edilmesi; güvenlik sağlar ama biraz yavaşlatır."
+        },
+        {
+          "term": "Backend (derleyici arka ucu)",
+          "def": "Derleyicinin ara temsili alıp hedef işlemci için makine kodu üreten kısmı."
+        },
+        {
+          "term": "LLVM O3",
+          "def": "Yaygın derleyici altyapısı LLVM'in en agresif optimizasyon seviyesi; hızlı kod üretiminde referans kabul edilir."
+        },
+        {
+          "term": "Kanıt asistanı (proof assistant)",
+          "def": "Matematiksel kanıtların bilgisayarda yazılıp her adımının otomatik kontrol edildiği yazılım; Lean ve Coq örnekleridir."
+        },
+        {
+          "term": "Lean / Mathlib",
+          "def": "Lean popüler bir kanıt asistanı; Mathlib onun yüz binlerce teorem içeren topluluk matematik kütüphanesi."
+        },
+        {
+          "term": "Kübik tip teorisi",
+          "def": "Eşitlik kavramını geometrik \"yollar\" üzerinden modelleyen modern bir tip teorisi; AnTT'nin temelidir."
+        },
+        {
+          "term": "Self-hosted",
+          "def": "Bir derleyicinin kendi diliyle yazılıp yine kendisiyle derlenebilmesi."
+        },
+        {
+          "term": "Bootstrapping",
+          "def": "Bir derleyiciyi ilk kez çalışır hale getirmek için onu başka bir araçla derleyip sonra kendi kendini derlemesini sağlama süreci."
+        },
+        {
+          "term": "Güvenilen taban (trusted base)",
+          "def": "Kanıtlanmamış ama doğru çalıştığı varsayılan bileşenlerin toplamı; ne kadar küçükse sistem o kadar güvenilirdir."
+        },
+        {
+          "term": "FFI",
+          "def": "Foreign Function Interface; bir dilin başka bir dilde (genelde C) yazılmış fonksiyonları çağırma mekanizması."
+        },
+        {
+          "term": "AVX-512",
+          "def": "Intel işlemcilerde tek komutla çok sayıda veriyi aynı anda işleyen vektör komut seti."
+        },
+        {
+          "term": "SIMD",
+          "def": "Single Instruction Multiple Data; tek bir işlemci komutuyla birden fazla veri üzerinde aynı işlemi yapmak."
+        },
+        {
+          "term": "Bazel",
+          "def": "Google kökenli, büyük kod tabanlarında hızlı ve tekrarlanabilir derleme sağlayan derleme aracı."
+        },
+        {
+          "term": "Monorepo",
+          "def": "Birçok proje veya modülün tek bir depo (repository) içinde tutulduğu düzen."
+        },
+        {
+          "term": "Agent Skill",
+          "def": "Bir yapay zekâ kodlama ajanına belirli bir işi nasıl yapacağını öğreten, klasör halinde paketlenmiş talimat ve kaynaklar."
+        },
+        {
+          "term": "Artımlı derleme (incremental build)",
+          "def": "Yalnızca değişen kısımların yeniden derlendiği, böylece tekrar derlemeyi hızlandıran yöntem."
+        }
+      ]
+    },
+    {
+      "name": "anomalyco/tear",
+      "url": "https://github.com/anomalyco/tear",
+      "stars": "2.1k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "tear, **eşzamanlılık (concurrency), durum ve protokol hatalarını bulmak için bir test aracı seti**. OpenCode'un arkasındaki Anomaly ekibinden geliyor.\n\nProblem herkesin bildiği türden: \"bende çalışıyor\" ama üretimde ayda bir kez iki kullanıcı aynı anda aynı kuponu kullanınca stok eksiye düşüyor. Bu tür **yarış durumu (race condition)** hataları klasik birim testlerinde neredeyse hiç görünmez, çünkü test hep aynı sırayla çalışır.\n\ntear'ın yaklaşımı:\n\n- Kullanıcının veya istemcinin yapabileceği **eylemleri tarif ediyorsun**; tear bunları **binlerce farklı sırada** gerçek uygulamaya karşı çalıştırıyor ve her adımdan sonra kurallarını (invariant) kontrol ediyor.\n- Mock yok — sadece LLM veya ödeme API'si gibi dış servisler için sahte (fake) servis devreye giriyor.\n- Hata bulduğunda senaryoyu **en kısa başarısız adım dizisine indiriyor (shrinking)** ve sana bir **replay token** veriyor: o token'ı yapıştırdığında aynı hata, her makinede, her seferinde tekrar oluşuyor.\n\nTypeScript, Rust, Swift ve Kotlin destekli; iOS ve Android uygulamaları bile test edilebiliyor.",
+        "tech": "tear iki tekniği tek motor altında birleştiriyor:\n\n- **Model tabanlı test (MBT):** Sistemin yapabileceği eylemler ve olması gereken kurallar bir model olarak tanımlanıyor. tear rastgele ama kontrollü eylem dizileri üretip gerçek kodu bu dizilerle sürüyor. `*.tear.ts` dosyaları Bun üzerinde çalışıyor.\n- **Özellik tabanlı test (PBT):** Rastgele girdiler üretip \"her zaman doğru olmalı\" kuralını kontrol ediyor. Mevcut test koşucularının (Vitest, Jest, `node:test`, `cargo test`, XCTest…) içinde çalışıyor; yani yeni bir altyapıya geçiş gerektirmiyor.\n\n**Determinizm, tasarımın kalbi:** tear, birden fazla uygulamayı (istemci + sunucu, tarayıcı + backend, Cloudflare Workers + Durable Objects) birlikte çalıştırırken onların **ağı, saati ve zamanlayıcısı (scheduler)** oluyor. Async görevlerin hangi sırayla çalışacağına tear karar veriyor; bu sayede \"önce kontrol et, sonra yap\" yarışları bilinçli olarak tetiklenebiliyor. Gerçek bir MySQL sunucusuna karşı ifade (statement) sırasını bile seçebiliyor.\n\nDiğer kararlar:\n\n- Çekirdek motor Rust'ta; TypeScript, Swift ve Kotlin \"host\"ları bir **host protokolü** üzerinden bağlanıyor. Mobil uygulamalar simülatörden loopback TCP ile tear'a **kendisi bağlanıyor (dial-in)**.\n- `tear view` ile kaydedilmiş bir koşuyu adım adım izleyen bir **replay görüntüleyici**; `--explore` modu hangi yolların denendiğini gösteriyor.\n- Tüm komutlar `--json` çıktısı veriyor ve tutarlı çıkış kodları kullanıyor (0 geçti, 1 hata, 2 sonuçsuz, 3 altyapı hatası) — CI ve ajanlar için ideal.\n- **Agent skill** ile geliyor: bir kodlama ajanı projene ilk testi ekleyip, bilerek yerleştirilmiş bir hatayı yakaladığını kanıtlayıp sana replay komutunu verebiliyor.",
+        "why": "İlgi birkaç akımın kesişiminden geliyor:\n\n- **Ajan çağında test açığı:** Ajanlar hızlı kod üretiyor ama eşzamanlılık hataları en zor fark edilen hata sınıfı. tear README'sinin ilk satırı bir ajana yapıştırılacak prompt — \"bu repoda tear modelleri yazarak hata ara.\" Ürün doğrudan ajanlar için konumlanmış.\n- **Deterministik simülasyon testi trendi:** FoundationDB, TigerBeetle ve Antithesis gibi örneklerle popülerleşen bu yaklaşım genelde dağıtık veritabanı ekiplerinin işiydi. tear bunu sıradan web ve mobil uygulama geliştiricisine indiriyor.\n- **Anomaly/OpenCode topluluğu:** Ekibin zaten büyük bir geliştirici kitlesi var; aynı organizasyonun yeni dil projesi blood da trend listesinde.\n\n**Kime hitap ediyor?** Ödeme, stok, rezervasyon gibi \"aynı anda iki istek gelirse ne olur?\" sorusunun para ettiği sistemleri yazan backend geliştiricileri; Cloudflare Workers/Durable Objects kullananlar; mobil ekipler. ERP dünyasında stok rezervasyonu, sipariş onayı ve kilitleme mantığı tam da bu aracın hedef aldığı hata sınıfı.",
+        "evolve": "- **Veritabanı kapsamının genişlemesi:** MySQL desteği var; PostgreSQL ve özellikle **Oracle** için ifade sırası kontrolü eklenirse, PL/SQL paketlerindeki kilitleme ve `SELECT ... FOR UPDATE` yarışlarını test etmek mümkün hale gelir — ERP ekipleri için çok değerli olurdu.\n- **Dokümantasyonun yayımlanması:** \"tear book\" henüz host edilmiyor, GitHub üzerinden okunuyor. Erişilebilir bir site benimsemeyi hızlandırır.\n- **Kotlin paketinin yayımlanması:** Kotlin host'u şu an kaynak checkout gerektiriyor; Maven Central'a çıkması JVM dünyasını (Java/Spring) açar.\n- **Fiziksel iOS cihaz desteği:** Şimdilik yalnızca simülatör test edilmiş.\n- **Hazır model kütüphanesi:** Yaygın senaryolar (kupon kullanımı, stok düşümü, ödeme iadesi) için şablon modeller, ilk testin yazılma eşiğini düşürür.\n- **CI entegrasyonları:** Bulunan hataların replay token'ıyla otomatik issue açan bir GitHub Action doğal bir sonraki adım."
+      },
+      "glossary": [
+        {
+          "term": "Eşzamanlılık (concurrency)",
+          "def": "Birden fazla işin aynı zaman diliminde, iç içe geçerek yürütülmesi; doğru yönetilmezse beklenmedik hatalara yol açar."
+        },
+        {
+          "term": "Race condition (yarış durumu)",
+          "def": "Sonucun, işlemlerin hangi sırayla bittiğine bağlı olduğu ve bu yüzden ara sıra yanlış çıktığı hata türü."
+        },
+        {
+          "term": "Check-then-act",
+          "def": "Önce bir koşulu kontrol edip sonra ona göre işlem yapma kalıbı; iki işlem arasında durum değişirse hataya açıktır."
+        },
+        {
+          "term": "Invariant",
+          "def": "Sistem hangi durumda olursa olsun her zaman doğru kalması gereken kural; örneğin \"stok asla negatif olamaz\"."
+        },
+        {
+          "term": "Model tabanlı test (MBT)",
+          "def": "Sistemin olası eylemlerini ve beklenen davranışını bir model olarak tanımlayıp gerçek sistemi bu modele göre otomatik sınayan test yöntemi."
+        },
+        {
+          "term": "Özellik tabanlı test (PBT)",
+          "def": "Tek tek örnekler yerine rastgele üretilen çok sayıda girdiyle \"her zaman geçerli olmalı\" kuralını sınayan test yöntemi."
+        },
+        {
+          "term": "Shrinking",
+          "def": "Başarısız olan bir testi, hâlâ başarısız olan en küçük girdiye veya en kısa adım dizisine indirgeme işlemi."
+        },
+        {
+          "term": "Deterministik",
+          "def": "Aynı girdiyle her çalıştırıldığında tam olarak aynı sonucu veren; tekrar üretilebilir."
+        },
+        {
+          "term": "Replay token",
+          "def": "Bir test koşusunun tüm rastgele seçimlerini kodlayan kısa metin; yapıştırıldığında aynı senaryoyu birebir tekrarlar."
+        },
+        {
+          "term": "Mock",
+          "def": "Testte gerçek bir bileşenin yerine geçen, önceden programlanmış sahte nesne."
+        },
+        {
+          "term": "Scheduler (zamanlayıcı)",
+          "def": "Hangi görevin ne zaman çalışacağına karar veren bileşen."
+        },
+        {
+          "term": "Durable Objects",
+          "def": "Cloudflare'in, durum tutan ve tek bir noktada tutarlı çalışan sunucusuz nesne servisi."
+        },
+        {
+          "term": "Loopback TCP",
+          "def": "Aynı makine içinde 127.0.0.1 adresi üzerinden kurulan ağ bağlantısı."
+        },
+        {
+          "term": "Bun",
+          "def": "Node.js'e alternatif, hızlı bir JavaScript/TypeScript çalışma ortamı ve paket yöneticisi."
+        },
+        {
+          "term": "Test runner (test koşucusu)",
+          "def": "Testleri bulup çalıştıran ve sonuçlarını raporlayan araç; Jest, Vitest gibi."
+        },
+        {
+          "term": "Exit code (çıkış kodu)",
+          "def": "Bir komut satırı programının bittiğinde döndürdüğü sayı; betikler bununla başarı veya hata durumunu anlar."
+        }
+      ]
+    },
+    {
+      "name": "huizhi-ai/AI-IAM",
+      "url": "https://github.com/huizhi-ai/AI-IAM",
+      "stars": "784",
+      "language": "Java",
+      "sections": {
+        "serves": "AI-IAM, **insanlar ve yapay zekâ ajanları için kurumsal kimlik, yetkilendirme (RBAC) ve ağ geçidi yönetimi** sunan, kendi sunucunda barındırılan (self-hosted), çok kiracılı (multi-tenant) bir platform.\n\nÇözdüğü problem çok güncel: şirketler LLM'leri, iş akışı motorlarını ve MCP araç sunucularını sistemlerine bağlarken genellikle iki kötü yoldan birini seçiyor:\n\n- Kullanıcının geniş yetkili oturum token'ını ajana veriyorlar (ajan, kullanıcının yapabildiği **her şeyi** yapabiliyor), ya da\n- Herkesin paylaştığı, süresiz, sabit bir API anahtarı koda gömüyorlar.\n\nAI-IAM'in cevabı: **ajanı birinci sınıf bir kimlik** olarak modellemek. Her ajanın bir \"vekâlet veren\" çalışanı (delegator) olabiliyor, alabileceği yetkiler tavanla sınırlanıyor (`maxScopes`), ve her araç çağrısı denetim kaydına (audit) yazılıyor. Yani \"bu kaydı kim sildi?\" sorusunun cevabı \"ajan\" değil, \"Ayşe adına çalışan rapor ajanı\" oluyor.",
+        "tech": "Kurumsal Java yığını üzerine, bilinçli olarak \"sıkıcı ve güvenilir\" teknolojilerle kurulmuş:\n\n- **Java 17 + Spring Boot 3.5** çekirdek servis; **PostgreSQL + Flyway** ile versiyonlanmış veritabanı şeması; **Vue 3** yönetim konsolu.\n- **OAuth 2.0 (authorization code + PKCE)** ve **RS256 imzalı JWT**; anahtarlar `/.well-known/jwks.json` üzerinden yayımlanıyor ve kesintisiz anahtar rotasyonu destekleniyor.\n- **Audience (aud) izolasyonu** tasarımın kalbi: `portal` (insan konsolu), `ai` (model çağrıları) ve `mcp` (araç ağ geçidi) ayrı sınırlar. İnsan token'ı AI veya MCP kapısında **reddediliyor**; geçmek için **token exchange** ile daraltılmış bir token almak gerekiyor. Exchange anında istenen yetkiler, kullanıcının **o anki** RBAC yetkileriyle kesiştiriliyor.\n- **`sk_live_...` makine anahtarları:** Tek bir audience'a kilitli ve veritabanında yalnızca SHA-256 özeti olarak saklanıyor.\n- **Apache APISIX** uç katmanda `forward-auth` ile her isteği IAM'e doğrulatıyor (sıfır güven); arkada **LiteLLM** model yönlendiricisi duruyor.\n- **MCP Gateway:** MCP'nin hem yeni Streamable HTTP hem eski SSE transport'unu destekliyor, `tools/list` sonucunu çağıranın yetkisine göre **filtreliyor** ve her `tools/call` çağrısını kaydediyor.\n- **DingTalk ve Fxiaoke** bağlayıcılarıyla kurumsal organizasyon şeması senkronizasyonu.\n- `prod` modunda zayıf anahtar, eksik dahili anahtar veya joker CORS varsa uygulama **başlamayı reddediyor (fail closed)**.",
+        "why": "- **Ajan güvenliği 2026'nın kurumsal gündemi:** Her ekip ajan kuruyor ama \"ajan neye erişebilir, kim adına çalışır, ne yaptığını nasıl denetleriz\" sorularına hazır açık kaynak cevap az. AI-IAM bu boşluğa doğrudan oturuyor.\n- **MCP'nin yaygınlaşması:** MCP araç sunucuları çoğaldıkça, araçları yetkiye göre filtreleyen ve çağrıları kaydeden bir ağ geçidi ihtiyacı belirginleşti.\n- **Tanıdık yığın:** Spring Boot + PostgreSQL, kurumsal BT ekiplerinin rahatça işletebileceği bir yığın; \"yeni bir egzotik altyapı\" itirazını ortadan kaldırıyor.\n- **Çin kurumsal pazarı:** DingTalk/Fxiaoke entegrasyonu ve iki dilli dokümantasyon, Çin'deki kurumsal kitlenin hızlı ilgisini açıklıyor.\n\n**ERP açısından neden önemli?** IFS, SAP veya Oracle EBS gibi sistemlere ajan bağlamak isteyen her ekip aynı soruyla karşılaşıyor: ajan, kullanıcının ERP yetkilerini aşmamalı ve her işlem bir çalışana atfedilebilmeli. AI-IAM'in \"acting-on-behalf-of\" + denetim kaydı modeli, ERP'deki görevler ayrılığı (segregation of duties) ve denetim gereksinimleriyle doğrudan örtüşüyor.",
+        "evolve": "- **ERP bağlayıcıları:** Şu an DingTalk ve Fxiaoke var; **Azure AD / Entra ID, Okta, LDAP** ve IFS/SAP rol senkronizasyonu eklenirse küresel kurumsal pazar açılır. Özellikle ERP'deki \"permission set\" yapılarını otomatik olarak scope'lara eşleyen bir bağlayıcı büyük değer üretir.\n- **İnsan onayı (human-in-the-loop):** Belirli riskli araç çağrıları (ör. ödeme onayı, kayıt silme) için ajanın işlemi beklemeye alıp yetkili bir insandan onay istemesi.\n- **Politika motoru:** Şu an RBAC tabanlı; OPA/Cedar gibi bir politika dili ile **öznitelik tabanlı (ABAC)** kurallar (\"yalnızca kendi şirket kodundaki faturalar\", \"10.000 TL altı\") eklenmeli.\n- **Denetim analitiği:** Kayıtlı `tools/call` verisi üzerinden anomali tespiti — bir ajanın alışılmadık saatte veya hacimde işlem yapması.\n- **Daha geniş dokümantasyon ve bağımsız güvenlik denetimi:** Kimlik sistemi olarak güven kazanmanın en kısa yolu bu."
+      },
+      "glossary": [
+        {
+          "term": "IAM",
+          "def": "Identity and Access Management; kimin sisteme girebileceğini ve neye erişebileceğini yöneten kimlik ve erişim yönetimi."
+        },
+        {
+          "term": "RBAC",
+          "def": "Role-Based Access Control; yetkilerin kişilere tek tek değil, rollere (ör. \"muhasebeci\") verildiği erişim modeli."
+        },
+        {
+          "term": "ABAC",
+          "def": "Attribute-Based Access Control; erişim kararının kullanıcı, kaynak ve ortam özelliklerine (şirket kodu, tutar, saat) göre verildiği model."
+        },
+        {
+          "term": "Multi-tenant (çok kiracılı)",
+          "def": "Tek bir kurulumun, verileri birbirinden yalıtılmış birden fazla müşteri veya şirkete hizmet vermesi."
+        },
+        {
+          "term": "Self-hosted",
+          "def": "Bir yazılımı sağlayıcının bulutunda değil, kendi sunucunda veya kendi hesabında çalıştırmak."
+        },
+        {
+          "term": "OAuth 2.0",
+          "def": "Uygulamaların kullanıcı şifresini görmeden, sınırlı yetkili token'larla erişim almasını sağlayan yetkilendirme standardı."
+        },
+        {
+          "term": "PKCE",
+          "def": "OAuth akışında yetki kodunun çalınıp başkası tarafından kullanılmasını engelleyen ek güvenlik adımı."
+        },
+        {
+          "term": "JWT",
+          "def": "JSON Web Token; kullanıcı bilgisi ve yetkileri içeren, dijital olarak imzalanmış kısa metin."
+        },
+        {
+          "term": "RS256 / JWKS",
+          "def": "RS256, JWT'leri açık-gizli anahtar çiftiyle imzalama yöntemi; JWKS, doğrulama için gereken açık anahtarların yayımlandığı adres."
+        },
+        {
+          "term": "Audience (aud)",
+          "def": "Bir token'ın hangi hizmet için geçerli olduğunu belirten alan; başka bir hizmette kullanılmasını engeller."
+        },
+        {
+          "term": "Scope",
+          "def": "Bir token veya anahtarın tam olarak hangi işlemleri yapmaya yetkili olduğunu tanımlayan etiket."
+        },
+        {
+          "term": "Token exchange",
+          "def": "Geniş yetkili bir token'ı, belirli bir iş için daraltılmış yeni bir token ile takas etme işlemi."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "SSE / Streamable HTTP",
+          "def": "Sunucunun istemciye sürekli veri akıtabildiği iki HTTP iletişim yöntemi; MCP'nin eski ve yeni transport'ları."
+        },
+        {
+          "term": "API gateway (ağ geçidi)",
+          "def": "Tüm API isteklerinin önünde durup kimlik doğrulama, hız sınırlama ve yönlendirme yapan katman."
+        },
+        {
+          "term": "Forward-auth",
+          "def": "Ağ geçidinin her isteği, arka servise iletmeden önce ayrı bir kimlik servisine doğrulatması."
+        },
+        {
+          "term": "Zero trust (sıfır güven)",
+          "def": "İç ağdan gelse bile hiçbir isteğe varsayılan olarak güvenmeyip her isteği ayrıca doğrulayan güvenlik yaklaşımı."
+        },
+        {
+          "term": "Flyway",
+          "def": "Veritabanı şema değişikliklerini sıralı ve versiyonlu betiklerle yöneten araç."
+        },
+        {
+          "term": "SHA-256 hash",
+          "def": "Bir veriden geri döndürülemeyen sabit uzunlukta özet üretme yöntemi; anahtarın kendisini saklamadan doğrulamaya yarar."
+        },
+        {
+          "term": "Fail closed",
+          "def": "Bir güvenlik koşulu sağlanmadığında sistemin açık kalmak yerine çalışmayı reddetmesi."
+        },
+        {
+          "term": "LiteLLM",
+          "def": "Farklı LLM sağlayıcılarını tek bir ortak API arkasında toplayan açık kaynak yönlendirici."
+        },
+        {
+          "term": "Segregation of duties (görevler ayrılığı)",
+          "def": "Kritik bir işlemin tüm adımlarının tek bir kişi tarafından yapılmasını engelleyen iç kontrol ilkesi; ERP denetimlerinin temelidir."
+        }
+      ]
+    },
+    {
+      "name": "wesbos/freshbos",
+      "url": "https://github.com/wesbos/freshbos",
+      "stars": "373",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Freshbos, **serbest çalışanlar ve küçük işletmeler için açık kaynak, kendi hesabında barındırılan fatura ve muhasebe yazılımı**. Popüler web geliştirici eğitmeni Wes Bos'un projesi; adı da FreshBooks'tan kaçanlara gönderme (\"Freshbooks refugees\").\n\nÇözdüğü problem: Küçük işletmeler fatura kesmek, ödeme takip etmek ve gider kaydetmek için aylık abonelikli SaaS ürünlerine bağımlı; fiyat artınca veya ürün değişince verileri de rehin kalıyor. Freshbos, aynı işi **senin kendi Cloudflare hesabında** yapıyor — veriler sana ait bir veritabanında duruyor ve çoğu küçük işletme için ücretsiz katman yetiyor.\n\nKapsam bir \"oyuncak\" değil, FreshBooks'la neredeyse tam eşitlik hedefliyor:\n\n- Fatura ve teklifler, vergi, indirim, kapora, kısmi ödeme, müşteri portalı\n- Müşterinin e-imzaladığı sözleşmeler, tekrarlayan faturalar, hatırlatma ve gecikme faizleri\n- Stripe/PayPal ödemeleri, AutoPay; Plaid/SimpleFIN ile banka akışı ve **banka mutabakatı**\n- Fiş tarama, yapay zekâ ile gider kategorilendirme, zaman takibi, projeler, kâr-zarar raporları\n- **MCP üzerinden yapay zekâ asistanını bağlayıp** defterine soru sorma ve fatura taslağı hazırlatma\n\nDurum: \"özellikleri tamamlanmış, beta\" — yedek al, rakamları kontrol et.",
+        "tech": "Mimari, tamamen **Cloudflare'in sunucusuz (serverless) platformu** üzerinde:\n\n- **Cloudflare Workers** uygulamayı çalıştırıyor; veri ise **SQLite tabanlı bir Durable Object** içinde. Bu ilginç bir karar: her kurulum kendi tek, tutarlı SQLite veritabanına sahip. Küçük işletme ölçeğinde bu hem ucuz hem de tutarlılık (ör. aynı faturanın iki kez ödenmemesi) açısından basit.\n- **R2** nesne deposu yalnızca fiş ve ekler için kullanılıyor.\n- **TanStack Start + Vite** tam yığın (full-stack) React çatısı; **Drizzle ORM** ile tip güvenli SQL.\n- **Tek tıkla dağıtım:** \"Deploy to Cloudflare\" butonu; şifreleme anahtarı ve kurulum token'ı gizli değişken (secret) olarak giriliyor.\n- **Ajanla kurulum:** README, Claude Code veya Codex'e yapıştırılacak bir prompt veriyor; ajan `AGENTS.md`'yi okuyup kurulumu senin yerine yapıyor ve sorun bulursa issue taslağı hazırlıyor.\n- **Güncelleme modeli:** Her hafta senin kopyana otomatik bir \"Update Freshbos\" pull request'i açılıyor; birleştirmen yeterli.\n- E-posta, ödeme ve banka entegrasyonları **varsayılan kapalı**; Sentry hata takibi bile yalnızca kendi DSN'ini verirsen açılıyor — gizlilik odaklı varsayılanlar.",
+        "why": "- **Wes Bos etkisi:** Geniş bir geliştirici kitlesine sahip bir eğitmenin \"FreshBooks'tan kaçtım, kendiminkini yazdım\" hikâyesi doğal olarak yayılıyor.\n- **SaaS yorgunluğu:** Her yıl artan abonelik fiyatları, \"kendi verim, kendi hesabım\" hareketini (self-hosting) güçlendiriyor. Freshbos bunu sunucu yönetimi gerektirmeden yapıyor — kişisel sunucu kurmak istemeyenler için kritik fark.\n- **Yapay zekâ ile yazılmış ciddi bir iş uygulaması örneği:** FreshBooks paritesine bu kadar hızlı ulaşan bir yan proje, ajanlı geliştirmenin iş yazılımında neler yapabileceğini gösteriyor.\n- **MCP ile muhasebe:** \"Asistanıma geçen çeyrek kârımı sor\" senaryosu, muhasebe verisinin yapay zekâya açılmasının somut bir örneği.\n\n**Kime hitap ediyor?** Freelancer'lar, küçük ajanslar, danışmanlar ve kendi küçük işini yöneten geliştiriciler. ERP dünyasından bakanlar için de ilginç bir vaka: bir mini ERP'nin (fatura + gider + mutabakat + raporlama) sunucusuz mimaride ne kadar sade kurulabileceğini gösteriyor.",
+        "evolve": "- **Yerelleştirme ve vergi uyumu:** Belgeler 15 dilde ama vergi kuralları ülkeye özgü. Türkiye için **e-Fatura/e-Arşiv (GİB) entegrasyonu**, KDV tevkifatı ve stopaj gibi kurallar eklenmedikçe yerel kullanım sınırlı kalır. Eklenti tabanlı bir \"vergi paketi\" mimarisi bunu topluluğa açabilir.\n- **Çift taraflı muhasebe derinliği:** Profesyonel muhasebeciyle çalışmak için hesap planı, yevmiye kayıtları ve dönem kapanışı gibi muhasebe çekirdeği güçlendirilmeli; muhasebe yazılımlarına dışa aktarım önemli.\n- **Ölçek sınırları:** Tek Durable Object basitlik sağlıyor ama büyüyen işletmeler için veri boyutu ve yedekleme stratejisi netleştirilmeli; otomatik dışa aktarım (ör. düzenli SQL dökümü) güven verir.\n- **Doğruluk testleri:** Muhasebe yazılımında hesap hatası affedilmez; tear gibi özellik tabanlı test araçlarıyla \"borç = alacak\", \"ödenen ≤ fatura tutarı\" gibi kuralların sürekli sınanması beta etiketini kaldırmanın yolu olabilir.\n- **Ajan iş akışları:** MCP üzerinden yalnızca soru sormak değil, \"gecikmiş faturalara nazik hatırlatma taslağı hazırla, onayıma sun\" gibi onaylı iş akışları."
+      },
+      "glossary": [
+        {
+          "term": "Self-hosted",
+          "def": "Bir yazılımı sağlayıcının sunucusunda değil, kendi sunucunda veya kendi bulut hesabında çalıştırmak."
+        },
+        {
+          "term": "SaaS",
+          "def": "Software as a Service; yazılımı kurmak yerine internet üzerinden abonelikle kullanma modeli."
+        },
+        {
+          "term": "Serverless (sunucusuz)",
+          "def": "Sunucu yönetmeden, yalnızca kod yükleyip çalıştırılan ve kullanım kadar ödenen bulut modeli."
+        },
+        {
+          "term": "Cloudflare Workers",
+          "def": "Kodun dünya çapındaki Cloudflare sunucularında, isteğe en yakın noktada çalıştığı sunucusuz platform."
+        },
+        {
+          "term": "Durable Objects",
+          "def": "Cloudflare'in, kendi verisini tutan ve tek noktada tutarlı çalışan sunucusuz nesne servisi."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı bir sunucu gerektirmeyen, tek dosyada çalışan hafif ilişkisel veritabanı."
+        },
+        {
+          "term": "R2",
+          "def": "Cloudflare'in dosya ve görsel gibi büyük verileri saklamak için sunduğu nesne depolama hizmeti."
+        },
+        {
+          "term": "ORM (Drizzle)",
+          "def": "Veritabanı tablolarıyla kod içinden nesneler aracılığıyla çalışmayı sağlayan katman; Drizzle TypeScript için tip güvenli bir ORM'dir."
+        },
+        {
+          "term": "TanStack Start",
+          "def": "React tabanlı, sunucu ve istemci kodunu bir arada yazmayı sağlayan tam yığın web çatısı."
+        },
+        {
+          "term": "Vite",
+          "def": "Modern web projeleri için hızlı geliştirme sunucusu ve derleme aracı."
+        },
+        {
+          "term": "Banka mutabakatı (reconciliation)",
+          "def": "Muhasebe kayıtlarının banka hesap hareketleriyle karşılaştırılıp eşleştirilmesi işlemi."
+        },
+        {
+          "term": "Bank feed (banka akışı)",
+          "def": "Banka hesap hareketlerinin muhasebe yazılımına otomatik olarak aktarılması."
+        },
+        {
+          "term": "Client portal (müşteri portalı)",
+          "def": "Müşterinin fatura ve teklifleri görüp onaylayabildiği ve ödeme yapabildiği web sayfası."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol; yapay zekâ asistanlarının uygulamalara ve verilere standart bir yolla bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Webhook",
+          "def": "Bir olay olduğunda (ör. fatura ödendi) bir uygulamanın başka bir uygulamaya otomatik HTTP bildirimi göndermesi."
+        },
+        {
+          "term": "Secret (gizli değişken)",
+          "def": "Şifre veya anahtar gibi koda yazılmaması gereken, platformda şifreli saklanan yapılandırma değeri."
+        },
+        {
+          "term": "Pull request",
+          "def": "Bir kod değişikliğinin incelenip ana koda birleştirilmesi için açılan öneri."
+        },
+        {
+          "term": "Çift taraflı muhasebe",
+          "def": "Her işlemin en az bir hesaba borç, bir hesaba alacak olarak kaydedildiği ve toplamların eşit olması gereken muhasebe sistemi."
+        },
+        {
+          "term": "e-Fatura / e-Arşiv",
+          "def": "Türkiye'de faturaların Gelir İdaresi Başkanlığı sistemi üzerinden elektronik olarak düzenlenip iletilmesi uygulaması."
+        }
+      ]
+    }
+  ]
+}
