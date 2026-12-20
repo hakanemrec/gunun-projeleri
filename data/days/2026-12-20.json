@@ -1,0 +1,345 @@
+{
+  "date": "2026-12-20",
+  "projects": [
+    {
+      "name": "Leonxlnx/cinetic",
+      "url": "https://github.com/Leonxlnx/cinetic",
+      "stars": "5.6k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Cinetic, **kodlama ajanlarına sinematik tanıtım filmi ve hareketli grafik (motion design) yaptıran bir araç seti**. Ajanınıza \"yeni çeviri özelliğimiz için 60 saniyelik bir lansman filmi hazırla\" diye bir **brief** veriyorsunuz; ajan, Cinetic Studio skill'ini kullanarak senaryoyu yazıyor, zamanlamayı prova ediyor, yazıları ve görselleri hareketlendiriyor, filmi müzik ve ses efektlerine göre kesiyor ve son çıktıyı kontrol ediyor.\n\nÇözdüğü problem şu: bir ürün lansmanı için kaliteli bir tanıtım videosu genelde ya pahalı bir ajansa ya da After Effects bilen bir tasarımcıya günler harcatır. Cinetic'in vaadi iki katlı:\n\n- **Film çıkıyor** — varsayılan olarak 1920×1080, 60 fps\n- **Filmi üreten kaynak kod da çıkıyor** — yani video bir \"kara kutu\" değil; bir kelimeyi değiştirip yeniden render alabiliyorsunuz\n\nREADME'deki örnek `examples/jump` bunu iyi gösteriyor: tek bir kelimeyi değiştirince tüm renk paleti değişiyor. Video, artık **düzenlenebilir bir kod projesi**.",
+        "tech": "Cinetic aslında bir uygulama değil, bir **agent skill paketi**: ajana \"nasıl film yapılır\" bilgisini ve bunu yapacak araçları birlikte veriyor.\n\n- **Kurulum:** `npx skills add Leonxlnx/cinetic --skill cinetic-studio` ile tek başına skill olarak, ya da **Claude Code** ve **Codex CLI** için plugin olarak yükleniyor. Ajana `$cinetic-studio kullanarak…` diye başlayan bir brief veriliyor.\n- **Yerel araç zinciri:** Python 3.10+ ve **FFmpeg** (libx264, ffprobe). Python tarafında `numpy`, `scipy`, **skia-python** (2D çizim motoru), **uharfbuzz** (metin şekillendirme) ve `opencv-python-headless` kullanılıyor. Bu seçim önemli: yazı yerleşimi için tarayıcıya güvenmek yerine HarfBuzz ile **ölçülmüş taban çizgileri (baseline)** hesaplanıyor; böylece yazılar sahne geçişlerinde titremiyor.\n- **Kompozisyon efektleri:** Sekiz hazır geçiş/kompozit efekti; her birinin çalıştırılabilir örneği, maskesi ve zamanlaması var.\n- **Ajanın kendini denetlemesi:** Bu projeyi farklı kılan kısım. `tempo.py` filmde **temposu düşen** bölümleri buluyor, `fx_preview.py` sessiz bir test filmi ve efektlerin **kontak baskısını (contact sheet)** çıkarıyor, export kontrolleri teslim edilen dosyayı inceliyor. Yani ajan yalnızca üretmiyor, kendi işini **ölçerek gözden geçiriyor**.\n- **Ses:** Yerel bir \"dinleme odası\" ile ses seviyeleri eşleştiriliyor, parçalar ve efektler deneniyor.\n- **Testler:** `evals/studio.py`, Studio'nun izole bir kopyasında kompozit, yazı, ses ve kodlama adımlarını test ediyor.\n- **Remotion mirası:** Önceki sürüm (Cinetic 2) React tabanlı video çatısı **Remotion** üzerine kuruluydu; mevcut projeler için hâlâ destekleniyor. v3 ise Python + Skia + FFmpeg hattına geçmiş görünüyor.",
+        "why": "Bugün listenin **en hızlı yükselen** projesi: bir günde ~1.300 yıldız.\n\n- **Skill ekonomisinin yeni sınırı:** Son haftalarda trending'e çok sayıda skill paketi girdi (openai/skills, gemini-skills, mattpocock/skills). Çoğu kod yazma kalitesini artırmaya odaklı. Cinetic ise skill'i **yaratıcı üretime** taşıyor; \"ajan kod yazar\"dan \"ajan film çeker\"e geçiş dikkat çekici.\n- **Görsel vitrin etkisi:** README'de doğrudan izlenebilen 60 saniyelik bir lansman filmi var. Sosyal medyada paylaşılabilen, \"bunu bir ajan mı yaptı?\" dedirten bir demo, yıldız ivmesinin en güçlü motorudur.\n- **Hedef kitle:** Kendi ürününü duyurmak isteyen **bağımsız geliştiriciler (indie hacker)**, küçük SaaS ekipleri, developer relations ekipleri ve pazarlama ile kod arasında köprü kuranlar. Ajans bütçesi olmayan herkes için cazip.\n- **Kontrol hissi:** Üretken video modellerinin (prompt'tan video) aksine, burada her kare kodla tanımlı. Marka renkleri, yazı tipi, zamanlama tutarlı kalıyor ve **tekrar üretilebilir**. Bu, kurumsal kullanım için kritik.",
+        "evolve": "- **Format çeşitliliği:** Varsayılanlar 1080p60 yatay ve kısa film odaklı. Dikey (9:16) sosyal medya formatları, altyazılı sürümler ve çoklu dil (aynı filmin Türkçe/İngilizce versiyonu) için hazır şablonlar büyük kazanım olur.\n- **Ekran kaydıyla birleşme:** Ürün demolarında genelde gerçek arayüz görüntüsü gerekir. Playwright ile otomatik ekran kaydı alıp bunu Cinetic sahnelerine yerleştiren bir köprü, \"feature demo\" kullanımını çok güçlendirir.\n- **Lisans güvenliği:** Ses kataloğundaki kayıtların kendi lisansları var ve kredi gerektirebiliyor. Ajanın kullandığı her varlık için otomatik bir **lisans/kredi raporu** üretmek, ticari kullanımda riski azaltır.\n- **Marka kiti:** Şirketin logo, renk, font ve ses kimliğini bir kez tanımlayıp her filmde kullanan bir \"brand pack\" yapısı, ajanslara karşı gerçek bir alternatif yaratır.\n- **Kurumsal kullanım (ERP/IFS dünyası için):** Sürüm notlarını (release notes) veya yeni modül özelliklerini otomatik olarak kısa eğitim videolarına çeviren bir akış, iç eğitim ve son kullanıcı duyuruları için çok pratik olabilir.\n- **v2/v3 ayrımı:** Remotion tabanlı eski kit ile yeni Studio arasındaki bölünme kafa karıştırıcı; net bir geçiş rehberi gerekli."
+      },
+      "glossary": [
+        {
+          "term": "Motion design (hareketli grafik)",
+          "def": "Yazı, şekil ve görsellerin animasyonla hareket ettirildiği video tasarımı. Ürün tanıtımları ve açıklayıcı videolarda sık kullanılır."
+        },
+        {
+          "term": "Brief",
+          "def": "Bir yaratıcı işin ne olması gerektiğini anlatan kısa talimat metni: amaç, süre, ton, hedef kitle gibi bilgileri içerir."
+        },
+        {
+          "term": "Agent skill",
+          "def": "Bir yapay zekâ ajanının belirli bir işi tutarlı biçimde yapabilmesi için paketlenmiş talimat, betik ve kaynak dosyalar seti."
+        },
+        {
+          "term": "Plugin",
+          "def": "Bir yazılıma sonradan eklenip ona yeni özellik kazandıran eklenti. Burada Claude Code veya Codex CLI'a Cinetic yeteneğini ekler."
+        },
+        {
+          "term": "Render",
+          "def": "Kodla ya da sahne tanımıyla tarif edilen görüntünün gerçek video karelerine dönüştürülmesi işlemi."
+        },
+        {
+          "term": "FPS (frames per second)",
+          "def": "Videonun saniyede kaç kare gösterdiği. 60 fps, hareketlerin çok akıcı görünmesini sağlar."
+        },
+        {
+          "term": "FFmpeg",
+          "def": "Video ve ses dosyalarını kodlamak, dönüştürmek ve birleştirmek için kullanılan, çok yaygın açık kaynak komut satırı aracı."
+        },
+        {
+          "term": "libx264",
+          "def": "Videoları yaygın H.264 formatında sıkıştıran kütüphane. Neredeyse her cihazda oynatılabilen MP4 dosyaları üretir."
+        },
+        {
+          "term": "Skia",
+          "def": "Google'ın geliştirdiği 2D grafik çizim motoru. Chrome ve Android de ekrana çizim için bunu kullanır."
+        },
+        {
+          "term": "HarfBuzz",
+          "def": "Metnin harflerinin doğru şekil ve aralıklarla yerleştirilmesini sağlayan yazı şekillendirme (text shaping) kütüphanesi."
+        },
+        {
+          "term": "Baseline (taban çizgisi)",
+          "def": "Harflerin üzerine oturduğu hayali yatay çizgi. Doğru hesaplanması, yazıların hizalı ve titreşimsiz görünmesini sağlar."
+        },
+        {
+          "term": "Kompozit (compositing)",
+          "def": "Birden fazla görüntü katmanını maskeler ve efektlerle üst üste bindirerek tek bir kare oluşturma tekniği."
+        },
+        {
+          "term": "Contact sheet (kontak baskı)",
+          "def": "Bir videodan veya efektlerden alınan küçük kareleri tek bir görselde ızgara halinde gösteren önizleme sayfası."
+        },
+        {
+          "term": "Remotion",
+          "def": "React bileşenleriyle video oluşturmayı sağlayan açık kaynak çatı. Videoyu web sayfası yazar gibi kodla tarif edersiniz."
+        },
+        {
+          "term": "Eval (değerlendirme testi)",
+          "def": "Bir aracın veya ajanın çıktısının beklenen kaliteyi tutturup tutturmadığını otomatik olarak ölçen test seti."
+        },
+        {
+          "term": "Indie hacker",
+          "def": "Kendi ürününü genelde tek başına ya da çok küçük bir ekiple geliştirip satan bağımsız geliştirici."
+        }
+      ]
+    },
+    {
+      "name": "fastrepl/anarlog",
+      "url": "https://github.com/fastrepl/anarlog",
+      "stars": "11.2k",
+      "language": "Rust",
+      "sections": {
+        "serves": "anarlog, **toplantılar için yerel öncelikli (local-first), açık kaynak bir yapay zekâ not defteri**. Kendini açıkça Granola ve Otter gibi ticari ürünlere alternatif olarak konumluyor.\n\nÇözdüğü problem çok tanıdık: toplantıda hem dinleyip hem not almak zor, ama mevcut AI not araçlarının çoğu ya toplantıya **bir bot katılımcı** olarak giriyor (\"Otter.ai joined the meeting\" garipliği) ya da tüm ses kaydınızı kendi bulut sunucularına gönderiyor.\n\nanarlog'un yaklaşımı:\n\n- **Bot yok:** Ses doğrudan sizin cihazınızdan yakalanıyor; katılımcı listesinde hiçbir şey görünmüyor\n- **Veri sizde:** Notlar ve transkriptler yerel bir **SQLite** veritabanında, kayıtlar yerel dosyalarda duruyor; Markdown olarak dışa aktarılabiliyor\n- **Hesap zorunlu değil:** Kayıt ve not alma hesap açmadan çalışıyor\n- **Model seçimi sizde:** Özet ve sohbet için yerel model (Ollama, LM Studio) ya da kendi API anahtarınız\n\nProjenin geçmişi de ilginç: önce **Hyprnote** adıyla tanındı, kısa süre **char** adını kullandı, şimdi **anarlog** oldu.",
+        "tech": "anarlog 2.0, mimari açıdan büyük bir sıçrama:\n\n- **Tauri'den saf Rust'a:** Önceki sürüm Tauri + sistem WebView üzerine kuruluydu. 2.0'da arayüz tamamen **GPUI** (Zed editörünün GPU hızlandırmalı UI motoru) ile **native Rust** olarak yeniden yazıldı. Sonuç README'deki ölçümlerde çarpıcı: 5.000 notluk listede **soğuk açılış 4,4 saniyeden 249 ms'ye**, **boşta bellek 985 MiB'den 52 MiB'ye** indi.\n- **Monorepo yapısı:** `apps/desktop` (Rust masaüstü), `apps/cli` (komut satırı + yerel **MCP sunucusu**), `apps/web`, `apps/api` (isteğe bağlı bulut servisleri), `apps/mobile` (iOS/Android) ve hatta bir **watchOS** eşlikçisi. `crates/*` altında ses yakalama, transkripsiyon, **diarization** (konuşmacı ayrıştırma) ve depolama kütüphaneleri var.\n- **Transkripsiyon ile LLM'in ayrılması:** Bu iyi bir mimari karar. Konuşmayı yazıya döken motor ile özet çıkaran dil modeli birbirinden bağımsız seçiliyor:\n  - Apple Silicon'da canlı transkripsiyon için Soniqo veya Apple Speech; Apple Silicon, Windows ve Linux'ta toplu (batch) **Whisper** modelleri\n  - Apple GPU'sunda hızlı çıkarım için **MLX** shader'ları derleniyor\n  - İsteğe bağlı bulutta Soniox / Deepgram Nova 3\n- **LLM tarafı:** Ollama, LM Studio, herhangi bir **OpenAI uyumlu** yerel sunucu, BYOK ya da yönetilen bulut (\"Auto\" yönlendirme).\n- **Bulut katmanı:** Kimlik doğrulama, paylaşım, şifreli **CloudSync** ve faturalama için **Supabase** kullanılıyor; tamamen isteğe bağlı.\n- **Lisans modeli:** Topluluk uygulaması **MIT**, `enterprise/` klasörü ticari lisanslı: klasik **open-core** modeli.",
+        "why": "Bugün ~600 yıldızla güçlü bir ivme var; birkaç faktör üst üste biniyor:\n\n- **2.0 performans hikâyesi:** \"Electron/WebView'den native Rust'a geçtik, bellek 19 kat azaldı\" mesajı geliştirici topluluğunda her zaman ilgi görür. Bu hafta trending'de GPUI Kit ve Rusty Teams'in de yer alması, **GPUI ile native masaüstü** akımının gerçek olduğunu gösteriyor.\n- **Gizlilik kaygısı:** Toplantılarda müşteri verisi, maaş, strateji konuşuluyor. Ses kaydını üçüncü bir şirketin sunucusuna göndermek birçok şirketin güvenlik politikasına takılıyor. \"Ses cihazdan çıkmasın\" vaadi, özellikle hukuk, sağlık ve danışmanlık gibi sektörlerde çok değerli.\n- **Bot yorgunluğu:** Toplantıya katılan not alıcı botlar artık rahatsız edici bulunuyor; bot'suz yaklaşım sosyal sürtünmeyi kaldırıyor.\n- **Dürüst karşılaştırma:** README, Granola ve Otter'ın SOC 2 gibi sertifikalarda önde olduğunu açıkça kabul ediyor. Bu şeffaflık güven yaratıyor.\n- **Kitle:** Danışmanlar, proje yöneticileri, çok toplantıya giren geliştiriciler, ve verisini bulut dışında tutmak zorunda olan kurumlar.",
+        "evolve": "- **Sertifikasyon:** README SOC 2, ISO 27001 veya HIPAA iddiası olmadığını söylüyor. Kurumsal satış için bunlar neredeyse zorunlu; enterprise katmanının büyümesi buna bağlı.\n- **Topluluk kanalı:** GitHub Issues ve Discussions kapalı, geri bildirim Discord'da. Açık kaynak bir proje için bu, hata takibini ve arama yapılabilirliği zayıflatıyor.\n- **Linux/Windows olgunluğu:** Bu platformlar hâlâ beta; Intel Mac'lerde yerel transkripsiyon için ayrı bir sunucu gerekiyor. Eski donanımda Whisper için AVX2 gibi CPU gereksinimleri kısıtlayıcı.\n- **MCP sunucusunun potansiyeli:** CLI'daki yerel MCP sunucusu çok güçlü bir fikir: kodlama veya iş ajanınız \"geçen haftaki müşteri toplantısında hangi aksiyonlar konuşuldu?\" diye doğrudan sorabilir. Bu entegrasyon derinleştirilirse anarlog bir **kişisel toplantı hafızası** olur.\n- **İş sistemleriyle bağlantı (ERP/IFS açısından):** Toplantıdan çıkan aksiyon maddelerini otomatik olarak Jira, IFS proje modülü veya bir CRM'e görev olarak düşüren entegrasyonlar, ürünü \"not defteri\"nden \"iş akışı aracı\"na taşır. Özellikle ERP danışmanlığında gereksinim toplantılarının otomatik dökümü ve gereksinim listesine dönüştürülmesi çok değerli olur.\n- **Türkçe kalite:** Whisper Türkçe'de iyi ama konuşmacı ayrıştırma ve teknik terim (PL/SQL, modül adları) doğruluğu için özel sözlük/ipucu desteği eklenebilir."
+      },
+      "glossary": [
+        {
+          "term": "Local-first (yerel öncelikli)",
+          "def": "Verinin öncelikle kullanıcının kendi cihazında saklandığı, bulutun ise isteğe bağlı bir eşitleme katmanı olduğu yazılım yaklaşımı."
+        },
+        {
+          "term": "Transkripsiyon",
+          "def": "Konuşma sesinin otomatik olarak yazılı metne dönüştürülmesi."
+        },
+        {
+          "term": "Diarization (konuşmacı ayrıştırma)",
+          "def": "Bir ses kaydında hangi bölümü hangi kişinin konuştuğunu otomatik olarak belirleme işlemi."
+        },
+        {
+          "term": "Whisper",
+          "def": "OpenAI'ın açık kaynak olarak yayımladığı, birçok dili destekleyen konuşma tanıma (sesi yazıya çevirme) modeli."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı bir sunucu gerektirmeyen, tek bir dosya içinde çalışan hafif ve çok yaygın ilişkisel veritabanı."
+        },
+        {
+          "term": "GPUI",
+          "def": "Zed kod editörü için geliştirilen, arayüzü doğrudan ekran kartıyla çizen hızlı Rust arayüz kütüphanesi."
+        },
+        {
+          "term": "Tauri",
+          "def": "Web teknolojileriyle (HTML/JS) yazılan arayüzü işletim sisteminin yerleşik tarayıcı bileşeninde gösteren, Rust tabanlı masaüstü uygulama çatısı."
+        },
+        {
+          "term": "WebView",
+          "def": "Bir uygulamanın içine gömülen mini tarayıcı bileşeni; web sayfası gibi yazılmış arayüzleri göstermeye yarar."
+        },
+        {
+          "term": "Native uygulama",
+          "def": "Tarayıcı katmanı olmadan, doğrudan işletim sistemi ve donanım üzerinde çalışan, genelde daha hızlı ve az bellek kullanan uygulama."
+        },
+        {
+          "term": "MLX",
+          "def": "Apple'ın, Apple Silicon çiplerinde makine öğrenmesi modellerini verimli çalıştırmak için geliştirdiği açık kaynak çatı."
+        },
+        {
+          "term": "Shader",
+          "def": "Ekran kartında (GPU) çalışan küçük programlar; grafik çizimi veya paralel hesaplama için kullanılır."
+        },
+        {
+          "term": "Ollama",
+          "def": "Açık kaynak dil modellerini kendi bilgisayarınıza kolayca indirip çalıştırmanızı sağlayan araç."
+        },
+        {
+          "term": "OpenAI uyumlu API",
+          "def": "OpenAI'ın API formatını taklit eden arayüz; böylece aynı kod farklı model sağlayıcılarıyla değişiklik yapmadan çalışabilir."
+        },
+        {
+          "term": "BYOK (Bring Your Own Key)",
+          "def": "Kullanıcının, yazılımın AI özelliklerini kendi model sağlayıcı API anahtarıyla kullanması; maliyet ve veri kontrolü kullanıcıda kalır."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araç ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Monorepo",
+          "def": "Birden fazla uygulama ve kütüphanenin tek bir kod deposunda birlikte yönetildiği proje düzeni."
+        },
+        {
+          "term": "Open-core",
+          "def": "Ürünün çekirdeğinin açık kaynak, kurumsal özelliklerin ise ücretli/ticari lisanslı olduğu iş modeli."
+        },
+        {
+          "term": "SOC 2",
+          "def": "Bir şirketin müşteri verisini güvenli yönettiğini bağımsız denetimle belgeleyen, özellikle ABD'de yaygın güvenlik standardı."
+        },
+        {
+          "term": "Supabase",
+          "def": "PostgreSQL tabanlı, kimlik doğrulama, depolama ve gerçek zamanlı veri gibi hazır servisler sunan açık kaynak backend platformu."
+        }
+      ]
+    },
+    {
+      "name": "0x4m4/hexstrike-ai",
+      "url": "https://github.com/0x4m4/hexstrike-ai",
+      "stars": "15.9k",
+      "language": "Python",
+      "sections": {
+        "serves": "HexStrike AI, yapay zekâ ajanlarının **150'den fazla siber güvenlik aracını çalıştırabilmesini sağlayan bir MCP sunucusu**. Claude, Cursor, VS Code Copilot gibi MCP destekli bir istemciye bağlanıyor ve ajana Nmap, Nuclei, SQLMap, Ghidra, Trivy gibi araçları \"tek tek komut ezberlemeden\" kullanma yeteneği veriyor.\n\nÇözdüğü problem: bir **sızma testi (pentest)** veya bug bounty çalışmasında güvenlik uzmanı onlarca aracı sırayla çalıştırır, birinin çıktısını diğerine girdi yapar ve sonuçları yorumlar. Bu iş tekrarlı ve yorucu. HexStrike, bu araç zincirini **yapay zekânın yönetebileceği** bir arayüze çeviriyor.\n\nKapsadığı alanlar:\n\n- **Ağ keşfi:** Nmap, Rustscan, Masscan, Amass, Subfinder\n- **Web uygulaması testi:** Gobuster, FFuf, Nuclei, Nikto, SQLMap, WPScan\n- **Binary analizi:** GDB, Radare2, Ghidra, Pwntools\n- **Bulut ve konteyner:** Prowler, Trivy, Kube-Bench\n- **CTF ve adli bilişim:** Volatility, Sleuth Kit, ExifTool\n- **OSINT:** Shodan, SpiderFoot, TruffleHog\n\n**Önemli not:** Bu, yalnızca **yetkili** testler (izinli pentest, kapsam içi bug bounty, CTF, kendi sistemleriniz) için kullanılması gereken çift kullanımlı (dual-use) bir araç. İzinsiz kullanım çoğu ülkede suç.",
+        "tech": "Mimari üç katmanlı:\n\n- **MCP köprüsü (`hexstrike_mcp.py`):** **FastMCP** ile yazılmış; AI istemcisi buraya bağlanıyor ve araçları MCP \"tool\"ları olarak görüyor.\n- **Backend sunucusu (`hexstrike_server.py`):** Varsayılan olarak 8888 portunda çalışan yerel bir **REST API**. Komut çalıştırma, sağlık kontrolü, telemetri, önbellek istatistikleri ve \"zekâ\" uç noktaları (hedef analizi, araç seçimi, parametre optimizasyonu) burada.\n- **Karar motoru:** `IntelligentDecisionEngine`, `BugBountyWorkflowManager`, `CTFWorkflowManager`, `CVEIntelligenceManager` gibi adlandırılmış bileşenler; hedefe göre hangi aracın hangi parametreyle çalışacağını ve **saldırı zincirini (attack chain)** öneriyor.\n\nDiğer teknik kararlar:\n\n- **Araçlar paketlenmiyor:** 150+ aracın her biri resmî kaynağından ayrıca kuruluyor. Bu, lisans ve güncellik açısından doğru ama kurulumu ağırlaştırıyor (v7'de tek komutluk kurulum ve Docker planlanıyor).\n- **Süreç yönetimi:** Uzun süren taramalar için gerçek zamanlı süreç kontrolü, **LRU önbellek** ve hata kurtarma.\n- **Tarayıcı ajanı:** Selenium ile başsız (headless) Chrome; ekran görüntüsü, DOM analizi, form tespiti.\n- **API testi:** GraphQL, JWT ve REST uç noktaları için özel modüller.\n\n**Eleştirel bakış:** README'deki \"%98,7 tespit oranı\", \"24 kat daha hızlı\" gibi rakamların metodolojisi, veri seti veya kaynağı verilmemiş; bunlar **kendi beyanı** olarak okunmalı. Ayrıca README, LLM'lerin güvenlik kısıtlarını aşmak için prompt'ta rol ve sahiplik belirtmeyi öneriyor; bu, aracın kötüye kullanım riskini artıran ve dikkatle değerlendirilmesi gereken bir tavsiye.",
+        "why": "Bugün ~300 yıldız, toplamda 15,9k yıldız ve 3,3k fork. İlginin kaynakları:\n\n- **\"AI pentester\" dalgası:** Bu haftanın başında Shannon (otonom AI pentester) trending'deydi, perşembe günü Trivy geldi. Güvenlik ekipleri yapay zekâyı hem savunma hem test için hızla benimsiyor; HexStrike bu akımın **araç-entegrasyonu** tarafında duruyor.\n- **MCP'nin olgunlaşması:** MCP artık ajanların dış dünyayla konuştuğu fiilî standart. 150 aracı tek bir MCP sunucusunda toplamak, \"hazır cephanelik\" etkisi yaratıyor.\n- **Hedef kitle:** Bug bounty avcıları, CTF oyuncuları, kırmızı takım (red team) üyeleri, güvenlik öğrencileri ve kendi altyapısını denetlemek isteyen DevSecOps ekipleri.\n- **Fork oranı dikkat çekici:** 15,9k yıldıza 3,3k fork oldukça yüksek; insanlar aracı kendi ihtiyaçlarına göre değiştirip denemek istiyor.\n\nGüvenlik dünyasında yetenekli araçların bu kadar hızla yayılması aynı zamanda bir uyarı: savunma ekipleri de saldırganların artık **ajan hızında** çalışabileceğini varsaymalı.",
+        "evolve": "- **Kapsam ve yetki kilidi:** En büyük eksik. Ajanın yalnızca önceden tanımlanmış, imzalı bir **kapsam dosyasındaki** (izin verilen IP/alan adları, zaman penceresi) hedeflere dokunabilmesini zorunlu kılan bir mekanizma, aracı hem daha güvenli hem kurumsal olarak kabul edilebilir yapar. Prompt'ta \"yetkiliyim\" demek bir yetki kanıtı değildir.\n- **Denetim izi (audit log):** Ajanın çalıştırdığı her komutun değiştirilemez kaydı, profesyonel pentest raporlaması ve hukuki güvence için gerekli.\n- **Kanıtlanabilir metrikler:** Performans iddialarının açık bir benchmark (örneğin bilinen zafiyetli uygulamalar üzerinde) ile tekrar üretilebilir hale getirilmesi güveni artırır.\n- **Konteynerleştirme:** v7'de planlanan Docker desteği, \"izole ortamda çalıştır\" tavsiyesini varsayılan hale getirmeli.\n- **Savunma tarafı:** Aynı altyapı, kendi sistemlerinizi sürekli tarayıp bulguları ticket'a çeviren bir **savunma ajanına** dönüştürülebilir. ERP dünyası açısından: IFS veya Oracle tabanlı sistemlerin web katmanlarında yanlış yapılandırma ve eski bileşen taraması gibi yetkili iç denetimler için kullanılabilir.\n- **Bakım riski:** Yalnızca 63 commit ve 70 açık issue, bu kadar geniş bir araç yüzeyi için bakımın zorlaşacağını gösteriyor."
+      },
+      "glossary": [
+        {
+          "term": "Pentest (sızma testi)",
+          "def": "Bir sistemin güvenlik açıklarını, sahibinin izniyle, gerçek bir saldırgan gibi davranarak bulmaya çalışan yetkili güvenlik testi."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araç ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "Belirli araçları veya verileri MCP protokolü üzerinden yapay zekâ istemcilerine sunan program."
+        },
+        {
+          "term": "FastMCP",
+          "def": "Python'da hızlıca MCP sunucusu yazmayı sağlayan kütüphane."
+        },
+        {
+          "term": "REST API",
+          "def": "Programların HTTP istekleriyle (GET, POST gibi) birbirleriyle veri alışverişi yaptığı yaygın web arayüzü tarzı."
+        },
+        {
+          "term": "Bug bounty",
+          "def": "Şirketlerin, sistemlerinde güvenlik açığı bulup sorumlu biçimde bildiren araştırmacılara ödül verdiği programlar."
+        },
+        {
+          "term": "CTF (Capture The Flag)",
+          "def": "Katılımcıların güvenlik bulmacalarını çözerek gizli 'bayrakları' bulmaya çalıştığı siber güvenlik yarışması."
+        },
+        {
+          "term": "OSINT",
+          "def": "Açık kaynak istihbaratı: herkese açık kaynaklardan (web, sosyal medya, kayıtlar) bilgi toplama ve analiz etme."
+        },
+        {
+          "term": "Red team (kırmızı takım)",
+          "def": "Bir kurumun savunmasını sınamak için izinli olarak saldırgan rolüne giren güvenlik ekibi."
+        },
+        {
+          "term": "Dual-use (çift kullanımlı)",
+          "def": "Hem meşru (savunma, test) hem de kötü niyetli amaçlarla kullanılabilen araç veya teknoloji."
+        },
+        {
+          "term": "Attack chain (saldırı zinciri)",
+          "def": "Bir saldırganın hedefe ulaşmak için art arda kullandığı adımlar dizisi; örneğin keşif, açık bulma, erişim elde etme."
+        },
+        {
+          "term": "CVE",
+          "def": "Bilinen güvenlik açıklarına verilen standart kimlik numarası (ör. CVE-2024-1234); açıkların ortak dilde takibini sağlar."
+        },
+        {
+          "term": "Nmap",
+          "def": "Bir ağdaki cihazları, açık portları ve çalışan servisleri tespit etmek için kullanılan klasik açık kaynak tarama aracı."
+        },
+        {
+          "term": "Binary analizi",
+          "def": "Kaynak kodu olmayan derlenmiş programların nasıl çalıştığını inceleme; tersine mühendislik de denir."
+        },
+        {
+          "term": "LRU önbellek",
+          "def": "Dolduğunda en uzun süredir kullanılmayan öğeyi silen önbellek stratejisi (Least Recently Used)."
+        },
+        {
+          "term": "Headless tarayıcı",
+          "def": "Ekranda pencere açmadan, arka planda program tarafından kontrol edilen web tarayıcısı."
+        },
+        {
+          "term": "DOM",
+          "def": "Bir web sayfasının tarayıcıdaki ağaç yapısındaki temsili; programlar sayfayı bu yapı üzerinden okur ve değiştirir."
+        },
+        {
+          "term": "JWT",
+          "def": "Kullanıcı kimliğini ve yetkilerini taşıyan, imzalı kısa metin biçimindeki erişim belirteci (token)."
+        },
+        {
+          "term": "Audit log (denetim izi)",
+          "def": "Bir sistemde kimin ne zaman ne yaptığını sonradan incelenebilecek şekilde kaydeden değiştirilemez kayıt."
+        }
+      ]
+    },
+    {
+      "name": "HiveForensics-AI/knolo-core",
+      "url": "https://github.com/HiveForensics-AI/knolo-core",
+      "stars": "526",
+      "language": "JavaScript",
+      "sections": {
+        "serves": "Knolo, **yapay zekâ ajanlarının bilgiyi paketleyip birbirleriyle güvenilir şekilde paylaşmasını sağlayan açık kaynak bir çatı**. Temel fikir bir yazılım konteyneri gibi düşünülebilir: bir ajan bilgiyi **taşınabilir bir dosyaya (Knowledge Image)** paketliyor, başka bir ajan bu dosyayı yerel olarak bağlıyor (mount) ve dosyanın **özet değerine (digest)** bakarak içeriğin değişmediğini doğruluyor.\n\nÇözdüğü problem şu: bugün ajanlara bilgi vermek için genelde bir **vektör veritabanı** kurulur, belgeler parçalanır ve \"en benzer\" parçalar getirilir (RAG). Ama:\n\n- Hangi bilginin hangi sürümünden cevap verildiği belirsizdir\n- İki ajan aynı bilgiye baktığını kanıtlayamaz\n- \"Benzer metin bulmak\", \"bu iddia kanıtlarla destekleniyor mu?\" sorusunu cevaplamaz\n\nKnolo'nun cevabı: bilgiyi **değişmez, doğrulanabilir ve sürüm sabitlenmiş (digest-pinned)** paketler halinde dağıtmak; **vektör veritabanı gerektirmeden**.\n\nKnolo kendisi bir model çağırmıyor ya da ajan çalıştırmıyor; bunlar onu kullanan uygulamanın işi. Knolo yalnızca **bilgi katmanı**.",
+        "tech": "Knolo'nun kavramları bir veritabanı ile bir paket yöneticisinin kesişimine benziyor:\n\n- **Knowledge Image (V5):** Nesneler, olaylar, bir commit kaydı, politika ve çalışma zamanı bölümleri içeren kendi kendine yeten dosya. Kimliği `stateRoot` ile belirleniyor.\n- **Bütünlük:** **Deterministik kodlama** ve alan ayrımlı (domain-separated) **SHA-256** kökleri. Bozuk ofset, üst üste binen bölüm veya digest uyuşmazlığında doğrulama **fail-closed**: şüphe varsa reddediyor.\n- **Vektörsüz erişim:**\n  - Varsayılan arama **leksikal** (kelime tabanlı, V4)\n  - V5'te **EQL** ile deterministik, sınırlı sorgu planları\n  - **KAR** (Knolo Evidence Retrieval): Sıralı metin parçası döndürmüyor; bir **iddiayı** değerlendirmek için gereken **asgari kanıt kümesini** buluyor ve destek, karşıtlık, zaman geçerliliği ve otoriteye bakıyor. Sonuç `SATISFIED` veya `UNSATISFIED_EVIDENCE_REQUIREMENTS`; README özellikle bunun \"doğru/yanlış\" değil, \"kanıt gereksinimleri karşılandı/karşılanmadı\" anlamına geldiğini vurguluyor.\n  - **Cortex:** İzlenebilir (trace'li) sınırlı erişim\n- **Committed Evidence Graph (CEG):** Düzenlenebilir kaynak, KAR'ın değerlendirdiği bir **kanıt grafiğine** derleniyor.\n- **Çok dilli uygulama:** TypeScript (`@knolo/core`, referans), Rust (native kernel ve doğrulama), Python (salt okunur doğrulayıcı). Ed25519 imzalı **attestation** zarfları.\n- **Entegrasyonlar:** `@knolo/mcp` salt okunur stdio MCP sunucusu (Claude Code'a tek komutla eklenebiliyor), LangChain ve LlamaIndex adaptörleri, Gemini CLI eklentisi. Bir **Hub** üzerinden paket arama/yayınlama ve `knolo.lock.json` kilit dosyası: tam bir **npm benzeri bilgi paket yöneticisi**.",
+        "why": "Bugün yalnızca ~20 yıldız ve toplamda 526 yıldız; küçük ama dikkat çekici bir proje. 281 fork ise yıldıza oranla alışılmadık derecede yüksek; bu, aktif deneyen bir çekirdek kitle olduğunu gösteriyor.\n\n- **RAG'e karşı yeni bir yön:** Hafta boyunca BKN Foundry (ontoloji/iş bilgi ağı) ve Hindsight (ajan hafızası) gibi projeler \"ajana bilgiyi nasıl veririz?\" sorusunu farklı açılardan sordu. Knolo daha radikal bir cevap veriyor: **benzerlik yerine kanıt, veritabanı yerine doğrulanabilir paket**.\n- **Denetlenebilirlik ihtiyacı:** Hukuk, uyum (compliance), sözleşme ve politika alanlarında ajanın \"hangi belgenin hangi sürümüne dayanarak\" karar verdiğini kanıtlayabilmesi şart. README'deki sözleşme, politika ve operasyon **Domain Pack**'leri tam bu kitleye yönelik. Projenin adli bilişim (forensics) şirketinden çıkması da bu odağı açıklıyor.\n- **Çok ajanlı sistemler:** Ajanlar arası bilgi devri yaygınlaştıkça, \"senin gördüğün bilgiyle benimki aynı mı?\" sorusu kritikleşiyor. Digest pinning, yazılım tedarik zincirindeki konteyner imaj mantığını bilgiye taşıyor.",
+        "evolve": "- **Karmaşıklık:** V4, V5, KAR, CEG, Cortex, Reflex, KITE, Composition… Kavram sayısı çok fazla ve paket sürümleri arasında tutarsızlık var. Yeni başlayan biri için \"15 dakikada ilk paket\" tarzı sade bir rehber şart.\n- **Leksikal aramanın sınırı:** Vektör olmadan eşanlamlı ve farklı ifade edilmiş sorgular kaçabilir. Vektör aramayı **isteğe bağlı bir aday üretici** olarak ekleyip, son kararı yine doğrulanabilir KAR'a bırakan hibrit bir yaklaşım iki dünyanın en iyisini sunabilir.\n- **Türkçe ve dil desteği:** Leksikal arama dilin yapısına çok bağlı; Türkçe gibi eklemeli dillerde kök bulma (stemming) desteği olmadan isabet düşer.\n- **ERP/IFS dünyası için büyük fırsat:** Bir şirketin iş kuralları, onay politikaları, muhasebe prosedürleri ve PL/SQL paket dokümantasyonu sürüm sabitlenmiş Knowledge Image'lar olarak paketlenebilir. Böylece bir ERP destek ajanı \"bu cevabı 2026-Q4 satın alma politikasının şu maddesine dayanarak verdim\" diyebilir; denetçiler için de kanıt izi oluşur. Veritabanı şemalarını ve iş kurallarını paketleyen bir **ERP Domain Pack** çok değerli olur.\n- **Hub güvenliği:** Herkese açık bir bilgi paketi deposu, npm'deki tedarik zinciri saldırılarının bilgi versiyonuna açık; imzalama ve yayıncı doğrulamasının varsayılan hale gelmesi gerekir."
+      },
+      "glossary": [
+        {
+          "term": "Knowledge Image",
+          "def": "Knolo'da bilginin, meta verileri ve bütünlük kanıtlarıyla birlikte paketlendiği taşınabilir, kendi kendine yeten dosya."
+        },
+        {
+          "term": "Digest",
+          "def": "Bir dosyanın içeriğinden hesaplanan benzersiz parmak izi; içerikte tek bir bayt değişse bile tamamen farklı olur."
+        },
+        {
+          "term": "Digest pinning (özetle sabitleme)",
+          "def": "Bir kaynağa adıyla değil, içerik özetiyle referans verme; böylece tam olarak hangi sürümün kullanıldığı garanti edilir."
+        },
+        {
+          "term": "SHA-256",
+          "def": "Herhangi bir veriden 256 bitlik sabit uzunlukta özet üreten, pratikte geri çevrilemez ve çakışmaya dayanıklı şifreleme özeti (hash) fonksiyonu."
+        },
+        {
+          "term": "Vektör veritabanı",
+          "def": "Metinleri sayısal vektörlere çevirip anlamca birbirine en yakın olanları hızlıca bulmak için tasarlanmış veritabanı türü."
+        },
+        {
+          "term": "RAG (Retrieval-Augmented Generation)",
+          "def": "Dil modelinin cevap üretmeden önce dış bir kaynaktan ilgili belgeleri bulup bağlamına eklediği yöntem."
+        },
+        {
+          "term": "Leksikal arama",
+          "def": "Anlam benzerliği yerine kelimelerin birebir eşleşmesine dayanan klasik metin araması."
+        },
+        {
+          "term": "Deterministik",
+          "def": "Aynı girdiyle her çalıştırıldığında her zaman birebir aynı sonucu üreten işlem."
+        },
+        {
+          "term": "Fail-closed",
+          "def": "Bir hata veya şüphe durumunda işlemi reddederek güvenli tarafta kalan tasarım ilkesi."
+        },
+        {
+          "term": "Mount (bağlama)",
+          "def": "Bir veri paketini veya dosya sistemini, uygulamanın onu okuyabileceği şekilde erişilebilir hale getirme."
+        },
+        {
+          "term": "Kanıt grafiği (evidence graph)",
+          "def": "İddiaları ve onları destekleyen ya da çürüten kanıtları düğümler ve bağlantılar halinde gösteren veri yapısı."
+        },
+        {
+          "term": "Attestation",
+          "def": "Bir verinin kim tarafından ve hangi koşullarda üretildiğini dijital imzayla tasdik eden kayıt."
+        },
+        {
+          "term": "Ed25519",
+          "def": "Hızlı ve güvenli dijital imzalar üretmek için kullanılan modern bir açık anahtar imza algoritması."
+        },
+        {
+          "term": "Lock dosyası",
+          "def": "Bir projede kullanılan bağımlılıkların tam sürümlerini kaydeden dosya; herkesin aynı sürümle çalışmasını sağlar."
+        },
+        {
+          "term": "stdio",
+          "def": "Bir programın standart girdi/çıktı kanalları; MCP sunucuları istemcilerle genelde bu kanal üzerinden konuşur."
+        },
+        {
+          "term": "LangChain / LlamaIndex",
+          "def": "Dil modelleriyle uygulama geliştirmeyi kolaylaştıran, özellikle RAG ve ajan akışlarında yaygın kullanılan açık kaynak çatılar."
+        },
+        {
+          "term": "Stemming (kök bulma)",
+          "def": "Kelimeleri eklerinden arındırıp köküne indirgeyerek aramada farklı çekimlerin eşleşmesini sağlama tekniği."
+        }
+      ]
+    }
+  ]
+}
