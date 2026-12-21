@@ -1,0 +1,333 @@
+{
+  "date": "2026-12-21",
+  "projects": [
+    {
+      "name": "kalil0321/reverse-api-engineer",
+      "url": "https://github.com/kalil0321/reverse-api-engineer",
+      "stars": "6.5k",
+      "language": "Python",
+      "sections": {
+        "serves": "Reverse API Engineer (kısaca **RAE**), sloganıyla özetlersek **web sitelerini API'ye dönüştürüyor**. Bir site ve bir hedef veriyorsunuz — örneğin \"Apple'daki tüm iş ilanlarını getir\" — araç bir tarayıcıyla siteyi geziyor, sitenin arka planda kullandığı ağ isteklerini kaydediyor ve bu isteklerden **tipli, çalışır bir API istemcisi** üretiyor.\n\nÇözdüğü problem çok tanıdık: ihtiyacınız olan veri bir web sitesinde duruyor ama resmi bir API yok. Klasik çözüm ya kırılgan HTML kazıma (scraping) ya da tarayıcının geliştirici araçlarında saatlerce istek kovalamaktır. RAE bu \"tersine mühendislik\" işini otomatikleştiriyor.\n\nREADME'deki örnek iyi bir fikir veriyor: bir Airbnb araması, New York'taki 18 konaklamayı fiyat ve puanlarıyla döndüren bir **Python istemcisine** dönüşüyor. Çıktı tek dosya değil; `api_client.py`, kullanım örneği ve README birlikte geliyor. Python dışında JavaScript, TypeScript, Go, Java, C#, PHP, Ruby, C ve PowerShell dahil **10 dilde** kod üretebiliyor.",
+        "tech": "Mimari iki katmanlı: **yakalama (capture)** ve **kod üretme (codegen)**.\n\n**1. Yakalama katmanı**\n- **Manuel mod:** tarayıcıyı siz kullanıyorsunuz; yerel bir Playwright Chromium tüm trafiği bir **HAR** dosyasına yazıyor.\n- **Ajan modu:** tarayıcıyı bir yapay zekâ ajanı sürüyor. Üç sağlayıcı var: `chrome-mcp` (gerçek Chrome'unuzu kullanır, yani mevcut oturum ve çerezleriniz hazırdır), `auto` (Playwright MCP; HAR kaydeder) ve Vercel'in `agent-browser` CLI'ı.\n- **Engineer modu:** daha önce yakalanmış bir HAR'dan istemciyi yeniden üretir — tarayıcıyı tekrar açmaya gerek kalmaz.\n\n**2. Kod üretme katmanı**\n- Yakalanan trafik seçtiğiniz modele veriliyor; varsayılan arka uç **Claude**, alternatifler OpenCode, Codex, Cursor, Copilot ve Hermes.\n- Model, hangi isteklerin hedefe hizmet ettiğini ayıklayıp parametreleri, başlıkları ve yanıt şemasını çıkarıyor, ardından tipli istemciyi yazıyor.\n\n**Neden bu tercihler?**\n- **HAR** standart bir format olduğu için yakalama ile üretim birbirinden ayrılabiliyor; bu da \"bir kez yakala, farklı dillerde çok kez üret\" akışını mümkün kılıyor.\n- **MCP** üzerinden tarayıcı kontrolü, aracı tek bir ajana bağımlı olmaktan kurtarıyor.\n- `npx skills add` ile bir **agent skill** olarak da kurulabiliyor; yani Claude Code veya Codex içinden doğrudan çağrılabiliyor.\n- Betiklenebilir alt komutlar (`agent`, `engineer`, `run`) ve `--json` çıktısı + çıkış kodları sayesinde CI veya başka otomasyonlara bağlanması kolay.\n\nTeknik zemin: Python 3.11+, `uv`/`pip` ile kurulum, Node.js 20+ ve MIT lisansı.",
+        "why": "İlginin arkasında birkaç güçlü dalga var:\n\n- **Ajanlar artık veri istiyor.** Kodlama ve araştırma ajanlarının en çok takıldığı yer, API'si olmayan siteler. RAE bu boşluğu \"ajanın kendisi API yazsın\" yaklaşımıyla dolduruyor.\n- **Skill ekosistemi patlaması.** Son haftaların trendlerinde skill paketleri sürekli üst sıralarda; RAE hem bağımsız CLI hem de skill olarak gelerek bu dalgaya bindi.\n- **Somut, anında görülen değer.** \"Siteyi ver, istemciyi al\" demosu tek bakışta anlaşılıyor; bu da sosyal medyada hızlı yayılmayı kolaylaştırıyor.\n\n**Kime hitap ediyor?**\n- Veri entegrasyonu yapan backend geliştiriciler\n- Rakip/fiyat takibi yapan ürün ekipleri\n- Kendi iç araçlarına (eski bir ERP'nin web arayüzü gibi) programatik erişim isteyen kurumsal geliştiriciler — örneğin API'si kısıtlı eski kurumsal portallardan veri çekmek için ilginç bir kestirme.\n\nGünlük ~280 yıldızlık ivme, projenin Python trend listesinde üst sıralara çıkmasını sağladı.",
+        "evolve": "**Eksikler ve riskler**\n- **Hukuki ve etik gri alan:** Bir sitenin iç API'sini kullanmak çoğu zaman kullanım koşullarına aykırı olabilir. Araca robots/ToS uyarısı veren bir katman eklemek güven artırırdı.\n- **Kırılganlık:** İç API'ler habersiz değişir. Üretilen istemcinin düzenli olarak kendini test edip bozulunca **otomatik yeniden üretilmesi** (self-healing) büyük bir sıçrama olurdu.\n- **Bot korumaları:** Agresif bot tespiti olan sitelerde yakalama zorlaşıyor; `chrome-mcp` modunda HAR kaydedilmemesi de engineer modunu kullanılamaz kılıyor.\n\n**Fırsatlar**\n- **OpenAPI şeması üretimi:** Sadece istemci değil, bir OpenAPI/Swagger dokümanı üretmek; böylece Postman gibi araçlarla veya başka kod üreticilerle doğrudan entegrasyon.\n- **MCP sunucusu olarak dışa aktarma:** Üretilen istemciyi tek komutla bir MCP aracına çevirmek, \"site → ajan aracı\" döngüsünü kapatır.\n- **Kurumsal mod:** İç ağdaki eski uygulamalar (ör. web arayüzlü ERP modülleri) için kimlik doğrulama akışlarını güvenli şekilde yöneten, sırları kasada tutan bir sürüm."
+      },
+      "glossary": [
+        {
+          "term": "API",
+          "def": "Bir yazılımın başka yazılımlarla konuşmak için sunduğu kurallı kapı. Programlar bu kapı üzerinden veri ister veya işlem yaptırır."
+        },
+        {
+          "term": "API istemcisi (API client)",
+          "def": "Bir API'ye istek göndermeyi kolaylaştıran hazır kod. Adres, parametre ve başlık detaylarını sizin yerinize yönetir."
+        },
+        {
+          "term": "Tipli (typed)",
+          "def": "Verilerin türlerinin (sayı, metin, liste vb.) kodda açıkça tanımlandığı yapı. Hataların çalıştırmadan önce yakalanmasına yardım eder."
+        },
+        {
+          "term": "Tersine mühendislik (reverse engineering)",
+          "def": "Hazır bir sistemin nasıl çalıştığını dışarıdan gözlemleyerek çözmek. Burada sitenin gizli iç isteklerini keşfetmek anlamında."
+        },
+        {
+          "term": "Scraping (kazıma)",
+          "def": "Web sayfasının HTML'inden veriyi otomatik olarak söküp almak. Sayfa tasarımı değişince kolayca bozulur."
+        },
+        {
+          "term": "HAR dosyası",
+          "def": "Tarayıcının yaptığı tüm ağ isteklerini ve yanıtlarını kaydeden standart dosya formatı (HTTP Archive)."
+        },
+        {
+          "term": "Playwright",
+          "def": "Tarayıcıları kodla kontrol etmeye yarayan, Microsoft'un geliştirdiği otomasyon kütüphanesi."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Agent skill",
+          "def": "Bir yapay zekâ ajanına belirli bir işi nasıl yapacağını öğreten talimat ve araç paketi. Ajan ihtiyaç duyunca bu paketi yükler."
+        },
+        {
+          "term": "Codegen (kod üretimi)",
+          "def": "Bir girdiden (şema, trafik kaydı vb.) otomatik olarak kaynak kod oluşturma işlemi."
+        },
+        {
+          "term": "CLI",
+          "def": "Komut satırı arayüzü; programı pencere yerine terminale komut yazarak kullanma yolu."
+        },
+        {
+          "term": "CI (Sürekli Entegrasyon)",
+          "def": "Kod her değiştiğinde testlerin ve kontrollerin otomatik çalıştırıldığı süreç."
+        },
+        {
+          "term": "OpenAPI",
+          "def": "Bir API'nin uç noktalarını, parametrelerini ve yanıtlarını makinenin okuyabileceği şekilde tarif eden standart belge formatı."
+        },
+        {
+          "term": "Çerez (cookie)",
+          "def": "Sitenin tarayıcıda sakladığı küçük veri; oturumun açık kalması gibi bilgileri tutar."
+        },
+        {
+          "term": "Bot tespiti",
+          "def": "Sitelerin, isteklerin insan yerine otomatik programlardan gelip gelmediğini anlamak için kullandığı teknikler."
+        }
+      ]
+    },
+    {
+      "name": "openhackai/OpenHack",
+      "url": "https://github.com/openhackai/OpenHack",
+      "stars": "3.2k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "OpenHack, kendini \"**1 numaralı açık kaynak pentest harness**\" olarak tanımlayan, **yerelde çalışan bir yapay zekâ güvenlik tarayıcısı**. İki ana işi var:\n\n- **Kaynak kod taraması:** Kod tabanınızın haritasını çıkarıyor, odaklı incelemeler dağıtıyor, aday bulguları ayrı bir ajana sorgulatıyor ve kanıtları değerlendiriyor. Onaylanan her bulgu için size çalıştırmanız için bir **PoC** (kavram kanıtı) yazıyor.\n- **Pentest:** Test etme yetkiniz olan çalışan bir web uygulamasını **dışarıdan**, bir Docker sanal alanı içinden test ediyor. Her bulgu bağımsız bir ajan tarafından yeniden üretiliyor ve PoC yazılıp çalıştırılıyor.\n\nÇözdüğü problem: profesyonel güvenlik testi pahalı ve seyrek yapılıyor; statik analiz araçları ise çok fazla yanlış alarm üretiyor. OpenHack, ajanların \"bulan – sorgulayan – doğrulayan\" zinciriyle **gürültüyü azaltıp kanıtlı bulgular** sunmayı hedefliyor. Hesap gerekmiyor; geçmiş, bulgular ve ayarlar yerel bir çalışma alanında (`~/.openhack`) duruyor.",
+        "tech": "**Çalışma zamanı ve arayüz**\n- **Bun + TypeScript + Vite**: Panel (dashboard) ve CLI aynı kod tabanından çıkıyor; Bun'ın tek dosyalık çalıştırılabilir paketleme özelliği sayesinde kullanıcıya bağımlılıksız tek bir `openhack` ikilisi veriliyor.\n- Panel varsayılan olarak yalnızca `127.0.0.1:6969` üzerinde dinliyor — yani dış ağa açık değil.\n\n**Pentest motoru**\n- Ayrı bir **Python** motoru, kendi konteynerinde çalışıyor. İçinde tarayıcı, curl, Python, **ffuf** ve **sqlmap** gibi klasik araçlar var.\n- Konteynerin tek çıkışı, trafiği yalnızca **kapsam içindeki (in-scope) hostlara** izin veren bir egress proxy. Bu, \"ajan yanlışlıkla başka sisteme saldırmasın\" güvencesi.\n- Her istekte `X-OpenHack-Engagement` başlığı gönderiliyor; hedef sistem sahibi trafiği tanıyıp gerekirse engelleyebiliyor.\n\n**Çok ajanlı mimari**\n- İnceleme ajanları → itiraz eden (challenger) ajan → hakem (judge) → doğrulama ajanı → PoC yazarı. Bu ayrım, tek bir modelin kendi hatasını onaylamasını engellemek için.\n- Asistan, tarama başlatma/silme gibi eylemleri **onay kartlarıyla** öneriyor; kullanıcı onaylamadan hiçbir şey çalışmıyor.\n\n**Model esnekliği**\n- OpenAI, Anthropic, OpenRouter, Groq, DeepSeek gibi sağlayıcılar; Ollama/vLLM gibi yerel uç noktalar; Claude Code ve Codex gibi abonelik CLI'ları.\n\n**Dağıtım ve lisans:** İmzalı ve SHA-256 doğrulamalı sürümler; CI'da altı hedef platform. Lisans **AGPL-3.0** (eski sürümler MIT).",
+        "why": "- **Güvenlik ajanları dalgası:** Son haftalarda Decepticon, hexstrike-ai gibi ofansif güvenlik ajanları trend listesini doldurdu. OpenHack bu dalganın \"sorumlu ve kurumsal kullanıma uygun\" ucunda konumlanıyor: yetki kaydı, kapsam sınırı, harcama limiti.\n- **Yanlış alarm yorgunluğu:** Geliştiriciler klasik SAST araçlarının yüzlerce şüpheli satırından bıktı. \"Sadece doğrulanmış bulguları göster\" filtresi doğrudan bu acıya dokunuyor.\n- **CI'a girebilmesi:** `--json` çıktısı ve çıkış kodları sayesinde PR'larda güvenlik kapısı (gate) olarak kullanılabiliyor.\n- **Yerel öncelikli:** Hesap yok, veri sizde; kod çalıştırılmıyor, sadece okunuyor. Kurumsal güvenlik ekipleri için bu önemli bir satış argümanı.\n\n**Kitle:** küçük ve orta ölçekli ekiplerin geliştiricileri, bug bounty avcıları, kendi uygulamasını yayına almadan önce test etmek isteyen girişimler. Günde 500+ yıldız, 3 bin civarındaki toplamına göre çok yüksek bir ivme.",
+        "evolve": "**Eksikler**\n- **Windows desteği yok** (imzalama bekleniyor) ve Alpine/musl desteklenmiyor.\n- Kaynak tarama **çevrimdışı değil**: kod parçaları uzak modele gidiyor. Hassas kod için tamamen yerel model kullanımını kolaylaştıran hazır profiller iyi olurdu.\n- Kaynak modunda PoC'ler çalıştırılmıyor; bulgu hâlâ \"yapay zekâ görüşü\" düzeyinde kalıyor.\n- API anahtarları yerel dosyada **düz metin** saklanıyor; işletim sistemi anahtar zinciri entegrasyonu eksik.\n\n**Fırsatlar**\n- **Otomatik düzeltme PR'ı:** Bulgunun yanına önerilen yamayı da koyup PR açmak, \"bul\"dan \"düzelt\"e geçiş demek.\n- **Veritabanı katmanı taraması:** SQL enjeksiyonu yalnızca uygulama kodunda değil, saklı yordamlarda (PL/SQL gibi) dinamik SQL'de de ortaya çıkar. Stored procedure analizi eklenirse ERP/kurumsal dünyada ciddi bir boşluğu doldurur.\n- **Uyumluluk raporları:** OWASP Top 10, ISO 27001 gibi çerçevelere eşlenmiş rapor şablonları, kurumsal satışı hızlandırır.\n- Ücretli \"Pro\" sürümle açık çekirdek arasındaki sınırın şeffaf tutulması, topluluk güveni için kritik olacak."
+      },
+      "glossary": [
+        {
+          "term": "Pentest (sızma testi)",
+          "def": "Bir sistemin güvenlik açıklarını, yetkili şekilde gerçek bir saldırganın yöntemleriyle deneyerek bulma çalışması."
+        },
+        {
+          "term": "Harness",
+          "def": "Bir yapay zekâ modelini araçlar, döngüler ve kurallarla saran, ona iş yaptıran çerçeve yazılım."
+        },
+        {
+          "term": "PoC (Proof of Concept)",
+          "def": "Bir açığın gerçekten var olduğunu gösteren küçük, çalıştırılabilir örnek kod veya istek."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamaları kendi bağımlılıklarıyla birlikte izole kutular (konteyner) içinde çalıştırmayı sağlayan araç."
+        },
+        {
+          "term": "Sandbox (sanal alan)",
+          "def": "Bir programın ana sisteme zarar veremeyeceği şekilde kısıtlanmış, yalıtılmış çalışma ortamı."
+        },
+        {
+          "term": "Egress proxy",
+          "def": "Bir ortamdan dışarıya çıkan tüm trafiğin geçmek zorunda olduğu ve kurallarla filtrelendiği ara sunucu."
+        },
+        {
+          "term": "Kapsam (scope)",
+          "def": "Bir güvenlik testinde hangi sistemlerin test edilmesine izin verildiğini belirleyen sınır."
+        },
+        {
+          "term": "Bun",
+          "def": "JavaScript/TypeScript çalıştırmak için hızlı, hepsi bir arada bir çalışma ortamı; Node.js'e alternatif."
+        },
+        {
+          "term": "Vite",
+          "def": "Web arayüzlerini hızlıca geliştirmek ve paketlemek için kullanılan modern derleme aracı."
+        },
+        {
+          "term": "ffuf",
+          "def": "Web sunucularında gizli dizin, dosya ve parametreleri hızlı denemelerle bulmaya yarayan güvenlik aracı."
+        },
+        {
+          "term": "sqlmap",
+          "def": "SQL enjeksiyonu açıklarını otomatik olarak tespit edip sömürmeye yarayan açık kaynak araç."
+        },
+        {
+          "term": "SQL enjeksiyonu",
+          "def": "Kullanıcı girdisinin veritabanı sorgusuna kontrolsüz eklenmesiyle saldırganın kendi SQL komutlarını çalıştırabilmesi açığı."
+        },
+        {
+          "term": "SAST",
+          "def": "Statik uygulama güvenlik testi; kodu çalıştırmadan, okuyarak güvenlik açığı arayan yöntem."
+        },
+        {
+          "term": "Yanlış alarm (false positive)",
+          "def": "Aracın açık olarak işaretlediği ama aslında sorun olmayan bulgu."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Yazılımı değiştirip ağ üzerinden hizmet olarak sunanların da kaynak kodu paylaşmasını zorunlu kılan açık kaynak lisansı."
+        },
+        {
+          "term": "Bug bounty",
+          "def": "Şirketlerin, sistemlerinde açık bulan güvenlik araştırmacılarına ödül verdiği programlar."
+        },
+        {
+          "term": "Saklı yordam (stored procedure)",
+          "def": "Veritabanının içinde saklanan ve çağrıldığında çalışan hazır kod bloğu; PL/SQL bunun Oracle'daki dilidir."
+        },
+        {
+          "term": "OWASP Top 10",
+          "def": "Web uygulamalarındaki en kritik 10 güvenlik riskini listeleyen, sektörde referans kabul edilen rehber."
+        }
+      ]
+    },
+    {
+      "name": "Anil-matcha/open-skydive",
+      "url": "https://github.com/Anil-matcha/open-skydive",
+      "stars": "4.5k",
+      "language": "Python",
+      "sections": {
+        "serves": "Open Skydive'ın sloganı her şeyi anlatıyor: **\"Ne istediğini söyle, Mac'in yapsın.\"** Ekranınızı izleyen, sesli veya yazılı isteğinizi alan ve **fareyle klavyeyi sizin yerinize kullanarak** işi bitiren açık kaynak bir **ses + ekran ajanı**.\n\nUygulama açmak, arama yapmak, kaydırmak, tıklamak, form doldurmak gibi günlük bilgisayar işlerini konuşarak yaptırabiliyorsunuz. Dört çalışma modu var:\n\n- **Dry-run:** Ne yapacağını gösterir, hiçbir şeye dokunmaz\n- **Background:** İmlecinizi oynatmadan başka bir uygulamada çalışır\n- **Drive:** Gerçek fare ve klavyeyi kullanır\n- **Guide:** Hiçbir şey yapmaz; sadece anlatır ve neye tıklamanız gerektiğini gösterir\n\nAyrıca bir **MCP sunucusu** açtığı için başka ajanlar da onun tıklama/yazma yeteneklerini kullanabiliyor. Yani hem son kullanıcı için bir asistan, hem de diğer ajanlar için bir \"bilgisayarı kullanma eli\".",
+        "tech": "**Döngü nasıl çalışıyor?**\n1. Ekranın küçültülmüş ve yalnızca **değişince gönderilen** görüntüleri ile isteğiniz bir planlayıcı modele gidiyor.\n2. Model her satıra bir komut yazıyor (`click`, `type`, `scroll`, `open`, `done`…); her satır tamamlanır tamamlanmaz çalıştırılıyor — yani yanıtın tamamını beklemek gerekmiyor (akış/streaming).\n3. Her komut önce bir **güvenlik kapısından** geçiyor, sonra yerel makinede uygulanıyor.\n4. Yeni ekran görüntüsü alınıp döngü \"bitti\" denene kadar sürüyor.\n\n\"Aşağı kaydır\" gibi basit istekler modele hiç gitmeden yerel olarak çözülüyor — maliyet ve gecikme tasarrufu.\n\n**Bileşenler**\n- **Python \"beyin\"**: planlayıcı döngü, sağlayıcılar, güvenlik kapısı, ses ve MCP sunucusu.\n- **macOS uygulaması**: SwiftUI ile yerel arayüz.\n- **Windows/Linux istemcileri**: Rust.\n- Aralarında ayrı tanımlanmış bir **tel protokolü** (wire protocol) — beyin ile platform istemcileri bağımsız gelişebiliyor.\n\n**Ses:** Control+Space'e basılı tutup konuşuyorsunuz. Konuşmadan metne çeviri bulutta ya da cihaz üzerinde (Parakeet, Canary, Whisper) yapılabiliyor; yerel modeller SHA-256 ile doğrulanıyor.\n\n**Modeller:** ChatGPT/Claude abonelikleri (Codex ve Claude Code CLI üzerinden, araçları kapalı şekilde), API anahtarları (OpenAI, Anthropic, Gemini, DeepSeek…) veya Ollama/LM Studio gibi tamamen yerel modeller.\n\n**Güvenlik:** Geri alınması zor eylemler (gönderme, silme, ödeme, şifre girme) onay istiyor; Esc'ye iki kez basmak her şeyi durduruyor; fareyi oynatmak ajanı duraklatıyor. Parola alanları asla okunmuyor.",
+        "why": "- **\"Computer use\" demokratikleşiyor:** Büyük laboratuvarların bilgisayar kullanan ajanları kapalı ürünler olarak geliyor; Open Skydive aynı deneyimi **açık kaynak ve model bağımsız** sunuyor.\n- **Mevcut aboneliği kullanma:** Ayrı API faturası açmadan ChatGPT veya Claude aboneliğiyle çalışabilmesi, bireysel kullanıcı için giriş eşiğini çok düşürüyor.\n- **Gizlilik:** Telemetri yok, loglar yerel; yerel modelle tamamen cihaz üzerinde çalışabiliyor.\n- **Erişilebilirlik:** Sesle bilgisayar kullanmak, motor engelli kullanıcılar için de anlamlı bir yardımcı.\n\n**Kitle:** üretkenliğini artırmak isteyen Mac kullanıcıları, tekrar eden masaüstü işlerini otomatikleştirmek isteyenler ve kendi ajanına \"ekranı kullanma\" yeteneği eklemek isteyen geliştiriciler. Ses arayüzü + MCP birleşimi, projenin hem son kullanıcı hem geliştirici tarafında aynı anda ilgi görmesini sağladı.",
+        "evolve": "**Eksikler**\n- macOS uygulaması henüz **notarize edilmemiş**; ilk açılışta güvenlik ayarlarından elle izin vermek gerekiyor — sıradan kullanıcı için ciddi bir engel.\n- Windows ve Linux istemcileri daha olgunlaşmamış; etkileşimli onay sadece macOS'ta var.\n- Bulut modellerle ekran görüntüleri sağlayıcıya gidiyor; hassas verilerle çalışan kurumsal kullanıcılar için yerel model zorunluluğu getiren bir \"kurumsal mod\" eksik.\n\n**Fırsatlar**\n- **Makro kaydı:** Başarılı bir görevi kaydedip tekrar oynatılabilir bir iş akışına çevirmek; böylece her seferinde modele gitmeden tekrarlanabilir.\n- **Erişilebilirlik ağacı (accessibility tree) kullanımı:** Sadece piksel yerine arayüz öğelerinin yapısal bilgisini kullanmak, tıklama doğruluğunu artırır ve maliyeti düşürür.\n- **Kurumsal masaüstü uygulamaları:** API'si zayıf eski ERP istemcilerinde (ör. masaüstü form ekranları) veri girişi gibi tekrar eden işleri sesle yaptırmak, RPA araçlarına hafif ve ucuz bir alternatif olabilir."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Bir hedefe ulaşmak için kendi başına adım planlayan ve araçları kullanarak bu adımları uygulayan yapay zekâ programı."
+        },
+        {
+          "term": "Computer use",
+          "def": "Yapay zekânın ekranı görerek fare ve klavyeyi kullanıp bilgisayarı bir insan gibi kontrol etmesi."
+        },
+        {
+          "term": "Planlayıcı model (planner)",
+          "def": "Ekrana ve isteğe bakıp sıradaki eylemleri belirleyen yapay zekâ modeli."
+        },
+        {
+          "term": "Dry-run",
+          "def": "Bir işlemin gerçekten uygulanmadan, ne yapılacağının sadece gösterildiği deneme modu."
+        },
+        {
+          "term": "MCP sunucusu",
+          "def": "Yeteneklerini Model Context Protocol üzerinden başka yapay zekâ ajanlarının kullanımına açan program."
+        },
+        {
+          "term": "Speech-to-text (STT)",
+          "def": "Konuşmayı yazıya dönüştüren teknoloji."
+        },
+        {
+          "term": "Whisper",
+          "def": "OpenAI'ın açık kaynak olarak yayımladığı, çok dilli konuşma tanıma modeli."
+        },
+        {
+          "term": "SwiftUI",
+          "def": "Apple'ın macOS ve iOS uygulama arayüzleri oluşturmak için sunduğu modern çerçeve."
+        },
+        {
+          "term": "Rust",
+          "def": "Hızlı ve bellek güvenliği yüksek, sistem yazılımlarında sık kullanılan programlama dili."
+        },
+        {
+          "term": "Tel protokolü (wire protocol)",
+          "def": "İki programın birbirine mesaj gönderirken uyduğu veri formatı ve kurallar bütünü."
+        },
+        {
+          "term": "Streaming (akış)",
+          "def": "Yanıtın tamamı hazır olmadan parça parça gönderilip işlenmesi."
+        },
+        {
+          "term": "Telemetri",
+          "def": "Uygulamanın kullanım verilerini geliştiricisine otomatik olarak göndermesi."
+        },
+        {
+          "term": "Notarize",
+          "def": "Apple'ın, bir macOS uygulamasını kötü amaçlı yazılım açısından tarayıp onayladığı süreç; onaysız uygulamalar uyarıyla açılır."
+        },
+        {
+          "term": "Ollama",
+          "def": "Büyük dil modellerini kendi bilgisayarınızda kolayca indirip çalıştırmanızı sağlayan araç."
+        },
+        {
+          "term": "SHA-256",
+          "def": "Bir dosyanın parmak izini çıkaran algoritma; dosyanın değiştirilip değiştirilmediğini doğrulamaya yarar."
+        },
+        {
+          "term": "Erişilebilirlik ağacı (accessibility tree)",
+          "def": "İşletim sisteminin ekran okuyucular için tuttuğu, arayüzdeki düğme, metin gibi öğelerin yapısal listesi."
+        },
+        {
+          "term": "RPA",
+          "def": "Robotik süreç otomasyonu; insanların ekranda yaptığı tekrarlı işleri yazılım robotlarına yaptırma yaklaşımı."
+        }
+      ]
+    },
+    {
+      "name": "google/GNM",
+      "url": "https://github.com/google/GNM",
+      "stars": "4.7k",
+      "language": "Python",
+      "sections": {
+        "serves": "GNM (**Generative aNthropometric Model**), Google'ın yayımladığı **parametrik 3B insan modelleri ve algı (perception) yığınından oluşan açık bir ekosistem**. İlk sürüm insan **kafası ve yüzüne** odaklanıyor.\n\nBasitçe: bir avuç sayıyla (parametreyle) gerçekçi bir 3B insan kafası tarif edebiliyorsunuz — kimin yüzü olduğu (kimlik), hangi ifadeyi yaptığı (gülümseme, kaş kaldırma) ve başın duruşu birbirinden **bağımsız** kontrol ediliyor. Gözler, dişler ve dil gibi iç anatomi bile modelin parçası.\n\nİki paket var:\n\n- **GNM Head:** İstatistiksel 3B kafa modeli\n- **GNM Prediction:** Sıradan bir fotoğraftan veya tek kameralı videodan bu modele uyan, ifadeli 3B kafa ağları (mesh) çıkaran çıkarım ve uydurma (fitting) paketi\n\nÇözdüğü problem: avatar, sanal gerçeklik, video efektleri ve yüz analizi gibi alanlarda kullanılan mevcut açık 3B yüz modelleri ya eski, ya düşük ayrıntılı ya da ticari kullanıma kapalı. GNM **Apache 2.0** lisansıyla ticari kullanıma da açık geliyor.",
+        "tech": "**3D Morphable Model (3DMM) yaklaşımı**\n- Binlerce gerçek yüz taramasından istatistiksel olarak öğrenilmiş bir \"ortalama kafa\" ve bu ortalamadan sapmaları tarif eden eksenler var. Her parametre bu eksenlerden birinde ne kadar ilerleneceğini söylüyor.\n- **Ayrıştırılmış (disentangled)** tasarım sayesinde ifadeyi değiştirmek kimliği bozmuyor — animasyon ve yüz transferi için kritik.\n- **Anlamsal parametre örnekleme:** \"yaşlı\", \"geniş çeneli\" gibi anlamlı yönlerde rastgele ama tutarlı yüzler üretilebiliyor.\n\n**Çoklu arka uç**\n- Aynı model **NumPy, JAX, PyTorch ve TensorFlow** ile kullanılabiliyor. Bu, araştırmacının hangi derin öğrenme çerçevesinde çalıştığından bağımsız olarak modeli doğrudan eğitim döngüsüne bağlayabilmesi demek. Hepsinin **türevlenebilir** olması, modelin fotoğrafa gradyanla uydurulabilmesini sağlıyor.\n\n**Render ve görselleştirme**\n- **Mitsuba** fiziksel tabanlı render motoru, **Dr.Jit** üzerinde çalışıyor; varsayılan CPU (LLVM) arka ucu, isteğe bağlı NVIDIA CUDA.\n- OpenXR avatar görselleştirmesi, stüdyo ve mesh görüntüleyiciler örnek olarak geliyor.\n\n**Altyapı:** Python 3.12+, checkpoint'ler isteğe bağlı olarak Kaggle üzerinden; CI Linux, macOS ve Windows'ta çalışıyor. Ayrıntılar arXiv'deki teknik raporda.",
+        "why": "- **Google imzası + açık lisans:** Yüz modelleri alanında araştırmacılar uzun süredir lisans kısıtlamalarından şikâyetçiydi. Ticari kullanıma açık, Google kalitesinde bir model doğal olarak büyük ilgi çekti; günde 1.200+ yıldızla günün açık ara bir numarası.\n- **Avatar ve XR ekonomisi:** Video konferans avatarları, oyunlar, sanal deneme kabinleri ve dijital insanlar hep bu tür bir temel modele ihtiyaç duyuyor.\n- **Üretken yapay zekâ ile kesişim:** Video üretim modellerinde yüzü kontrol edilebilir kılmak için 3B kafa modelleri \"iskelet\" olarak kullanılıyor; GNM bu işe hazır bir altyapı.\n- **Yol haritası:** Sadece kafayla sınırlı kalmayıp tüm vücuda genişleyecek bir ekosistem vaadi, ilk günden topluluk oluşturuyor.\n\n**Kitle:** bilgisayarla görme ve grafik araştırmacıları, oyun/XR geliştiricileri, avatar ve video efekti üreten girişimler. İlgi alanlarımızın biraz dışında olsa da günün en güçlü trendi olduğu için listede.",
+        "evolve": "**Eksikler**\n- README'de **eğitim verisi** hakkında bilgi yok; çeşitlilik (yaş, etnik köken, cinsiyet) temsili ve olası önyargılar teknik rapora bırakılmış. Bu, adil kullanım açısından şeffaflaştırılmalı.\n- Kurulum kaynak koddan; LLVM ve render bağımlılıkları özellikle macOS/Windows'ta zahmetli. Hazır `pip` paketi ve web tabanlı bir demo girişi kolaylaştırır.\n- Şimdilik sadece kafa; saç, beden ve eller yol haritasında.\n\n**Fırsatlar ve riskler**\n- **Gerçek zamanlı mobil çıkarım:** Telefonda canlı yüz takibi için hafifletilmiş bir model, AR filtreleri ve video görüşme avatarları için büyük pazar açar.\n- **Ajan/araç entegrasyonu:** Bir MCP aracıyla \"bu fotoğraftan avatar üret\" gibi işlemleri yapay zekâ ajanlarına açmak.\n- **Kötüye kullanım:** Yüz modelleri deepfake üretimini kolaylaştırabilir; filigran veya kaynak doğrulama (provenance) araçlarıyla birlikte gelmesi sorumlu bir adım olur."
+      },
+      "glossary": [
+        {
+          "term": "Parametrik model",
+          "def": "Az sayıda ayarlanabilir sayıyla (parametreyle) karmaşık bir şekli tarif edebilen matematiksel model."
+        },
+        {
+          "term": "3DMM (3D Morphable Model)",
+          "def": "Çok sayıda gerçek taramadan öğrenilen, parametreleri değiştirerek farklı yüz ve ifadeler üretilebilen istatistiksel 3B model."
+        },
+        {
+          "term": "Mesh (ağ)",
+          "def": "3B bir nesnenin yüzeyini noktalar ve bu noktaları birleştiren üçgenlerle tarif eden yapı."
+        },
+        {
+          "term": "Algı yığını (perception stack)",
+          "def": "Görüntü veya videodan anlamlı bilgi (ör. 3B şekil, poz) çıkaran yazılım katmanları bütünü."
+        },
+        {
+          "term": "Ayrıştırılmış (disentangled) temsil",
+          "def": "Kimlik, ifade, poz gibi özelliklerin birbirini etkilemeden ayrı ayrı kontrol edilebildiği model yapısı."
+        },
+        {
+          "term": "Monoküler video",
+          "def": "Tek bir kamerayla çekilmiş, derinlik bilgisi doğrudan içermeyen video."
+        },
+        {
+          "term": "Fitting (uydurma)",
+          "def": "Bir modelin parametrelerini, verilen bir görüntüye en iyi uyacak şekilde ayarlama işlemi."
+        },
+        {
+          "term": "Türevlenebilir (differentiable)",
+          "def": "Çıktının girdilere göre nasıl değiştiğinin hesaplanabildiği yapı; modellerin gradyanla optimize edilmesini sağlar."
+        },
+        {
+          "term": "JAX",
+          "def": "Google'ın yüksek performanslı sayısal hesaplama ve makine öğrenmesi için geliştirdiği Python kütüphanesi."
+        },
+        {
+          "term": "PyTorch",
+          "def": "Meta kökenli, araştırmada en yaygın kullanılan derin öğrenme çerçevesi."
+        },
+        {
+          "term": "TensorFlow",
+          "def": "Google'ın geliştirdiği, üretim ortamlarında yaygın derin öğrenme çerçevesi."
+        },
+        {
+          "term": "Render",
+          "def": "3B bir sahneden bilgisayarın 2B görüntü üretmesi işlemi."
+        },
+        {
+          "term": "Mitsuba",
+          "def": "Işığın fiziksel davranışını taklit ederek gerçekçi görüntüler üreten, araştırma odaklı açık kaynak render motoru."
+        },
+        {
+          "term": "CUDA",
+          "def": "NVIDIA ekran kartlarında genel amaçlı hesaplama yapmayı sağlayan platform."
+        },
+        {
+          "term": "OpenXR",
+          "def": "Sanal ve artırılmış gerçeklik cihazları için ortak bir programlama standardı."
+        },
+        {
+          "term": "Checkpoint",
+          "def": "Eğitilmiş bir modelin ağırlıklarının kaydedildiği dosya; modeli yeniden eğitmeden kullanmayı sağlar."
+        },
+        {
+          "term": "Deepfake",
+          "def": "Yapay zekâyla üretilmiş, gerçek bir kişiyi yapmadığı şeyleri yapıyor gibi gösteren sahte görüntü veya video."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanım dahil serbest kullanıma izin veren, patent koruması da içeren açık kaynak lisansı."
+        }
+      ]
+    }
+  ]
+}
