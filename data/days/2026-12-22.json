@@ -1,0 +1,365 @@
+{
+  "date": "2026-12-22",
+  "projects": [
+    {
+      "name": "NVIDIA/NOCA",
+      "url": "https://github.com/NVIDIA/NOCA",
+      "stars": "6.7k",
+      "language": "Python",
+      "sections": {
+        "serves": "NOCA (**NVIDIA Open Computer Agent**), yapay zekâ ajanlarının bir bilgisayarı insan gibi — ekranı görerek, tıklayarak, terminale yazarak — kullanmasını **güvenli ve ölçülebilir biçimde** incelemek için hazırlanmış deneysel bir araç takımı. Masaüstü uygulamalarını, tarayıcıyı ve terminali aynı çatı altında topluyor.\n\nÇözdüğü problem şu: bir ajana gerçek bilgisayarınızın kontrolünü vermek risklidir. Yanlış dosyayı silebilir, okuduğu bir sayfadaki kötü niyetli metne kanabilir veya parolalarınıza ulaşabilir. NOCA iki ayrı duvar örüyor:\n\n- **Ajan bir sanal alanda** çalışıyor.\n- **Kullandığı bilgisayar ayrı bir makinede** duruyor.\n\nGörev boyunca verilen araç onayları, yapılan hareketler ve sonuçlar kaydediliyor. Böylece araştırmacı \"ajan ne yaptı, nerede takıldı?\" sorusunu sonradan adım adım inceleyebiliyor.",
+        "tech": "**Akış:** Operatör → CLI → sanal alan → hedef makine.\n\n- **CLI (Go):** Hedef sanal makineyi ve sanal alanı kurar, model isteklerini yönlendirir, görevleri başlatıp izler.\n- **Ajan (Python, Pydantic AI):** Planlama, araç çalıştırma ve sonuç değerlendirme burada döner.\n- **Makine servisleri:** Hedef makinede ekran, tarayıcı ve terminal kontrolünü HTTPS üzerinden sunar.\n\n**Üç rollü ajan yapısı**\n- **Planner** sıradaki adımı önerir.\n- **Executor'lar** adımı ekran, tarayıcı veya terminal araçlarıyla uygular.\n- **Assessor** sonucu görev gereksinimleriyle karşılaştırır.\n\nPlanlama ve yürütme için farklı modeller seçilebiliyor. Bu, örneğin pahalı bir modeli plana, daha ucuz olanı uygulamaya ayırmayı mümkün kılıyor.\n\n**Güvenlik kararları**\n- Ajan, dosya ve ağ erişimini kısıtlayan **NVIDIA OpenShell** içinde çalışıyor.\n- Model sağlayıcısının anahtarları sanal alana hiç girmiyor; CLI'daki yönlendirici araya giriyor. Ajan kandırılsa bile anahtarı doğrudan sızdıramaz.\n- Hedef makine **Multipass** ile kurulabiliyor ya da **SSH** ile kendi makineniz bağlanabiliyor.\n\nProjeyle model ağırlığı gelmiyor; OpenAI uyumlu herhangi bir uç nokta kullanılabiliyor. Ek araçlar **MCP** sunucularından eklenebiliyor. NVIDIA'nın yazdığı kod Apache 2.0 lisanslı.",
+        "why": "Bugün Python listesinde **3.282 yıldızla** incelediğimiz listelerin en hızlı yükseleni; toplam yıldızının yaklaşık yarısını tek günde toplamış.\n\n**Muhtemel sebepler**\n- **Bilgisayar kullanan ajanlar** artık demo olmaktan çıkıyor ve \"nasıl güvenle çalıştırırız?\" sorusu öne geçiyor.\n- **Somut sonuçlar:** Proje, OSWorld 1.0'da Claude Opus 5.5 ile **%88,1** tam başarı bildiriyor. Daha zor OSWorld 2.1'de ise tam başarı **%44,4**'e iniyor (kısmi puanla %83,0). Bunlar projenin kendi ölçümleri.\n- **Paralel deney:** README'de tek terminalden sekiz makine, sekiz sanal alan ve sekiz görev aynı anda yürütülüyor.\n\n**Kime hitap ediyor?**\n- Ajan güvenliği ve değerlendirmesi üzerine çalışan araştırmacılar\n- Farklı modelleri aynı görevde kıyaslamak isteyen ekipler\n- API'si olmayan masaüstü yazılımlarını otomatikleştirmeyi düşünen kurumsal geliştiriciler. Eski **ERP** istemcileri burada akla gelen ilk örnek, ancak proje bunu hazır bir çözüm olarak sunmuyor.",
+        "evolve": "**Eksikler**\n- Proje kendini açıkça **deneysel** diye tanımlıyor; üretim otomasyonu için erken.\n- Kayıtlı benchmark izlerinin veri setine erişim şu an kısıtlı, bu da sonuçları dışarıdan doğrulamayı zorlaştırıyor.\n- Sanal makine + sanal alan + model uç noktası üçlüsü, hızlı bir deneme için ağır bir kurulum.\n\n**Fırsatlar**\n- **Kayıttan betiğe:** Başarılı bir görevi tekrar çalıştırılabilir, modelsiz bir betiğe çevirmek maliyeti ciddi biçimde düşürebilir.\n- **Kurumsal onay akışı:** \"Kaydet\", \"sil\", \"onayla\" gibi kritik adımları rol bazlı insan onayına bağlamak, ERP benzeri sistemlerde kullanımın önünü açar.\n- **Maliyet raporu:** Başarı oranının yanında görev başına token ve süreyi göstermek, model seçimini kolaylaştırır.\n- **Saldırı senaryoları:** Ekrana gizlenmiş kötü niyetli talimatlara karşı hazır testler, güvenlik odağını güçlendirir."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Bir hedef verildiğinde adımlarını kendisi planlayıp araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "Sanal alan (sandbox)",
+          "def": "Bir programın dış dünyaya zarar veremeden çalıştığı kısıtlı ortam. Dosya ve ağ erişimi önceden belirlenen kurallarla sınırlanır."
+        },
+        {
+          "term": "Sanal makine (VM)",
+          "def": "Fiziksel bir bilgisayarın içinde yazılımla oluşturulan, kendi işletim sistemi olan ayrı bir bilgisayar."
+        },
+        {
+          "term": "CLI",
+          "def": "Komut satırı arayüzü; programı pencereler yerine terminale komut yazarak kullanma yolu."
+        },
+        {
+          "term": "Planner / Executor / Assessor",
+          "def": "İşi bölüşen üç ajan rolü: biri adımı planlar, biri uygular, biri de sonucun istenene uyup uymadığını denetler."
+        },
+        {
+          "term": "Pydantic AI",
+          "def": "Python'da, girdi ve çıktıların biçimini denetleyerek ajan yazmayı kolaylaştıran kütüphane."
+        },
+        {
+          "term": "OpenShell",
+          "def": "NVIDIA'nın, ajanları dosya ve ağ kısıtlarıyla çalıştırmaya yarayan sanal alan yazılımı."
+        },
+        {
+          "term": "Multipass",
+          "def": "Tek komutla Ubuntu sanal makinesi kurmayı sağlayan araç."
+        },
+        {
+          "term": "SSH",
+          "def": "Uzaktaki bir bilgisayara şifreli bağlantıyla erişip komut çalıştırma yöntemi."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Uç nokta (endpoint)",
+          "def": "Bir servisin istek kabul ettiği ağ adresi."
+        },
+        {
+          "term": "Model ağırlıkları",
+          "def": "Eğitilmiş bir modelin öğrendiği sayısal değerler; modeli kendi makinenizde çalıştırmak için bu dosyalar gerekir."
+        },
+        {
+          "term": "Benchmark",
+          "def": "Farklı sistemleri aynı görevlerle ölçüp karşılaştırmaya yarayan standart test."
+        },
+        {
+          "term": "OSWorld",
+          "def": "Ajanların gerçek masaüstü uygulamalarında görev tamamlama becerisini ölçen test seti."
+        },
+        {
+          "term": "Token",
+          "def": "Modellerin metni işlerken kullandığı küçük parça; kullanım ücreti çoğunlukla token sayısına göre hesaplanır."
+        },
+        {
+          "term": "ERP",
+          "def": "Şirketin finans, stok, üretim ve satın alma gibi süreçlerini tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "NVIDIA/garak",
+      "url": "https://github.com/NVIDIA/garak",
+      "stars": "12.1k",
+      "language": "Python",
+      "sections": {
+        "serves": "garak, büyük dil modelleri için bir **güvenlik açığı tarayıcısı**. Klasik ağ tarayıcıları sunucudaki açık kapıları nasıl arıyorsa, garak da bir modelin veya model kullanan uygulamanın **istenmeyen biçimde davranmaya zorlanıp zorlanamayacağını** araştırıyor.\n\nKontrol ettiği başlıca zayıflıklar:\n\n- **Prompt injection:** gizli talimatla modeli yönlendirme\n- **Jailbreak:** güvenlik kurallarını aşma\n- **Veri sızıntısı:** modelin söylememesi gerekeni söylemesi\n- **Halüsinasyon, yanlış bilgi ve zararlı içerik**\n\nÖnemli nokta: garak yalnızca çıplak modeli değil, **koruma katmanları ve araçlarıyla birlikte tüm uygulamayı** test edebiliyor. Yani şirketinizdeki destek botunu, gerçekte çalıştığı hâliyle sınayabilirsiniz.",
+        "tech": "garak **eklenti mimarisi** üzerine kurulu; her parça tek bir işi yapıyor:\n\n- **Generator:** Test edilecek hedefe bağlanır.\n- **Probe:** Hata ortaya çıkarmak için tasarlanmış istemleri gönderir. README 190'dan fazla probe'dan söz ediyor.\n- **Detector:** Yanıtta aranan hatanın olup olmadığını denetler.\n- **Buff:** İstemi göndermeden önce kodlayarak, başka sözcüklerle yazarak veya çevirerek değiştirir.\n- **Harness ve evaluator:** Parçaları birlikte çalıştırır ve sonucu puanlar.\n\n**Neden böyle ayrılmış?** Saldırıyı hedeften ayırmak, aynı testi hem yerel bir modelde hem bulut API'sinde çalıştırmayı sağlıyor. Yeni bir saldırı çıktığında da yalnızca yeni bir probe yazmak yetiyor.\n\n**Bağlanabildiği hedefler:** Hugging Face, Ollama, OpenAI, Anthropic, Azure OpenAI, AWS Bedrock, LangChain, LiteLLM ve doğrudan **REST / WebSocket** adresleri.\n\n**Kullanım** tek komut:\n\n`python3 -m garak --target_type openai --target_name gpt-5-nano --spec probes.encoding`\n\nSonuçlar satır satır işlenebilen **JSONL** raporuna yazılıyor; başarılı saldırılar ayrı bir kayıtta toplanıyor. Probe'lar **OWASP LLM Top 10**, CWE ve AB Yapay Zekâ Yasası gibi sınıflandırmalarla etiketli, dolayısıyla bulgular denetim diline çevrilebiliyor. Lisans Apache 2.0.",
+        "why": "Bugün **678 yıldız** aldı. Yeni bir proje değil; bugünkü sıçramanın tek bir sebebini doğrulayamadık, ama genel tablo ilgiyi açıklıyor:\n\n- **LLM'ler üretime girdi.** Müşteriye açık botlar ve araç kullanan ajanlar çoğaldıkça, \"sorunca düzgün cevap veriyor\" testi yetmiyor.\n- **Güvenlik haftası gibi:** Aynı günün trend listesinde OpenHack (pentest) ve Microsoft'un ajan yönetişim araçları da var.\n- **Düzenleme baskısı:** AB Yapay Zekâ Yasası etiketleri, uyum ekiplerine tanıdık bir çerçeve sunuyor.\n\n**Kime hitap ediyor?**\n- LLM tabanlı ürün çıkaran geliştiriciler\n- Yapay zekâ sistemlerini denetleyen güvenlik ekipleri\n- Model veya sürüm değiştirirken gerileme olup olmadığını görmek isteyenler\n- Kurumsal veriye bağlı sohbet asistanı kuran ekipler",
+        "evolve": "**Dikkat edilecekler**\n- **Temiz rapor güvenlik garantisi değildir.** Tarayıcı, bildiği saldırı türlerini dener.\n- **Otomatik tespit yanılabilir;** önemli bulgular insan gözüyle doğrulanmalı.\n- Çok sayıda probe, ücretli API'lerde **yüksek istek maliyeti** anlamına gelebilir. Dar bir `--spec` ile başlamak mantıklı.\n- Yalnızca test etme yetkiniz olan sistemlerde çalıştırılmalı.\n\n**Fırsatlar**\n- **CI paketi:** Her sürümde kısa bir probe seti çalıştırıp önceki sonuçla farkı gösteren hazır bir şablon.\n- **Türkçe saldırı setleri:** Koruma katmanları İngilizce dışında daha zayıf kalabiliyor; yerel dil probe'ları gerçek bir boşluğu doldurur.\n- **Araç kullanan ajan senaryoları:** Örneğin doğal dilden **SQL** üreten bir asistanın yetkisiz tabloya erişmeye ikna edilip edilemediğini ölçmek. Oracle veya ERP verisine bağlanan botlar için doğrudan işe yarar.\n- **Düzeltme önerileri:** Bulgunun yanında hangi koruma kuralının işe yarayacağını söylemek."
+      },
+      "glossary": [
+        {
+          "term": "LLM (Büyük Dil Modeli)",
+          "def": "Çok miktarda metinle eğitilmiş, yazı üretip soru yanıtlayabilen yapay zekâ modeli."
+        },
+        {
+          "term": "Güvenlik açığı tarayıcısı",
+          "def": "Bir sistemi bilinen zayıflıklara karşı otomatik olarak deneyen araç."
+        },
+        {
+          "term": "İstem (prompt)",
+          "def": "Modele verilen soru veya talimat metni."
+        },
+        {
+          "term": "Prompt injection",
+          "def": "Modelin okuduğu metnin içine gizli talimat yerleştirerek onu asıl görevinden saptırma saldırısı."
+        },
+        {
+          "term": "Jailbreak",
+          "def": "Modelin güvenlik kurallarını özel hazırlanmış istemlerle aşma girişimi."
+        },
+        {
+          "term": "Halüsinasyon",
+          "def": "Modelin gerçekte olmayan bir bilgiyi doğruymuş gibi üretmesi."
+        },
+        {
+          "term": "Probe",
+          "def": "garak'ta belirli bir zayıflığı ortaya çıkarmak için istem gönderen test eklentisi."
+        },
+        {
+          "term": "Detector",
+          "def": "Model yanıtında aranan hatanın bulunup bulunmadığını kontrol eden eklenti."
+        },
+        {
+          "term": "Generator",
+          "def": "garak'ın test edilecek modele veya uygulamaya bağlanmasını sağlayan eklenti."
+        },
+        {
+          "term": "Buff",
+          "def": "Test istemini göndermeden önce değiştiren eklenti; örneğin metni çevirir ya da kodlar."
+        },
+        {
+          "term": "Harness",
+          "def": "Test parçalarını doğru sırayla bir araya getirip çalıştıran düzenek."
+        },
+        {
+          "term": "Koruma katmanı (guardrail)",
+          "def": "Modelin girdisini veya çıktısını denetleyip istenmeyen içeriği engelleyen ek kurallar."
+        },
+        {
+          "term": "REST",
+          "def": "Web servisleriyle standart HTTP istekleri üzerinden konuşma tarzı."
+        },
+        {
+          "term": "WebSocket",
+          "def": "İstemci ile sunucu arasında sürekli açık kalan, iki yönlü bağlantı."
+        },
+        {
+          "term": "JSONL",
+          "def": "Her satırında ayrı bir JSON kaydı bulunan dosya biçimi; büyük kayıtları satır satır işlemeyi kolaylaştırır."
+        },
+        {
+          "term": "OWASP LLM Top 10",
+          "def": "Dil modeli uygulamalarında en önemli görülen on güvenlik riskinin listesi."
+        },
+        {
+          "term": "CWE",
+          "def": "Yazılım zayıflıklarını numaralarla sınıflandıran ortak katalog."
+        },
+        {
+          "term": "Pentest",
+          "def": "Bir sistemi izinli olarak saldırgan gözüyle sınama çalışması."
+        },
+        {
+          "term": "CI (Sürekli Entegrasyon)",
+          "def": "Kod her değiştiğinde testlerin otomatik çalıştırıldığı süreç."
+        }
+      ]
+    },
+    {
+      "name": "deepseek-ai/3FS",
+      "url": "https://github.com/deepseek-ai/3FS",
+      "stars": "11.8k",
+      "language": "C++",
+      "sections": {
+        "serves": "3FS (**Fire-Flyer File System**), DeepSeek'in yapay zekâ eğitimi ve çıkarımı için geliştirdiği **dağıtık dosya sistemi**. Yüzlerce sunucudaki SSD'leri birleştirip uygulamalara tek ve çok hızlı bir ortak disk gibi sunuyor.\n\nÇözdüğü problem: pahalı GPU'lar, veri diskten yavaş geldiğinde boş bekler. 3FS dört işe odaklanıyor:\n\n- **Veri hazırlama:** analiz hatlarının ürettiği büyük çıktıları saklamak\n- **Eğitim verisi okuma:** örneklere rastgele sırayla, önceden karıştırmaya gerek kalmadan erişmek\n- **Checkpoint:** eğitimin ara kayıtlarını paralel ve hızlı yazmak\n- **KVCache:** modelin daha önce yaptığı hesapları saklayıp yeniden kullanmak\n\nSon madde dil modeli servislerinde özellikle değerli: aynı uzun metni baştan işlemek yerine hazır sonuç diskten okunuyor. Bu yöntem, DRAM'e göre **daha ucuz ve daha büyük** bir önbellek sunuyor.",
+        "tech": "**Temel mimari kararlar**\n- **Ayrıştırılmış depolama:** Diskler ortak havuzda. Uygulama verinin hangi sunucuda durduğunu bilmek zorunda değil.\n- **RDMA ağı:** Veri aktarımında işlemci yükünü azaltarak SSD'lerin hızını ağ üzerinden kullanılabilir kılıyor.\n- **CRAQ ile güçlü tutarlılık:** Veri bir kopya zinciri boyunca yazılıyor, okumalar kopyalara dağıtılabiliyor. Uygulama eski veri görme ihtimaliyle uğraşmıyor.\n- **Durumsuz metadata servisleri:** Dosya adları ve dizin bilgisi **FoundationDB** gibi işlemsel bir anahtar-değer veritabanında tutuluyor. Zor kısım olan işlem güvenliği, kanıtlanmış bir veritabanına bırakılmış.\n\n**Erişim yolları:** Normal klasör gibi bağlamak için **FUSE**, daha yüksek performans için kullanıcı alanında çalışan **USRBIO**, ayrıca Python bağları. Ana bileşenler C++, web arayüzü ve bazı araçlar Rust.\n\n**`vnext` dalındaki yenilikler:** README, **erasure coding** ve depolama servisiyle doğrudan konuşan bir KVCache istemcisini anlatıyor.\n\n**Projenin bildirdiği üretim rakamları**\n- 240 düğümlü kümede okuma: ortalama **0,96 TiB/s**, tepe **4,67 TiB/s**\n- 300 düğümlü KVCache kurulumunda okuma: ortalama **6,3 TiB/s**, tepe **10,8 TiB/s**\n- KVCache isabet oranı: yaklaşık **%95,0 – %97,6**; medyan okuma gecikmesi **14,7 ms**\n\nBunlar bağımsız test değil, DeepSeek'in kendi ölçümleri. Lisans MIT.",
+        "why": "Bugün **396 yıldız** aldı. İlginin arkasında büyük olasılıkla README'de anlatılan `vnext` dalı ve yeni üretim rakamları var.\n\n- **Maliyetin sırrı merak ediliyor.** %95 üzeri önbellek isabeti, uzun sohbetlerin nasıl ucuza sunulabildiğine dair somut bir ipucu.\n- **Ajanlar bağlamı büyütüyor.** Uzun ve tekrar eden konuşmalar, KVCache'i kalıcı depolamada tutmayı daha anlamlı kılıyor.\n- **Gerçek üretim deneyimi:** Laboratuvar demosu değil, yüzlerce düğümde çalıştığı bildirilen bir sistem.\n\n**Kime hitap ediyor?**\n- GPU kümesi işleten altyapı ekipleri\n- Kendi dil modeli servisini kuranlar\n- Dağıtık sistemlere ve **veritabanı iç yapısına** meraklı mühendisler. Kopya zinciri, tutarlılık ve metadata işlemleri burada gerçek ölçekte incelenebiliyor.",
+        "evolve": "**Eksikler ve engeller**\n- **Donanım eşiği yüksek:** RDMA ağı ve çok sayıda hızlı SSD, küçük ekipler için gerçekçi değil.\n- **İşletmesi zor:** FoundationDB, izleme için ClickHouse ve birden fazla servis birlikte yönetilmeli.\n- **Derlemesi ağır:** Testlerle tam derleme yaklaşık 32 GiB bellek ve 60 GiB disk istiyor.\n\n**Fırsatlar**\n- **Küçük ölçekli profil:** Üç dört düğümde, standart ağla çalışan resmî bir başlangıç kurulumu kitleyi büyütür.\n- **Çıkarım motoru entegrasyonu:** KVCache istemcisinin vLLM veya SGLang gibi motorlarla belgelenmiş, kolay bir kurulumu.\n- **Kubernetes operatörü:** Kurulum, büyütme ve arızalı disk değişimini otomatikleştirmek.\n- **Bağımsız karşılaştırma:** Ceph veya Lustre gibi alternatiflerle aynı donanımda ölçüm, \"bize gerekli mi?\" sorusunu yanıtlar.\n\n**Pratik not:** Klasik bir ERP veya OLTP veritabanının diski olarak düşünülmemeli; tasarım hedefi yapay zekâ iş yükleri."
+      },
+      "glossary": [
+        {
+          "term": "Dağıtık dosya sistemi",
+          "def": "Dosyaları birçok sunucuya yayıp kullanıcıya tek bir disk gibi gösteren depolama sistemi."
+        },
+        {
+          "term": "Çıkarım (inference)",
+          "def": "Eğitilmiş modelin gerçek sorulara yanıt üretme aşaması."
+        },
+        {
+          "term": "GPU",
+          "def": "Çok sayıda işlemi aynı anda yapabilen, yapay zekâda yoğun kullanılan işlemci."
+        },
+        {
+          "term": "Checkpoint",
+          "def": "Uzun bir eğitimin ara kaydı; arıza olursa eğitim baştan değil bu noktadan sürer."
+        },
+        {
+          "term": "KVCache",
+          "def": "Dil modelinin metni işlerken yaptığı ara hesapların saklanması. Aynı metin tekrar gelince hesap yeniden yapılmaz."
+        },
+        {
+          "term": "DRAM",
+          "def": "Bilgisayarın hızlı ama pahalı ana belleği; elektrik kesilince içeriği silinir."
+        },
+        {
+          "term": "RDMA",
+          "def": "Bir bilgisayarın diğerinin belleğine, işlemciyi neredeyse hiç meşgul etmeden ağ üzerinden erişmesi."
+        },
+        {
+          "term": "CRAQ",
+          "def": "Verinin bir sunucu zinciri boyunca kopyalandığı, okumaların ise zincirdeki kopyalara dağıtılabildiği yöntem."
+        },
+        {
+          "term": "Güçlü tutarlılık",
+          "def": "Bir yazma tamamlandıktan sonra herkesin en güncel veriyi görmesinin garanti edilmesi."
+        },
+        {
+          "term": "Metadata",
+          "def": "Verinin kendisi değil, onu tarif eden bilgi; dosya adı, boyutu ve konumu gibi."
+        },
+        {
+          "term": "Durumsuz (stateless) servis",
+          "def": "Kendi üzerinde kalıcı bilgi tutmayan servis; çöktüğünde yerine kolayca yenisi konur."
+        },
+        {
+          "term": "FoundationDB",
+          "def": "Birden çok sunucuya yayılan ve güvenilir işlem desteği sunan anahtar-değer veritabanı."
+        },
+        {
+          "term": "Anahtar-değer veritabanı",
+          "def": "Her kaydın bir anahtarla saklanıp o anahtarla bulunduğu basit yapılı veritabanı."
+        },
+        {
+          "term": "FUSE",
+          "def": "Özel bir dosya sistemini, işletim sistemi çekirdeğini değiştirmeden normal klasör gibi bağlama yöntemi."
+        },
+        {
+          "term": "USRBIO",
+          "def": "3FS'in, okuma-yazma isteklerini kullanıcı alanındaki bir kuyrukla ileten yüksek performanslı arayüzü."
+        },
+        {
+          "term": "Erasure coding",
+          "def": "Veriyi parçalara bölüp ek kurtarma parçaları üreten yöntem. Tam kopya tutmaktan daha az yerle arızalara dayanır."
+        },
+        {
+          "term": "Düğüm (node)",
+          "def": "Bir kümeyi oluşturan sunuculardan her biri."
+        },
+        {
+          "term": "TiB/s",
+          "def": "Saniyede aktarılan tebibayt; 1 TiB yaklaşık 1,1 terabayttır."
+        },
+        {
+          "term": "Medyan gecikme",
+          "def": "İsteklerin yarısının daha hızlı, yarısının daha yavaş tamamlandığı orta bekleme süresi."
+        },
+        {
+          "term": "ClickHouse",
+          "def": "Büyük veri üzerinde hızlı analiz sorguları için tasarlanmış sütun tabanlı veritabanı."
+        },
+        {
+          "term": "Kubernetes operatörü",
+          "def": "Karmaşık bir uygulamanın kurulum ve bakım işlerini Kubernetes üzerinde otomatik yürüten yazılım."
+        },
+        {
+          "term": "OLTP",
+          "def": "Sipariş veya fatura kaydı gibi çok sayıda küçük ve hızlı işlemi yürüten veritabanı kullanım biçimi."
+        }
+      ]
+    },
+    {
+      "name": "anomalyco/rune",
+      "url": "https://github.com/anomalyco/rune",
+      "stars": "13.7k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Rune, Rust ile yazılmış, **GPU ile çizim yapan yerel bir arayüz çatısı**. Tek yaklaşımla masaüstü (macOS, Windows, Linux), mobil (iOS, Android) ve web için uygulama geliştirmeyi hedefliyor. Arkasında, daha önce incelediğimiz `opencode` aracını geliştiren **Anomaly** ekibi var.\n\nÇözdüğü problem tanıdık: çok platformlu masaüstü uygulaması denince akla **Electron** geliyor, ancak her uygulama yanında bir tarayıcı motoru taşıyor. Tamamen yerel yazmak ise her platform için ayrı iş demek. Rune kendi çizim motorunu getirerek ortada bir yol arıyor.\n\nAsıl farkı ise **ajanlarla çalışmaya uygun** olması. Uygulama ekransız çalıştırılabiliyor; bir kodlama ajanı arayüzün görüntüsünü alabiliyor, öğe ağacını okuyabiliyor ve tıklama gibi girdileri betikle gönderebiliyor. Yani ajan yazdığı ekranı **kendisi kontrol edebiliyor**.",
+        "tech": "**Kendi parçalarını getiriyor:** çizim motoru, metin sistemi, yerleşim motoru ve **yay (spring) tabanlı** animasyon. Bunların tek elden gelmesi, arayüzün platformlar arasında tutarlı görünmesini kolaylaştırıyor; bedeli ise ekibin çok daha fazla kodu kendisinin sürdürmesi.\n\n**Arayüz yazımı:** Rust içinde, zincirleme çağrılarla kuruluyor. `el()`, `text()` ve `col()` gibi parçalar birleştirilip stil, odak, hareket ve tıklama davranışı ekleniyor. Öğelere **rol** verilebilmesi, arayüzün yalnızca piksel değil anlam da taşımasını sağlıyor.\n\n**Komut satırı aracı**\n- `rune new`: yeni proje\n- `rune dev`: hot reload ile geliştirme\n- `rune bundle`: imzalı masaüstü paketi\n- `rune check` ve `rune doctor`: proje ve ortam denetimi\n\n**Ekransız (headless) mod** mimarinin en ilginç kararı: PNG çıktısı, öğe ağacı dökümü ve betikli girdi sayesinde aynı mekanizma hem ajanlara hem **otomatik arayüz testlerine** hizmet ediyor.\n\nHazır bileşenler `rune-kit` içinde. README'ye göre desteklenen kurulum yolu, `dev` dalındaki belirli bir sürüme (`rev`) sabitlemek. Lisans MIT.",
+        "why": "Bugün **221 yıldız** aldı ve toplamda 13,7 bine ulaştı.\n\n- **Tanınan ekip:** Anomaly'nin `opencode` ile kazandığı kitle yeni projelerini de izliyor. Depoda `themes/opencode` adlı bir tema da bulunuyor.\n- **Electron'dan kaçış arayışı:** Proje, Electron ve React'ten geçiş için ayrı rehberler sunuyor.\n- **Rust arayüz dalgası:** Bugünün Rust listesinde **GPUI** tabanlı Ardia tarayıcısı ve Glint dosya gezgini de var. Yerel ve hızlı arayüzlere ilgi tek projeyle sınırlı değil.\n- **Ajan döngüsü:** Kodlama ajanlarının zayıf noktası, ürettikleri ekranı görememeleri. Rune bunu çatının içine yerleştiriyor.\n\n**Kime hitap ediyor?**\n- Rust bilen masaüstü ve araç geliştiricileri\n- Ajanlara arayüz yazdıran ekipler\n- Electron uygulamasının kaynak tüketiminden rahatsız olanlar",
+        "evolve": "**Eksikler**\n- **Ön sürüm aşamasında;** API'ler değişebilir, kritik bir ürünü buna bağlamak için erken.\n- **Dışarıdan pull request kabul edilmiyor;** katkı issue açmakla sınırlı. Yön ve hız tamamen ekibe bağlı.\n- README Rust dışında dil desteğinden söz etmiyor; bu da web geliştiricileri için öğrenme eşiği demek.\n- Kendi çizimini yapan her çatı gibi **erişilebilirlik**, karmaşık metin girişi ve platforma özgü davranışlar dikkatle sınanmalı.\n\n**Fırsatlar**\n- **TypeScript bağları:** React bilen geniş kitleye kapıyı açar.\n- **Görsel regresyon testi:** Ekransız PNG çıktısını önceki sürümle karşılaştıran hazır bir komut.\n- **MCP sunucusu:** Öğe ağacını ve girdi kontrolünü standart araçlar olarak sunmak, her ajanın kolayca bağlanmasını sağlar.\n- **Kurumsal bileşenler:** Çok satırlı veri tablosu, form doğrulama ve klavye ağırlıklı kullanım; veritabanı istemcileri ve ERP ekranları için belirleyici olur."
+      },
+      "glossary": [
+        {
+          "term": "Çatı (framework)",
+          "def": "Uygulama geliştirmek için hazır yapı ve kurallar sunan yazılım temeli."
+        },
+        {
+          "term": "GPU ile çizim",
+          "def": "Arayüzün ekran kartı kullanılarak çizilmesi; akıcı animasyon ve kaydırma sağlamayı amaçlar."
+        },
+        {
+          "term": "Yerel (native) uygulama",
+          "def": "Tarayıcı içinde değil, doğrudan işletim sistemi üzerinde çalışan uygulama."
+        },
+        {
+          "term": "Rust",
+          "def": "Bellek hatalarını derleme aşamasında yakalamaya odaklanan, hızlı bir programlama dili."
+        },
+        {
+          "term": "Electron",
+          "def": "Web teknolojileriyle masaüstü uygulaması yapmayı sağlayan çatı; her uygulamayla birlikte bir tarayıcı motoru taşır."
+        },
+        {
+          "term": "Yerleşim motoru",
+          "def": "Ekrandaki öğelerin boyutunu ve konumunu hesaplayan bölüm."
+        },
+        {
+          "term": "Yay tabanlı animasyon",
+          "def": "Hareketi sabit süre yerine fiziksel bir yay gibi hesaplayan, daha doğal görünen animasyon."
+        },
+        {
+          "term": "Headless (ekransız) mod",
+          "def": "Programın pencere açmadan çalışması; otomatik test ve sunucu ortamlarında kullanılır."
+        },
+        {
+          "term": "Öğe ağacı",
+          "def": "Arayüzdeki parçaların iç içe geçmiş hiyerarşik listesi."
+        },
+        {
+          "term": "Hot reload",
+          "def": "Kod değişince uygulamayı elle yeniden başlatmadan sonucu görebilme özelliği."
+        },
+        {
+          "term": "Kodlama ajanı",
+          "def": "Kod yazıp çalıştırabilen ve sonucu kontrol ederek ilerleyen yapay zekâ aracı."
+        },
+        {
+          "term": "React",
+          "def": "Web arayüzlerini bileşenler hâlinde kurmaya yarayan yaygın JavaScript kütüphanesi."
+        },
+        {
+          "term": "GPUI",
+          "def": "Zed editörü ekibinin geliştirdiği, GPU ile çizim yapan Rust arayüz çatısı."
+        },
+        {
+          "term": "Rev (revizyon)",
+          "def": "Git deposunda belirli bir kod durumunu gösteren kimlik; buna sabitlemek beklenmedik değişiklikleri önler."
+        },
+        {
+          "term": "API",
+          "def": "Bir yazılımın başka kodlar tarafından kullanılması için sunduğu tanımlı arayüz."
+        },
+        {
+          "term": "Pull request",
+          "def": "Bir projeye kod değişikliği önerme yöntemi."
+        },
+        {
+          "term": "Dil bağı (binding)",
+          "def": "Bir dilde yazılmış kütüphaneyi başka bir programlama dilinden kullanmayı sağlayan köprü."
+        },
+        {
+          "term": "Görsel regresyon testi",
+          "def": "Ekran görüntülerini önceki sürümle karşılaştırarak istenmeyen görünüm değişikliklerini bulan test."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara standart bir yolla bağlanmasını sağlayan açık protokol."
+        }
+      ]
+    }
+  ]
+}
