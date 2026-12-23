@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-23",
+  "projects": [
+    {
+      "name": "aoci-spec/aoci-code",
+      "url": "https://github.com/aoci-spec/aoci-code",
+      "stars": "3.4k",
+      "language": "Go",
+      "sections": {
+        "serves": "Kod yazan yapay zekâ ajanlarının büyük bir derdi var: her yeni oturumda projeyi **baştan öğreniyorlar**. AOCI-CODE, kod tabanının ve veritabanı şemasının kalıcı bir haritasını çıkarıp projenin içinde, Git'te saklıyor. Ajan işe başlamadan bu haritayı okuyor.\n\nHarita düz metin: **her dosya veya tablo için tek satır**. Satırda dört bilgi var:\n\n- **F:** Dosya neden var, neden sorumlu?\n- **R:** Onunla birlikte mutlaka okunması gereken yerler\n- **A:** Başkalarının dayandığı fonksiyon ve arayüzler\n- **S:** Koda bakarak anlaşılmayan ama bozulmaması gereken kurallar\n\nEn değerlisi sonuncusu. \"Bu kilit asla zorla açılmaz\" gibi, normalde yalnızca ekibin eskilerinin bildiği bilgiler burada yazılı hale geliyor.",
+        "tech": "**İş bölümü net:** Anlamı model yazıyor, düzeni araç koruyor. AOCI-CODE dosya adlarından otomatik açıklama uydurmuyor; modelin yazdığını doğruluyor, sürümlüyor ve kodla uyumunu izliyor.\n\n- **Go, tek dosyalık program:** Ayrı bir veritabanı, sürekli çalışan servis veya bulut hesabı gerektirmiyor.\n- **MCP sunucusu (9 araç):** Codex, Claude Code, Cursor ve OpenCode gibi ortamlara bağlanıyor.\n- **SHA-256 ile sapma tespiti:** Kod değişip açıklaması eskidiğinde hangi satırların güncelleneceği belli oluyor.\n- **Kilitler ve atomik yazma:** Yarıda kalan bir güncelleme haritayı bozuk bırakmasın diye işlem ya tamamlanıyor ya da geri alınabiliyor.\n\n**Veritabanı tarafı**\n- PostgreSQL, MySQL, MongoDB, SQLite ve openGauss destekleniyor.\n- Yalnızca tablo yapısı okunuyor; **iş verisine dokunulmuyor**, veritabanında değişiklik yapılmıyor.\n- Bağlantı bilgisi dosyalara yazılmıyor, ortam değişkeninden alınıyor.\n- View'lar, saklı yordamlar ve yorumlar şimdilik kapsam dışı.\n\nAraç internete çıkmıyor. Yine de haritayı yazan ajan, kodu her zaman kullandığı model servisine gönderiyor.",
+        "why": "Bugün Go listesinde **15 yıldız** almış; yani günün patlaması değil, listede kalmayı sürdüren küçük bir proje. Onu ivmesinden çok, **kod ile veritabanı şemasını aynı haritada buluşturması** nedeniyle seçtik.\n\n**Neden ilgi görüyor?**\n- Ajanlar uzun işlere girdikçe \"projeyi tekrar tekrar okuma\" hem zaman hem token harcıyor.\n- Bilgi bir sohbette değil depoda durduğu için kişi, ajan veya oturum değişse de kaybolmuyor.\n- Benzer araçlardan **CodeGraph** \"kim kimi çağırıyor?\" sorusunu yanıtlarken AOCI-CODE \"bu neden böyle?\" sorusuna odaklanıyor. Proje ikisini birlikte kullanmayı öneriyor.\n\n**Kime hitap ediyor?**\n- Eski ve büyük bir sistemi devralan ekiplere\n- Kuralları tablolara dağılmış **ERP benzeri** uygulamalarla çalışanlara\n- Aynı projede birden fazla ajan kullananlara\n\nGeliştiriciler, 700 bin satırlık ticari bir sistemin yaklaşık 300 bin tokenlık haritayla geliştirildiğini söylüyor. Bu, projenin kendi beyanı.",
+        "evolve": "**Eksikler**\n- **Oracle desteği yok.** Mantığın büyük kısmını PL/SQL paketlerinde tutan IFS gibi sistemler için saklı yordamların kapsam dışı olması da ciddi bir boşluk.\n- İlk harita yavaş çıkıyor: 200 bin satır için yaklaşık bir saat.\n- Kontrollerin hepsi yeşil olsa bile **modelin yazdığı açıklama yanlış olabilir**; README bunu açıkça belirtiyor.\n- Lisans FSL-1.1-MIT, yani kaynağı açık ama klasik anlamda açık kaynak değil.\n\n**Fırsatlar**\n- **PL/SQL paket haritası:** Paket, tetikleyici ve tablo ilişkilerini aynı satır düzeniyle anlatmak ERP ekipleri için çok işe yarar.\n- **İnsan onaylı kurallar:** \"Bozulmamalı\" bilgilerini bir uzmanın onaylaması güveni artırır.\n- **Kısmi okuma:** Çok büyük projelerde yalnızca ilgili modülün haritasını yüklemek bağlam maliyetini düşürür."
+      },
+      "glossary": [
+        {
+          "term": "Yapay zekâ ajanı",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "Kod tabanı",
+          "def": "Bir yazılımı oluşturan kaynak dosyaların tamamı."
+        },
+        {
+          "term": "Git",
+          "def": "Dosyalardaki değişikliklerin geçmişini tutan ve eski sürümlere dönmeyi sağlayan sürüm kontrol sistemi."
+        },
+        {
+          "term": "Veritabanı şeması",
+          "def": "Tabloların, sütunların ve aralarındaki ilişkilerin tanımı; verinin kendisi değil, yapısıdır."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "SHA-256",
+          "def": "Bir dosyadan sabit uzunlukta parmak izi üreten yöntem. Dosya biraz bile değişse parmak izi değişir."
+        },
+        {
+          "term": "Sapma (drift)",
+          "def": "Kaydedilen açıklama ile gerçek durumun zamanla birbirinden uzaklaşması."
+        },
+        {
+          "term": "Atomik yazma",
+          "def": "Bir değişikliğin ya tamamen uygulanması ya da hiç uygulanmaması; yarım kalmış dosya oluşmaz."
+        },
+        {
+          "term": "Ortam değişkeni",
+          "def": "Programa çalışırken dışarıdan verilen ayar. Parolaları koda yazmamak için sık kullanılır."
+        },
+        {
+          "term": "View",
+          "def": "Veritabanında kayıtlı bir sorgunun sanal tablo gibi kullanılması."
+        },
+        {
+          "term": "Saklı yordam",
+          "def": "Veritabanının içinde saklanıp orada çalıştırılan program parçası."
+        },
+        {
+          "term": "Tetikleyici (trigger)",
+          "def": "Tabloda ekleme veya güncelleme gibi bir olay olduğunda veritabanının otomatik çalıştırdığı kod."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde program yazmak için kullanılan dil."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde toplayan kurumsal yazılım."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve proje yönetimi ağırlıklı şirketlerde kullanılan bir ERP yazılımı."
+        },
+        {
+          "term": "Token",
+          "def": "Modellerin metni işlerken kullandığı küçük parça; kullanım maliyeti çoğunlukla token sayısına göre hesaplanır."
+        },
+        {
+          "term": "CodeGraph",
+          "def": "Koddaki fonksiyonları ve çağrı ilişkilerini sorgulanabilir bir ağ olarak sunan geliştirici aracı."
+        },
+        {
+          "term": "FSL-1.1-MIT",
+          "def": "Kaynağı herkese açan ama rakip ürün yapmayı belirli süre kısıtlayan lisans; süre dolunca MIT lisansına dönüşür."
+        }
+      ]
+    },
+    {
+      "name": "BaaRai/ARTEX",
+      "url": "https://github.com/BaaRai/ARTEX",
+      "stars": "50.1k",
+      "language": "Go",
+      "sections": {
+        "serves": "ARTEX, **izinli sızma testlerini** yapay zekâ ajanlarıyla yürüten, kendi sunucunuza kurduğunuz bir platform. Hedef veriyorsunuz; sistem işi parçalara bölüyor, gerçek güvenlik araçlarını çalıştırıyor ve ne bulduğunu kaydediyor.\n\nAsıl çözmeye çalıştığı problem **güven**. Yapay zekâ \"burada açık var\" dediğinde bunun gerçek mi, uydurma mı olduğunu anlamak zor. ARTEX'te bir bulgu ancak **onu gösteren istek ve yanıt kaydına** bağlandığında doğrulanmış sayılıyor.\n\nProje yalnızca test etme yetkinizin olduğu sistemler için: kendi laboratuvarınız, kurumunuzun varlıkları veya kurallarına uyduğunuz ödül programları.",
+        "tech": "**İki bağlantılı harita**\n- **Varlık grafiği:** Hedefte ne var? Alan adları, servisler, uygulamalar ve uç noktalar.\n- **Keşif grafiği:** Ne denendi, ne çıktı, neden denendi?\n\nİkisi bağlı olduğu için \"hangi servis hiç test edilmedi?\" sorusu da yanıtlanabiliyor.\n\n**Planner ve worker döngüsü**\n- **Planner** duruma bakıp yalnızca yeni bir yön varsa görev açıyor.\n- **Worker** tek görevi alıyor, araçları çalıştırıyor, sonucu grafiklere yazıp duruyor.\n- Grafik değişince planner yeniden uyanıyor. Uzun bir sohbet yerine olaylarla ilerleyen bir yapı bu.\n\n**Teknoloji seçimleri**\n- **Go + gömülü Next.js arayüzü:** Uygulama tek program olarak dağıtılabiliyor.\n- **PostgreSQL:** Grafikler ve görev geçmişi kalıcı.\n- **Kayıt tutan vekil sunucu:** Araçların web trafiğini kanıt olarak saklıyor.\n- **Model bağımsızlığı:** Anthropic veya OpenAI uyumlu servisler ya da yerel Ollama kullanılabiliyor.\n\n**Frenler:** Kapsam kuralları, insan onayı, token bütçesi ve hedefe giden istekleri yavaşlatan ayarlar var. Komutlar varsayılan olarak ayrı konteynerlerde çalışıyor.",
+        "why": "Bugün **1.076 yıldızla** Go listesinin en hızlı yükseleni; toplamda 50 bini geçmiş durumda.\n\n**Muhtemel sebepler**\n- **Alan sıcak:** OpenHack, Strix ve garak gibi güvenlik projeleri de bugünün listelerinde.\n- **Kanıt vurgusu:** Yapay zekânın ürettiği asılsız güvenlik raporlarından yorulan ekiplere doğrudan sesleniyor.\n- **Veri kontrolü:** Kendi sunucunuzda ve yerel modelle çalışabilmesi, hassas müşteri verisi olanlar için önemli.\n- **Topluluk devamı:** Depo, artık herkese açık olmayan özgün projenin sürdürülen devamı.\n\n**Kime hitap ediyor?**\n- Kurum içi güvenlik ekiplerine ve yetkili sızma testi uzmanlarına\n- Kendi uygulamasını düzenli denetlemek isteyen geliştirme ekiplerine\n- Güvenlikle ilgilenmese de **çok ajanlı sistem tasarlayanlara**: planı, denemeyi ve kanıtı ayrı tutma fikri başka alanlara da taşınabilir",
+        "evolve": "**Eksikler**\n- Kurulum hafif değil: PostgreSQL, panel, çalıştırıcı ve görev başına konteynerler gerekiyor.\n- Paylaşımlı tarayıcı özelliğinde Chromium kendi sanal alanı olmadan çalışıyor. README bu riski açıkça yazıyor.\n- AGPL-3.0 lisansı, değiştirip ağ üzerinden hizmet olarak sunanlara kaynak paylaşma yükümlülüğü getiriyor.\n- Otomasyon yanlış kapsamla başlatılırsa **canlı sistemlere zarar verebilir**; insan denetimi şart.\n\n**Fırsatlar**\n- **Düzeltme döngüsü:** Doğrulanmış bulguyu iş kaydına çevirip düzeltmeden sonra otomatik tekrar denemek.\n- **Kurumsal uygulama profilleri:** ERP ve benzeri sistemlerde yetki hatalarına odaklanan, veriyi değiştirmeyen test şablonları.\n- **Açık karşılaştırma:** Bilinen eğitim ortamlarında isabet, yanlış alarm ve maliyet sonuçlarını yayımlamak."
+      },
+      "glossary": [
+        {
+          "term": "Sızma testi",
+          "def": "Bir sistemin açıklarını bulmak için sahibinin izniyle yapılan kontrollü saldırı denemesi."
+        },
+        {
+          "term": "Yapay zekâ ajanı",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "Ödül programı (bug bounty)",
+          "def": "Şirketlerin, belirlediği kurallar içinde açık bulup bildirenlere ödeme yaptığı program."
+        },
+        {
+          "term": "Planner / Worker",
+          "def": "İşi bölüşen iki ajan rolü: biri sıradaki işi belirler, diğeri tek bir işi uygular."
+        },
+        {
+          "term": "Varlık grafiği",
+          "def": "Hedefteki alan adı, servis ve uygulamaları aralarındaki bağlantılarla gösteren harita."
+        },
+        {
+          "term": "Uç nokta (endpoint)",
+          "def": "Bir servisin istek kabul ettiği ağ adresi."
+        },
+        {
+          "term": "Next.js",
+          "def": "React ile web arayüzleri geliştirmeyi kolaylaştıran çatı."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Yaygın kullanılan açık kaynaklı ilişkisel veritabanı."
+        },
+        {
+          "term": "Vekil sunucu (proxy)",
+          "def": "İstemci ile hedef arasında durup trafiği ileten, gerekirse kaydeden aracı."
+        },
+        {
+          "term": "Ollama",
+          "def": "Dil modellerini kendi bilgisayarınızda çalıştırmayı kolaylaştıran araç."
+        },
+        {
+          "term": "Konteyner",
+          "def": "Uygulamayı ihtiyaç duyduğu dosyalarla paketleyip diğerlerinden yalıtılmış çalıştırma yöntemi."
+        },
+        {
+          "term": "Sanal alan (sandbox)",
+          "def": "Programın dış dünyaya zarar vermesini zorlaştıran kısıtlı çalışma ortamı."
+        },
+        {
+          "term": "Token",
+          "def": "Modellerin metni işlerken kullandığı küçük parça; bütçe ve ücret çoğunlukla bununla ölçülür."
+        },
+        {
+          "term": "Chromium",
+          "def": "Chrome'un da temelini oluşturan açık kaynaklı tarayıcı."
+        },
+        {
+          "term": "AGPL-3.0",
+          "def": "Yazılımı değiştirip ağ üzerinden sunanların da kaynak kodunu paylaşmasını isteyen açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde toplayan kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "IPADS-SAI/Mobiinfer-Android",
+      "url": "https://github.com/IPADS-SAI/Mobiinfer-Android",
+      "stars": "929",
+      "language": "C++",
+      "sections": {
+        "serves": "MobiInfer, normalde güçlü bir bilgisayar isteyen **35 milyar parametreli** yapay zekâ modellerini **telefonun içinde** çalıştıran bir Android uygulaması ve çıkarım motoru. Model indikten sonra sohbet, bulut sunucusu olmadan cihazda yürüyor.\n\nZorluk şu: modelin dosyası yaklaşık 25 GB, telefonun belleği ise çoğunlukla 16 GB veya daha az. MobiInfer modelin tamamını belleğe almak yerine **o anda gereken parçaları** depolamadan getiriyor.\n\nMetin sohbetinin yanında bazı modellerle görsel anlama ve metinden görsel üretme de mümkün.",
+        "tech": "**İşin sırrı MoE modeller.** Kullanılan modellerde toplam 35 milyar parametre var, ama her adımda yalnızca yaklaşık 3 milyarı etkin. MobiInfer buna göre kurulmuş:\n\n- **Uzmanları depoda tutma:** Seyrek kullanılan parçalar telefonun depolamasında bekliyor.\n- **Önceden getirme:** Sonraki katmanda hangi parçaların gerekeceğini tahmin edip erkenden yüklüyor.\n- **Spekülatif üretim:** Küçük bir taslak model birkaç kelime öneriyor, büyük model toplu halde denetliyor.\n- **Nicemleme:** Sayıları daha az bitle saklayarak dosyayı küçültüyor.\n- **Esnek önbellek:** Android bellek isteyince uygulama kendi alanını hızla küçültüyor.\n\n**Donanım ve altyapı**\n- Hesabın ağır kısmı Qualcomm'un **Hexagon NPU** birimine veriliyor; GPU ve CPU seçenekleri de var.\n- Temelde C++ ile yazılmış **llama.cpp** ailesi bulunuyor. Böylece mevcut model biçimleri ve mimari desteği yeniden kullanılıyor.\n\nProjenin kendi ölçümünde Qwen4-35B-A3B, Snapdragon 8 Elite Gen 5'te en iyi durumda saniyede **76,7 token** üretiyor. 4 GB bellek ayarında bu 24,3'e iniyor.",
+        "why": "Bugün **171 yıldız** almış. Toplamı 929 olan bir proje için bu, yıldızlarının neredeyse beşte birinin tek günde gelmesi demek.\n\n**Muhtemel sebepler**\n- **Yeni sürüm:** v0.5.11 bugünün tarihini taşıyor; uzun metinlerde hız ve kararlılık düzeltmeleri getiriyor.\n- **Şaşırtıcı ölçek:** Telefonda çalışan modeller genelde birkaç milyar parametrelik olurdu.\n- **Hızlı güncelleme:** Aralıkta neredeyse iki üç günde bir sürüm çıkmış.\n\n**Kime hitap ediyor?**\n- Verisinin telefondan çıkmasını istemeyenlere\n- İnternetin zayıf olduğu sahada yapay zekâ kullanmak isteyenlere\n- Mobil uygulamaya yerel model eklemeyi araştıran geliştiricilere; son sürümlerde bunun için bir **API servisi** de var",
+        "evolve": "**Eksikler**\n- Tam hız için **yeni nesil amiral gemisi Snapdragon** telefon gerekiyor.\n- Varsayılan model yaklaşık 25 GB yer kaplıyor.\n- En hızlı sonuçlar en yoğun sıkıştırılmış sürümden geliyor; bunun yanıt kalitesine etkisi README'de sayılarla gösterilmiyor.\n- Lisans, Apache 2.0'a ek ticari şart içeriyor: **ticari kullanım ayrı anlaşma istiyor**.\n\n**Fırsatlar**\n- **Pil ve ısı raporu:** Saniyedeki token kadar, yarım saatlik kullanımda telefonun ne hale geldiği de önemli.\n- **Saha uygulamaları:** Çevrimdışı bakım kılavuzu sorgulama veya fotoğraftan arıza notu çıkarma, ERP'ye bağlı saha ekipleri için iyi bir senaryo.\n- **Daha geniş donanım:** MediaTek gibi üreticilerin yapay zekâ birimlerine destek, kitleyi büyütür.\n- **Kalite karşılaştırması:** Sıkıştırma seviyelerini hız ve doğrulukla yan yana göstermek seçim yapmayı kolaylaştırır."
+      },
+      "glossary": [
+        {
+          "term": "Parametre",
+          "def": "Modelin eğitim sırasında öğrendiği sayısal değerlerden her biri. Sayı arttıkça model genelde güçlenir ama daha çok bellek ister."
+        },
+        {
+          "term": "Çıkarım (inference)",
+          "def": "Eğitilmiş bir modeli kullanarak yanıt üretme işlemi."
+        },
+        {
+          "term": "MoE (Mixture of Experts)",
+          "def": "Modelin içinde birçok uzman bölüm bulunan ve her adımda yalnızca birkaçını çalıştıran mimari."
+        },
+        {
+          "term": "Spekülatif üretim",
+          "def": "Küçük bir modelin sonraki kelimeleri tahmin etmesi, büyük modelin de bunları topluca onaylaması; yanıtı hızlandırır."
+        },
+        {
+          "term": "Taslak model",
+          "def": "Spekülatif üretimde büyük modele hızlı tahminler hazırlayan küçük model."
+        },
+        {
+          "term": "Nicemleme (quantization)",
+          "def": "Model sayılarını daha az bitle saklayarak boyutu küçültme yöntemi; aşırıya kaçınca kalite düşebilir."
+        },
+        {
+          "term": "Önbellek",
+          "def": "Tekrar gerekecek veriyi hızlı erişilen bir yerde geçici olarak tutma."
+        },
+        {
+          "term": "NPU",
+          "def": "Yapay zekâ hesaplarını az enerjiyle yapmak için tasarlanmış işlemci birimi."
+        },
+        {
+          "term": "Hexagon",
+          "def": "Qualcomm'un Snapdragon işlemcilerinde bulunan yapay zekâ ve sinyal işleme birimi."
+        },
+        {
+          "term": "Snapdragon",
+          "def": "Qualcomm'un birçok Android telefonda kullanılan işlemci ailesi."
+        },
+        {
+          "term": "GPU",
+          "def": "Çok sayıda hesabı aynı anda yapabilen grafik işlemcisi."
+        },
+        {
+          "term": "llama.cpp",
+          "def": "Dil modellerini sıradan donanımda verimli çalıştırmayı sağlayan açık kaynaklı C/C++ projesi."
+        },
+        {
+          "term": "Token",
+          "def": "Modellerin metni işlerken kullandığı küçük parça; saniyedeki token sayısı yanıt hızını gösterir."
+        },
+        {
+          "term": "API",
+          "def": "Bir yazılımın başka yazılımlara sunduğu, tanımlı kullanım arayüzü."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma da izin veren yaygın bir açık kaynak lisansı; bu proje üzerine ek şart koyuyor."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde toplayan kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "MengTo/Skills",
+      "url": "https://github.com/MengTo/Skills",
+      "stars": "13.3k",
+      "language": "HTML",
+      "sections": {
+        "serves": "Yapay zekâya \"bana güzel bir sayfa yap\" dediğinizde sonuç çoğu zaman birbirine benzer. Bu depo, tasarım eğitmeni Meng To'nun kendi sayfa, oyun ve filmlerinden çıkardığı **yaklaşık 300 beceri dosyasını** paylaşıyor. Her dosya, ajana belirli bir işi nasıl yapacağını adım adım anlatıyor.\n\nÖrnekler:\n- **Görselden koda:** Önce sayfanın tasarım görselini üret, sonra ona sadık kalarak kodla.\n- **Yapay zekâ klişelerini temizleme:** Sıradan görünen tasarım tercihlerini bulup kaldır.\n- **Oyun zindanı üretme:** Bölümler oluştur ve oyuncunun her yere ulaşabildiğini test et.\n\nDesignCode'un kurucusu olarak bilinen Meng To, bunları Codex, Claude Code veya Cursor'a dosya olarak vermenizi öneriyor.",
+        "tech": "**Biçim bilerek basit:** Her beceri bir klasör ve içinde bir `SKILL.md` dosyası. Düz Markdown olduğu için belirli bir ajana bağlı değil.\n\nDosyalarda genellikle şunlar var:\n- Becerinin **ne zaman** kullanılacağı\n- Sıralı iş adımları ve sık yapılan hatalar\n- İşin bittiğini gösteren kontroller\n- Bazılarında çalışan demo, betik ve testler\n\n**Öne çıkan teknolojiler:** Web tasarımı için HTML, CSS ve JavaScript; 3B sahneler ve oyunlar için **Three.js** ile **shader'lar**. GitHub'ın depoyu HTML göstermesi büyük olasılıkla içindeki demolardan geliyor.\n\n**İyi bir örnek:** Zindan becerisi yalnızca \"güzel harita çiz\" demiyor. Aynı **seed** ile aynı haritayı üretmeyi, tüm odalara ulaşıldığını denetlemeyi ve ilk hatalı durumu saklamayı istiyor. Testleri 700 üretilmiş katı kapsıyor. Yani zevke dayalı bir işi **kontrol edilebilir adımlara** çeviriyor.",
+        "why": "Bugün **920 yıldız** alarak genel trend listesine girmiş; toplamı 13 bini aşıyor.\n\n**Muhtemel sebepler**\n- **Görünür sonuç:** Becerilerin çoğunun arkasında açıp deneyebileceğiniz bir sayfa veya oyun var.\n- **Doğru zaman:** Kod yazdırmak kolaylaştıkça fark yaratan şey tasarım kalitesi oluyor.\n- **Süreç şeffaflığı:** Meng To hangi modeli kullandığını ve işin ne kadar sürdüğünü de yazıyor. Örneğin Saltmere sayfasının ilk hali 30 dakikada çıkmış, bitmesi ise **dört güne yayılan yaklaşık 20 saatlik ajan çalışması** almış.\n\n**Kime hitap ediyor?**\n- Tasarımcı olmadan ürün çıkaran geliştiricilere\n- Tanıtım sayfası, oyun veya etkileşimli demo yapanlara\n- Kendi ekibi için beceri dosyası yazmak isteyenlere; içerik kadar **yazım düzeni** de örnek alınabilir",
+        "evolve": "**Eksikler**\n- 300'e yakın beceri arasında doğru olanı bulmak zor; ana README çok uzun.\n- Kurulum notları ve temel biçim denetimi README'de hâlâ yapılacak iş olarak duruyor.\n- Beceriler tek bir kişinin zevkini yansıtıyor; herkes aynısını kullanırsa yeni bir tekdüzelik doğabilir.\n- Gösterişli 3B sahneler, zayıf cihazlarda performans ve **erişilebilirlik** açısından ayrıca denenmeli.\n\n**Fırsatlar**\n- **Aranabilir katalog:** Beceriyi canlı önizleme, zorluk ve performans maliyetiyle listelemek.\n- **Hazır paketler:** \"Ürün tanıtımı\" veya \"yönetim paneli\" gibi hedefler için uyumlu becerileri birlikte sunmak.\n- **Kurumsal arayüz seti:** Yoğun tablo, uzun form ve onay ekranlarına odaklanan beceriler ERP geliştiricilerinin işine yarar.\n- **Önce/sonra ölçümü:** Aynı isteği beceriyle ve becerisiz çalıştırıp farkı göstermek."
+      },
+      "glossary": [
+        {
+          "term": "Beceri dosyası (skill)",
+          "def": "Yapay zekâ ajanına belirli bir işi nasıl yapacağını anlatan, tekrar kullanılabilir talimat dosyası."
+        },
+        {
+          "term": "Yapay zekâ ajanı",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "Codex / Claude Code / Cursor",
+          "def": "Kod yazma, düzenleme ve çalıştırma işlerinde kullanılan yapay zekâ destekli geliştirme araçları."
+        },
+        {
+          "term": "Markdown",
+          "def": "Başlık, liste ve vurgu gibi biçimleri basit işaretlerle yazmayı sağlayan düz metin biçimi."
+        },
+        {
+          "term": "README",
+          "def": "Projenin ne olduğunu ve nasıl kullanıldığını anlatan tanıtım dosyası."
+        },
+        {
+          "term": "HTML / CSS / JavaScript",
+          "def": "Web sayfasının sırasıyla içeriğini, görünümünü ve davranışını tanımlayan üç temel teknoloji."
+        },
+        {
+          "term": "Three.js",
+          "def": "Tarayıcıda 3B sahneler oluşturmayı kolaylaştıran JavaScript kütüphanesi."
+        },
+        {
+          "term": "Shader",
+          "def": "Ekrandaki ışık, renk ve yüzey efektlerini hesaplayan, grafik işlemcisinde çalışan küçük program."
+        },
+        {
+          "term": "Seed",
+          "def": "Rastgele üretimi başlatan sayı. Aynı seed kullanılırsa aynı sonuç yeniden elde edilir."
+        },
+        {
+          "term": "Erişilebilirlik",
+          "def": "Ürünün görme, işitme veya hareket kısıtı olan kişilerce de rahat kullanılabilmesi."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde toplayan kurumsal yazılım."
+        }
+      ]
+    }
+  ]
+}
