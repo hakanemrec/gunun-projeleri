@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-24",
+  "projects": [
+    {
+      "name": "directus/directus",
+      "url": "https://github.com/directus/directus",
+      "stars": "39.4k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Elinizde bir SQL veritabanı var ama ekibin verileri görüp düzenleyebileceği bir ekran ve başka uygulamaların bağlanabileceği bir API yok. Directus bu ikisini **mevcut veritabanınızın üstüne** kuruyor.\n\nBağladığınızda üç şey elde ediyorsunuz:\n\n- **Hazır API:** Tablo yapınızdan otomatik üretilen REST ve GraphQL uçları\n- **Studio:** Teknik olmayan ekip arkadaşlarının kayıtları yönettiği görsel panel\n- **Yapay zekâ erişimi:** Claude, Cursor veya ChatGPT gibi araçların verilere bağlanabildiği yerleşik MCP sunucusu\n\nYani her küçük yönetim ekranı için sıfırdan uygulama yazmak gerekmiyor. İçerik yönetimi, iç operasyon panelleri ve mobil uygulama arka uçları tipik kullanım alanları.",
+        "tech": "**Temel karar:** Veriyi kendi biçimine taşımak yerine var olan SQL şemasını okuyup üzerine bir katman eklemek.\n\n- **Geniş veritabanı desteği:** PostgreSQL, MySQL, MariaDB, MS SQL, SQLite, CockroachDB ve **OracleDB**.\n- **TypeScript ve Node.js:** 12.6 sürümünden beri en az Node.js 26 gerekiyor.\n- **Politika tabanlı yetki:** İzinler alan düzeyine kadar iniyor. Bir kullanıcı müşteri adını görüp kredi limitini görmeyebilir.\n- **Ajanlara aynı kurallar:** MCP ile bağlanan yapay zekâ da insan kullanıcılarla aynı yetki sisteminden geçiyor. Ajanlara arka kapı açılmıyor.\n- **Eklentiler ve Flows:** Özel uç noktalar, olay kancaları ve görsel iş akışları eklenebiliyor.\n\n21 Aralık'ta çıkan **12.8.0** sürümünde MCP için OAuth varsayılan olarak açıldı ve büyük-küçük harfe duyarsız yeni metin filtreleri geldi. OAuth değişikliği geriye uyumsuz olarak işaretlenmiş; yükseltmeden önce sürüm notlarını okumakta fayda var.",
+        "why": "Bugün **138 yıldız** aldı. TypeScript listesindeki olgun projelerin çoğundan belirgin biçimde yüksek bir sayı. Üç gün önceki 12.8.0 sürümünün ilgiyi artırmış olması mümkün, ama bunu doğrulayan bir veri yok.\n\n**Neden ilgi çekiyor?**\n- Şirketler ajanlarını gerçek verilere bağlamak istiyor, fakat doğrudan veritabanı şifresi vermekten çekiniyor. Directus araya **yetki kontrollü bir katman** koyuyor.\n- Var olan veritabanıyla çalıştığı için büyük bir taşıma projesi gerektirmiyor.\n\n**Kime hitap ediyor?**\n- Hızlıca yönetim paneli çıkarmak isteyen küçük ekiplere\n- Verisini kendi sunucusunda tutmak isteyen kurumlara\n- Oracle üzerinde çalışan sistemlerin yanına hafif ekranlar eklemek isteyen **ERP ekiplerine**\n\nREADME 45 milyondan fazla indirme ve 500 binden fazla proje bildiriyor; bunlar projenin kendi rakamları.",
+        "evolve": "**Dikkat edilecekler**\n- **Klasik anlamda açık kaynak değil.** MSCL 1.0 lisansı rakip ürün olarak sunmayı ve lisans anahtarı kontrolünü aşmayı yasaklıyor. Her sürüm dört yıl sonra GPL-3.0'a geçiyor.\n- Yıllık geliri 5 milyon doların ve çalışan sayısı 50'nin altındaki kurumlar başvuruyla ücretsiz kullanabiliyor. Daha büyükler, gelişmiş özellikler için ticari lisans almak zorunda.\n- 12.x sürümlerinde geriye uyumsuz değişiklikler sık. Düzenli güncelleme emek istiyor.\n\n**ERP tarafında bir uyarı:** IFS gibi sistemlerde iş kuralları PL/SQL paketlerinde yaşar. Tabloya doğrudan yazan bir katman **bu kuralları atlayabilir**. Güvenli başlangıç, salt okunur bir kullanıcı ve özel hazırlanmış view'lar olur.\n\n**Fırsatlar**\n- **Paket çağrılarını API'ye açmak:** Yazma işlemlerini saklı yordamlar üzerinden yürüten bir eklenti Oracle dünyasında çok değerli olur.\n- **Ajan denetim ekranı:** Hangi ajanın hangi kaydı neden değiştirdiğini tek yerde göstermek kurumsal güveni artırır.\n- **Onaylı yazma:** Ajanın değişikliği önerip insanın onayladığı hazır bir akış, riskli tablolar için iyi bir adım."
+      },
+      "glossary": [
+        {
+          "term": "SQL",
+          "def": "İlişkisel veritabanlarında veri sorgulamak ve değiştirmek için kullanılan standart dil."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka programlarca kullanılabilmesi için sunduğu tanımlı bağlantı kapısı."
+        },
+        {
+          "term": "REST",
+          "def": "Verilere web adresleri ve standart HTTP istekleriyle erişilen yaygın API düzeni."
+        },
+        {
+          "term": "GraphQL",
+          "def": "İstemcinin tam olarak hangi alanları istediğini tek istekte belirttiği API sorgu dili."
+        },
+        {
+          "term": "Uç nokta (endpoint)",
+          "def": "Bir API'de belirli bir işi yapan tekil adres."
+        },
+        {
+          "term": "Arka uç (backend)",
+          "def": "Uygulamanın kullanıcıya görünmeyen, veriyi ve iş kurallarını yöneten sunucu tarafı."
+        },
+        {
+          "term": "Veritabanı şeması",
+          "def": "Tabloların, sütunların ve aralarındaki ilişkilerin tanımı; verinin kendisi değil, yapısıdır."
+        },
+        {
+          "term": "Yapay zekâ ajanı",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "TypeScript",
+          "def": "JavaScript'e veri türü denetimi ekleyen, hataları erken yakalamaya yarayan programlama dili."
+        },
+        {
+          "term": "Node.js",
+          "def": "JavaScript kodunu tarayıcı dışında, örneğin sunucuda çalıştıran ortam."
+        },
+        {
+          "term": "OAuth",
+          "def": "Parolayı paylaşmadan bir uygulamaya sınırlı erişim izni vermeyi sağlayan standart."
+        },
+        {
+          "term": "Olay kancası (hook)",
+          "def": "Kayıt eklenmesi gibi bir olay gerçekleştiğinde otomatik çalışan özel kod."
+        },
+        {
+          "term": "Flows",
+          "def": "Directus'ta kod yazmadan, adımları birbirine bağlayarak kurulan otomatik iş akışları."
+        },
+        {
+          "term": "Geriye uyumsuz değişiklik",
+          "def": "Eski sürümle çalışan ayar veya kodun yeni sürümde düzeltme gerektirmesine yol açan değişiklik."
+        },
+        {
+          "term": "MSCL 1.0",
+          "def": "Directus'un kullandığı, kaynağı açık ama rakip kullanımı ve lisans kontrolünü aşmayı kısıtlayan lisans."
+        },
+        {
+          "term": "GPL-3.0",
+          "def": "Kodu değiştirip dağıtanların kaynağı aynı koşullarla açmasını isteyen açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde toplayan kurumsal yazılım."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve proje yönetimi ağırlıklı şirketlerde kullanılan bir ERP yazılımı."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde program yazmak için kullanılan dil."
+        },
+        {
+          "term": "View",
+          "def": "Veritabanında kayıtlı bir sorgunun sanal tablo gibi kullanılması."
+        },
+        {
+          "term": "Saklı yordam",
+          "def": "Veritabanının içinde saklanıp orada çalıştırılan program parçası."
+        }
+      ]
+    },
+    {
+      "name": "ardia-browser/ardia",
+      "url": "https://github.com/ardia-browser/ardia",
+      "stars": "5.8k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Ardia, **Arc'ın yan menü düzenini** ve **Dia'nın görünümünü** açık kaynaklı bir tarayıcıda birleştirmeyi hedefliyor. Sekmeler solda, daraltılabilir bir menüde duruyor; iş ve kişisel profiller ayrılıyor, bir pencerede üç sayfaya kadar yan yana açılabiliyor.\n\nGünlük kullanımda öne çıkanlar:\n\n- Yerleşik **uBlock Origin** ile reklam engelleme\n- Chrome Web Store eklentileri\n- macOS, Windows ve Linux sürümleri; iPhone için TestFlight, Android için APK\n- Sekme değiştirince köşede oynamaya devam eden video\n\nOnu ilginç yapan asıl parça ise `ardia` komutu. Betikler ve yapay zekâ ajanları **sizin açık tarayıcınızı, sizin oturumlarınızla** kullanabiliyor: sayfa okuyor, form dolduruyor, sekmeleri düzenliyor.",
+        "tech": "**Motor Chromium, arayüz Rust.** Site ve eklenti uyumluluğu Chromium'dan geliyor. Masaüstü arayüzü ise Zed editörünün geliştirdiği **GPUI** ile yazılmış; yani menüler web sayfası olarak çizilmiyor.\n\n- **ArdiaCore:** Chromium'un üstüne Helium ve Ardia'nın kendi yamalarını ekleyen katman. Altı masaüstü hedefi için hazır derleniyor, böylece katkı verenlerin dev Chromium kodunu indirmesi gerekmiyor.\n- **Mobil:** iPhone'da SwiftUI, Android'de Compose; altta ortak bir Rust çekirdeği var.\n- **Komut satırı:** `ardia browse` arka planda kendi sekmesini açıyor. Çok adımlı işler tek bir betikle yürütülüp yalnızca gereken alanlar döndürülebiliyor.\n- **Ajan kurulumu:** Claude Code, Codex, Cursor ve OpenCode bulunursa ilgili skill dosyası kuruluyor.\n\n**Gizlilik:** Belgelere göre hesap ve reklam yok, kullanım istatistikleri siz açmadıkça kapalı. Kapalıyken bile günde bir anonim \"bugün açıldı\" sayımı gidiyor. Eşitleme uçtan uca şifreli ve sizin seçtiğiniz klasörden geçiyor.",
+        "why": "Bugün **246 yıldız** aldı; yaklaşık 5.800 yıldızlı bir proje için güçlü bir ivme. Toplamının yaklaşık yüzde 4'ünü tek günde toplamış.\n\n**Neden şimdi?**\n- Arc'ın düzenini seven ama açık kaynaklı bir seçenek arayan bir kitle var. README'de doğrudan \"Arc'tan geçiş\" bağlantısı bulunuyor.\n- Ajanların web'de iş yapması yaygınlaştı. Boş bir test tarayıcısı yerine **zaten giriş yapılmış tarayıcıyı** kullanmak birçok engeli kaldırıyor.\n- Geliştirme çok hızlı: yalnızca 23 Aralık'ta üç gecelik sürüm yayımlanmış.\n\n**Kime hitap ediyor?**\n- Çok sekmeyle çalışan ve düzen arayanlara\n- Tarayıcı işlerini terminalden otomatikleştirmek isteyen geliştiricilere\n- API'si olmayan iç web uygulamalarından veri çekmesi gereken ekiplere",
+        "evolve": "**Riskler**\n- **Kontrol anahtarı çok güçlü.** Belgeler açıkça uyarıyor: açıkken bilgisayarınızdaki herhangi bir program tüm sekmelere, oturumlara, çerezlere ve dosya yüklemeye erişebilir. İşiniz bitince kapatın.\n- Sürüm numarası henüz **0.2**. Son gecelik sürümlerin notlarında bazı Linux sistemlerinde kendiliğinden kapanma ve sayfası erken kapanan indirmelerin kaybolması gibi sorunlar var.\n- Tarayıcı bakımı ağır iştir. Chromium'un güvenlik yamalarını altı hedefte hızla yayımlamak sürekli emek ister.\n\n**Fırsatlar**\n- **Site bazlı izin:** Ajana yalnızca seçilen alan adlarında yetki vermek, \"ya hep ya hiç\" modelinden çok daha güvenli olur.\n- **Ajana özel profil:** Banka ve e-posta oturumlarının bulunmadığı ayrı bir profil varsayılan gelebilir.\n- **İşlem günlüğü:** Ajanın tıkladığı ve gönderdiği her şeyin geri izlenebilmesi kurumsal kullanım için şart.\n\nŞimdilik ana tarayıcıyı hemen değiştirmek yerine **ikinci tarayıcı** olarak denemek mantıklı."
+      },
+      "glossary": [
+        {
+          "term": "Arc",
+          "def": "Sekmeleri yan menüde toplayan düzeniyle tanınan, The Browser Company'nin geliştirdiği tarayıcı."
+        },
+        {
+          "term": "Dia",
+          "def": "Arc'ı yapan şirketin yapay zekâ odaklı yeni tarayıcısı."
+        },
+        {
+          "term": "uBlock Origin",
+          "def": "Reklamları ve izleyicileri engelleyen açık kaynaklı tarayıcı eklentisi."
+        },
+        {
+          "term": "TestFlight",
+          "def": "Apple'ın, App Store'a çıkmamış uygulamaları deneme amaçlı dağıtma hizmeti."
+        },
+        {
+          "term": "APK",
+          "def": "Android uygulamalarının kurulum dosyası biçimi."
+        },
+        {
+          "term": "Yapay zekâ ajanı",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "Betik (script)",
+          "def": "Bir dizi adımı otomatik çalıştıran, genellikle kısa program."
+        },
+        {
+          "term": "CLI (komut satırı aracı)",
+          "def": "Düğmelere tıklamak yerine terminale komut yazarak kullanılan program."
+        },
+        {
+          "term": "Chromium",
+          "def": "Google Chrome'un da temelini oluşturan açık kaynaklı tarayıcı projesi."
+        },
+        {
+          "term": "Rust",
+          "def": "Hız ve bellek güvenliğini birlikte hedefleyen programlama dili."
+        },
+        {
+          "term": "GPUI",
+          "def": "Zed editörünün ekibinin geliştirdiği, arayüzü ekran kartıyla çizen Rust kütüphanesi."
+        },
+        {
+          "term": "Helium",
+          "def": "Ardia'nın motorunda yamalarından yararlanılan, Chromium tabanlı bir başka tarayıcı projesi."
+        },
+        {
+          "term": "Yama (patch)",
+          "def": "Var olan kodun belirli bölümlerini değiştiren küçük değişiklik paketi."
+        },
+        {
+          "term": "SwiftUI",
+          "def": "Apple cihazları için arayüz geliştirme aracı."
+        },
+        {
+          "term": "Compose",
+          "def": "Android uygulamalarında arayüzü kodla tanımlamaya yarayan modern araç takımı."
+        },
+        {
+          "term": "Skill",
+          "def": "Yapay zekâ ajanına belirli bir işi nasıl yapacağını anlatan hazır talimat paketi."
+        },
+        {
+          "term": "Uçtan uca şifreleme",
+          "def": "Verinin yalnızca kullanıcının cihazlarında çözülebildiği, aradaki sunucuların okuyamadığı yöntem."
+        },
+        {
+          "term": "Gecelik sürüm (nightly)",
+          "def": "En yeni değişiklikleri içeren, sık yayımlanan ve daha az sınanmış deneme sürümü."
+        },
+        {
+          "term": "Çerez (cookie)",
+          "def": "Sitelerin tarayıcıda sakladığı küçük veri; oturumun açık kalmasını da sağlar."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka programlarca kullanılabilmesi için sunduğu tanımlı bağlantı kapısı."
+        }
+      ]
+    },
+    {
+      "name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "stars": "168.8k",
+      "language": "Python",
+      "sections": {
+        "serves": "Yapay zekâya \"bana bir açılış sayfası yap\" dediğinizde sonuç çoğu zaman birbirine benziyor: mor-pembe geçişler, aynı kartlar, ikon yerine emoji. UI UX Pro Max, kod yazan ajana **tasarım bilgisi kazandıran** bir skill.\n\nAjan koda başlamadan önce projeye uygun bir **tasarım sistemi** çıkarıyor. İçinde şunlar yer alıyor:\n\n- Sayfa düzeni ve bölüm sırası\n- Renk paleti ve yazı tipi eşleşmesi\n- Uygun görsel stil ve efektler\n- **Kaçınılması gerekenler** ve teslim öncesi kontrol listesi\n\nREADME'deki örnekte bir güzellik merkezi için yumuşak pembe tonları ve zarif yazı tipleri öneriliyor; neon renkler ve sert animasyonlar ise yasak listesine giriyor.",
+        "tech": "Burada özel eğitilmiş bir model yok. Projenin özü, **düzenli bir bilgi tabanı ve onu arayan küçük bir Python programı**.\n\n1. İstek beş alanda birden aranıyor: ürün türü, stil, renk, sayfa düzeni, tipografi.\n2. Sonuçlar **BM25** ile sıralanıyor.\n3. Sektöre özgü kurallar uygunsuz seçenekleri eliyor.\n4. Ajan, çıkan tasarım sistemine göre kodu yazıyor.\n\n**Bilgi tabanı:** 194 ürün türü ve paleti, 80 aranabilir stil (51'i etkin), 74 yazı tipi eşleşmesi, 25 grafik türü ve 141 UX kuralı.\n\n**Neden bu yaklaşım?**\n- Python'un yalnızca standart kütüphanesi kullanılıyor. Arama betikleri **paket kurmuyor, internete çıkmıyor**.\n- Veriler CSV gibi okunabilir dosyalarda; incelemek ve değiştirmek kolay.\n- Sonuç `MASTER.md` dosyasına kaydedilebiliyor. Sayfaya özel farklar ayrı dosyada tutuluyor, böylece yeni oturumda tasarım dağılmıyor.\n- Tasarım token'ları CSS veya DTCG biçiminde dışa aktarılabiliyor.\n\nReact, Vue ve Flutter'ın yanında **JavaFX, WPF ve WinUI 3** gibi masaüstü teknolojileri de destekleniyor; toplam 22 seçenek var.",
+        "why": "Bugün **1.249 yıldız** alarak genel trend listesinin en hızlı projelerinden biri oldu. Toplamı 168 bini aşmış durumda; yani yeni bir keşif değil, büyümesini sürdüren bir dev.\n\n**İlginin olası nedenleri**\n- Ajanlar çalışan kod üretmekte iyi, fakat **zevk ve tutarlılık** konusunda hâlâ yönlendirme istiyor.\n- Kurulum kolay; ajan, arayüzle ilgili bir istek gördüğünde skill kendiliğinden devreye girebiliyor.\n- Türkçe dahil birçok dilde README bulunuyor.\n\n**Kime hitap ediyor?**\n- Tasarımcısı olmayan küçük ekiplere ve tek başına ürün geliştirenlere\n- Arka uç geliştiricilerine\n- Eski görünümlü iç araçlarını yenilemek isteyen kurumsal ekiplere\n\nErişilebilirlik kuralları da işin içinde: okunaklı kontrast, klavyeyle gezinme ve hareketi azaltma tercihi kontrol listesinde yer alıyor.",
+        "evolve": "**Eksikler**\n- **Kural, zevkin yerini tutmaz.** Aynı bilgi tabanını kullanan çok sayıda proje zamanla yine birbirine benzeyebilir.\n- Sektör eşleştirmeleri hazır varsayımlara dayanıyor; gerçek kullanıcı araştırması yapmıyor.\n- Kontrol listesi, ajanın kuralları gerçekten uyguladığını tek başına garanti etmez.\n- Marka kimliği, logo ve sunum gibi beceriler **ücretli sürümde**. Bu depodaki temel sürüm MIT lisanslı.\n\n**Fırsatlar**\n- **Görsel doğrulama:** Sayfayı açıp ekran görüntüsünden taşma ve kontrast hatalarını ölçen bir adım, listeyi gerçek teste dönüştürür.\n- **Kurumsal bilgi tabanı:** Şirketin kendi renkleri ve bileşenleri veri dosyalarına eklenerek tutarlılık sağlanabilir.\n- **ERP ekranları için paket:** Yoğun tablolar, uzun formlar ve yetkiye göre değişen alanlar açılış sayfalarından çok farklıdır. JavaFX tarafında yoğun tablo aramalarına örnek verilmiş olması iyi bir başlangıç."
+      },
+      "glossary": [
+        {
+          "term": "UI (kullanıcı arayüzü)",
+          "def": "Kullanıcının gördüğü ve dokunduğu ekran öğeleri."
+        },
+        {
+          "term": "UX (kullanıcı deneyimi)",
+          "def": "Bir ürünü kullanmanın ne kadar kolay, anlaşılır ve rahat olduğu."
+        },
+        {
+          "term": "Skill",
+          "def": "Yapay zekâ ajanına belirli bir işi nasıl yapacağını anlatan hazır talimat paketi."
+        },
+        {
+          "term": "Yapay zekâ ajanı",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "Açılış sayfası (landing page)",
+          "def": "Ziyaretçiyi kayıt veya satın alma gibi tek bir hedefe yönlendiren tanıtım sayfası."
+        },
+        {
+          "term": "Tasarım sistemi",
+          "def": "Renk, yazı tipi, boşluk ve bileşen kurallarını tek yerde toplayan rehber."
+        },
+        {
+          "term": "BM25",
+          "def": "Arama terimlerinin sıklığına ve ayırt ediciliğine bakarak sonuçları ilgisine göre sıralayan yöntem."
+        },
+        {
+          "term": "Standart kütüphane",
+          "def": "Programlama diliyle birlikte gelen, ayrıca kurulum istemeyen hazır kodlar."
+        },
+        {
+          "term": "CSV",
+          "def": "Tablo verisini virgülle ayrılmış düz metin olarak saklayan dosya biçimi."
+        },
+        {
+          "term": "Tasarım token'ı",
+          "def": "Ana renk veya boşluk gibi bir tasarım değerinin, her yerde kullanılan isimlendirilmiş hali."
+        },
+        {
+          "term": "CSS",
+          "def": "Web sayfalarının renk, boyut ve yerleşimini belirleyen dil."
+        },
+        {
+          "term": "DTCG",
+          "def": "Tasarım token'larını araçlar arasında taşımak için hazırlanan ortak dosya biçimi."
+        },
+        {
+          "term": "React / Vue",
+          "def": "Web arayüzlerini parçalar halinde geliştirmek için kullanılan yaygın JavaScript araçları."
+        },
+        {
+          "term": "Flutter",
+          "def": "Tek koddan mobil, web ve masaüstü arayüzü üretebilen Google aracı."
+        },
+        {
+          "term": "JavaFX",
+          "def": "Java ile masaüstü uygulama arayüzü geliştirme kütüphanesi."
+        },
+        {
+          "term": "WPF / WinUI 3",
+          "def": "Microsoft'un Windows masaüstü uygulamaları için sunduğu arayüz teknolojileri."
+        },
+        {
+          "term": "Arka uç (backend)",
+          "def": "Uygulamanın kullanıcıya görünmeyen, veriyi ve iş kurallarını yöneten sunucu tarafı."
+        },
+        {
+          "term": "Kontrast",
+          "def": "Yazı ile arka plan arasındaki parlaklık farkı; düşükse metin zor okunur."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Kodu ticari kullanım dahil çok az koşulla kullanmaya izin veren açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde toplayan kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "onlook-dev/onlook",
+      "url": "https://github.com/onlook-dev/onlook",
+      "stars": "28.6k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Tasarımcı ekranı bir araçta çiziyor, geliştirici aynı ekranı kodla yeniden kuruyor. Onlook bu çift emeği azaltmak için **gerçek uygulamanızı bir tasarım tuvaline** yerleştiriyor.\n\nProjenizi açtığınızda uygulama bilgisayarınızda çalışıyor ve sayfalar geniş bir tuvalde yan yana görünüyor. Bir öğeyi seçip \"bunu sadeleştir\" diyorsunuz; bağladığınız yapay zekâ ajanı **doğrudan kodu** değiştiriyor.\n\n- Mobil, tablet ve masaüstü görünümlerini birlikte inceleyebiliyorsunuz.\n- Farklı fikirleri yan yana deneyebiliyorsunuz.\n- Beğendiğiniz sonucu pull request olarak gönderebiliyor veya HTML, PNG, PDF olarak paylaşabiliyorsunuz.\n\nKısacası ortaya çıkan şey bir maket değil, **ürünün kendisi**.",
+        "tech": "**Kendi modelini satmıyor.** Zaten sahip olduğunuz Claude Code veya ChatGPT/Codex hesabını bağlıyorsunuz; işi o ajan yapıyor. MCP üzerinden ek araçlar da takılabiliyor.\n\n- **Electron ve React 19:** Masaüstü uygulamasının temeli. Yerel dosyalara, terminale ve çalışan uygulamaya aynı yerden erişmeyi sağlıyor.\n- **React Flow:** Sayfaların dizildiği tuval.\n- **CodeMirror:** Kod düzenleme bölümü.\n- **Git worktree:** Değişiklikler güvenli bir kopyada yapılıyor, asıl klasörünüze dokunulmuyor.\n- **node-pty:** Projenin kendi geliştirme sunucusunu terminaldeki gibi başlatıyor.\n\nSon madde önemli: Onlook projeyi **kendi araçlarıyla çalıştırdığı için** belirli bir web framework'üne bağlı kalmıyor.\n\nKod bilgisayarınızda duruyor. Yine de istekleriniz ve ilgili kod, bağladığınız ajanın model servisine gidebilir; \"yerel öncelikli\" ifadesini tamamen çevrimdışı diye okumamak gerekiyor.",
+        "why": "Bugün **85 yıldız** aldı. Patlama değil, 28 bin yıldızı aşmış bir proje için canlı bir gün.\n\n**Neden ilgi görüyor?**\n- Terminalde çalışan ajanlar güçlü, ama görsel iş yaparken **sonucu görmeden konuşmak** zor. Onlook bu boşluğu dolduruyor.\n- Kendi aboneliğini getirme modeli, ikinci bir yapay zekâ ücreti ödeme ihtiyacını azaltıyor.\n- README kendisini Figma, V0, Replit Agent ve Webflow'a açık kaynaklı alternatif olarak konumluyor.\n\n**Yön değişikliği de dikkat çekici:** Önceki sürüm tarayıcıda çalışıyordu ve artık ayrı bir `v1` dalında duruyor. Yeni ürün, yerelde çalışan bir masaüstü uygulaması.\n\n**Kime hitap ediyor?**\n- Koda dokunmak isteyen tasarımcılara\n- Arayüzü hızla denemek isteyen ön yüz geliştiricilerine\n- Tasarımcı ile geliştirici arasındaki gidip gelmeyi azaltmak isteyen ekiplere",
+        "evolve": "**Eksikler**\n- **Hazır Linux sürümü yok**; şimdilik bekleme listesi var. Kaynaktan derleme belgesi de Mac'i anlatıyor.\n- Resmî indirmede kullanım analitiği **varsayılan olarak açık**. Ayarlardan kapatılabiliyor.\n- Projenin önce yerelde çalışması gerekiyor. Kurulumu zor bir sistemde tasarımcı yine geliştiriciye ihtiyaç duyar.\n- Kod Apache 2.0 lisanslı, ancak ikonlar ve marka öğeleri kapsam dışı. Fork'layanların bunları değiştirmesi gerekiyor.\n\n**Fırsatlar**\n- **Tasarım sistemi denetimi:** Ajanın şirket bileşenleri yerine yeni renk ve düğmeler uydurduğunu yakalayan bir kontrol çok işe yarar.\n- **Görsel fark raporu:** Pull request'e önce ve sonra görüntülerinin otomatik eklenmesi incelemeyi hızlandırır.\n- **Sahte veriyle çalışma:** Arka uca bağlanmadan ekranları örnek verilerle açabilmek, karmaşık kurumsal uygulamalarda giriş engelini düşürür.\n\nBugünkü **UI UX Pro Max** ile ilginç bir ikili oluşturuyor: biri ajana tasarım kurallarını veriyor, diğeri sonucu görüp düzeltme alanı sağlıyor."
+      },
+      "glossary": [
+        {
+          "term": "Tuval (canvas)",
+          "def": "Ekranların serbestçe yerleştirilip yakınlaştırılabildiği geniş çalışma alanı."
+        },
+        {
+          "term": "Yapay zekâ ajanı",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanarak işi yürüten yapay zekâ programı."
+        },
+        {
+          "term": "Pull request",
+          "def": "Kod değişikliğinin ana projeye alınmadan önce incelemeye sunulması."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ modellerinin dış araçlara ve veri kaynaklarına standart bir yolla bağlanmasını sağlayan açık protokol."
+        },
+        {
+          "term": "Claude Code / Codex",
+          "def": "Proje dosyalarını okuyup değiştirebilen, kod yazmaya odaklı yapay zekâ ajanları."
+        },
+        {
+          "term": "Electron",
+          "def": "Web teknolojileriyle masaüstü uygulaması yapmayı sağlayan altyapı."
+        },
+        {
+          "term": "React",
+          "def": "Arayüzleri yeniden kullanılabilir parçalarla geliştirmeye yarayan JavaScript kütüphanesi."
+        },
+        {
+          "term": "React Flow",
+          "def": "Taşınabilir kutular ve bağlantılardan oluşan etkileşimli tuvaller için React kütüphanesi."
+        },
+        {
+          "term": "CodeMirror",
+          "def": "Uygulamaların içine kod düzenleyici eklemeye yarayan bileşen."
+        },
+        {
+          "term": "Git worktree",
+          "def": "Aynı deponun başka bir klasörde ayrı çalışma kopyasını açan Git özelliği."
+        },
+        {
+          "term": "node-pty",
+          "def": "Bir uygulamanın arka planda gerçek bir terminal açıp yönetmesini sağlayan kütüphane."
+        },
+        {
+          "term": "Geliştirme sunucusu",
+          "def": "Uygulamayı geliştiricinin bilgisayarında çalıştırıp değişiklikleri hızla gösteren program."
+        },
+        {
+          "term": "Framework",
+          "def": "Uygulama geliştirmek için hazır yapı ve kurallar sunan yazılım iskeleti."
+        },
+        {
+          "term": "Yerel öncelikli (local-first)",
+          "def": "Dosyaların ve temel işlemlerin buluttan önce kullanıcının bilgisayarında tutulması yaklaşımı."
+        },
+        {
+          "term": "Dal (branch)",
+          "def": "Aynı projenin ana koddan ayrı ilerleyen sürüm çizgisi."
+        },
+        {
+          "term": "Ön yüz (frontend)",
+          "def": "Uygulamanın kullanıcının gördüğü ve etkileşime girdiği bölümü."
+        },
+        {
+          "term": "Arka uç (backend)",
+          "def": "Uygulamanın kullanıcıya görünmeyen, veriyi ve iş kurallarını yöneten sunucu tarafı."
+        },
+        {
+          "term": "Fork",
+          "def": "Bir projenin kopyasını alıp ayrı olarak geliştirmek."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren ve patent hakları konusunda da güvence içeren açık kaynak lisansı."
+        },
+        {
+          "term": "Tasarım sistemi",
+          "def": "Renk, yazı tipi, boşluk ve bileşen kurallarını tek yerde toplayan rehber."
+        }
+      ]
+    }
+  ]
+}
