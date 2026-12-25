@@ -1,0 +1,455 @@
+{
+  "date": "2026-12-25",
+  "projects": [
+    {
+      "name": "anthropics/sandbox-runtime",
+      "url": "https://github.com/anthropics/sandbox-runtime",
+      "stars": "8.5k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Bir kodlama ajanına terminal erişimi verdiğinizde, ajan sizin yetkilerinizle çalışır: SSH anahtarlarınızı okuyabilir, istediği siteye veri gönderebilir. Sandbox Runtime (`srt`) bu alanı daraltıyor. Bir komutun **hangi dosyalara ve hangi internet adreslerine** erişebileceğini işletim sistemi düzeyinde sınırlıyor.\n\nKullanımı basit: komutun başına `srt` yazıyorsunuz. Örneğin `srt \"curl example.com\"`, adres izin listesinde yoksa engelleniyor.\n\n- Kodlama ajanlarını ve çalıştırdıkları komutları\n- Yerel MCP sunucularını\n- Güvenmediğiniz herhangi bir programı\n\nkonteyner kurmadan kısıtlayabiliyorsunuz. Claude Code için geliştirilmiş, ama tek başına da kullanılabiliyor.",
+        "tech": "**Temel karar:** Yeni bir yalıtım katmanı yazmak yerine her işletim sisteminin kendi mekanizmasını kullanmak.\n\n- **macOS:** `sandbox-exec` ve o anda üretilen Seatbelt profilleri. Ek kurulum gerekmiyor.\n- **Linux:** `bubblewrap`, ayrı ağ ad alanı ve seccomp filtreleri.\n- **Windows (alfa):** Ayrı bir yerel kullanıcı, kısıtlı erişim belirteci ve Windows'un ağ filtreleme altyapısı.\n\n**İki farklı varsayılan var:**\n- **Ağ kapalı başlıyor.** Yalnızca izin verdiğiniz alan adlarına çıkılabiliyor. Trafik, kuralları uygulayan HTTP ve SOCKS5 vekil sunucularından geçiyor.\n- **Dosyada okuma açık, yazma kapalı.** Bu yüzden `~/.ssh` gibi hassas klasörleri okumaya **sizin kapatmanız** gerekiyor.\n\nAraç hem komut satırından hem TypeScript kütüphanesi olarak kullanılabiliyor. 18 Aralık'ta çıkan **0.0.84** sürümü, macOS'ta yalnızca ağı kısıtlayan `networkOnly` seçeneğini ekledi.",
+        "why": "Bugün **435 yıldız** aldı; toplamı 8,5 bin olan bir proje için güçlü bir oran.\n\n**Neden ilgi çekiyor?**\n- Ajanlar artık uzun süre gözetimsiz çalışıyor. Her komutu tek tek onaylamak yorucu, hepsine izin vermek riskli. Sandbox **üçüncü bir yol** sunuyor: sınırı baştan çizmek.\n- Ajanın okuduğu bir sayfadaki gizli talimat onu yanıltsa bile, izinsiz adrese veri göndermek zorlaşıyor.\n- Docker'a göre hafif ve var olan geliştirme ortamınızla çalışıyor.\n\n**Kime hitap ediyor?**\n- Kodlama ajanlarını günlük işinde kullananlara\n- Ajan ürünü geliştiren ekiplere\n- Üçüncü taraf MCP sunucularını temkinli denemek isteyenlere\n\nBugün listede Pydantic'in Monty projesi de var. İkisi aynı soruna farklı yerden yaklaşıyor: biri gerçek programları çitle çeviriyor, diğeri baştan kısıtlı bir Python sunuyor.",
+        "evolve": "**Dikkat edilecekler**\n- Proje **beta araştırma önizlemesi**; API'ler ve ayar biçimi değişebilir.\n- Windows desteği alfa aşamasında. `curl.exe` ve PowerShell'in web istekleri gibi Schannel kullanan araçlar sandbox içinde HTTPS bağlantısı kuramıyor.\n- Ubuntu 24.04 ve sonrasında ek bir çekirdek ayarı gerekebiliyor.\n- Geniş izinler korumayı zayıflatır. Örneğin Docker soketini açmak, sandbox'ın dışına uzanan güçlü bir kapı bırakır.\n\n**Fırsatlar**\n- **Hazır profiller:** Node, Python veya veritabanı işleri için sınanmış ayar şablonları başlangıcı kolaylaştırır.\n- **Öğrenme modu:** Programı bir kez izleyip gereken en dar izin listesini öneren bir araç çok işe yarar.\n- **Kurumsal politika:** Merkezden dağıtılan ve kullanıcının gevşetemediği kurallar, şirketlerde benimsenmeyi hızlandırır.\n\n**ERP tarafında:** Test veritabanına bağlanan bir ajanı yalnızca o sunucuya çıkabilecek şekilde sınırlamak iyi bir ilk deneme olur. HTTP dışı veritabanı bağlantılarının vekil sunucudan geçip geçmediğini önce sınamak gerekir."
+      },
+      "glossary": [
+        {
+          "term": "Sandbox",
+          "def": "Bir programın dışarıya zarar veremeyeceği, erişimi sınırlandırılmış çalışma alanı."
+        },
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atan ve araç kullanan yapay zekâ programı."
+        },
+        {
+          "term": "SSH anahtarı",
+          "def": "Uzak sunuculara parolasız ve güvenli bağlanmayı sağlayan gizli dosya."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ uygulamalarının dış araçlara ve verilere standart bir yolla bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Konteyner",
+          "def": "Bir uygulamayı ihtiyaç duyduğu her şeyle birlikte yalıtılmış biçimde çalıştıran paket."
+        },
+        {
+          "term": "Docker",
+          "def": "Konteyner oluşturmak ve çalıştırmak için en yaygın kullanılan araçlardan biri."
+        },
+        {
+          "term": "Seatbelt",
+          "def": "macOS'un programlara dosya ve ağ kısıtı koymak için kullandığı yerleşik mekanizma."
+        },
+        {
+          "term": "bubblewrap",
+          "def": "Linux'ta programları kısıtlı bir ortamda başlatan küçük yalıtım aracı."
+        },
+        {
+          "term": "Ağ ad alanı (network namespace)",
+          "def": "Linux'ta bir programa sistemin geri kalanından ayrı bir ağ görünümü veren özellik."
+        },
+        {
+          "term": "seccomp",
+          "def": "Bir programın Linux çekirdeğinden isteyebileceği işlemleri filtreleyen güvenlik özelliği."
+        },
+        {
+          "term": "Vekil sunucu (proxy)",
+          "def": "İstekleri asıl hedefe iletmeden önce araya girip denetleyebilen ara program."
+        },
+        {
+          "term": "SOCKS5",
+          "def": "Farklı türde ağ trafiğini bir vekil sunucu üzerinden taşımaya yarayan protokol."
+        },
+        {
+          "term": "Erişim belirteci (token)",
+          "def": "Windows'ta bir programın hangi kullanıcı ve yetkilerle çalıştığını belirten kayıt."
+        },
+        {
+          "term": "İzin listesi (allowlist)",
+          "def": "Yalnızca açıkça yazılanlara izin veren, geri kalan her şeyi engelleyen liste."
+        },
+        {
+          "term": "Schannel",
+          "def": "Windows'un güvenli HTTPS bağlantıları kurmak için kullandığı yerleşik bileşen."
+        },
+        {
+          "term": "Soket",
+          "def": "Programların birbiriyle veri alışverişi yaptığı bağlantı noktası."
+        },
+        {
+          "term": "Çekirdek (kernel)",
+          "def": "İşletim sisteminin donanımı ve programları yöneten en temel parçası."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka programlarca kullanılabilmesi için sunduğu tanımlı bağlantı kapısı."
+        },
+        {
+          "term": "Alfa / beta",
+          "def": "Yazılımın henüz tamamlanmamış, hata ve değişiklik beklenen erken sürüm aşamaları."
+        }
+      ]
+    },
+    {
+      "name": "pydantic/monty",
+      "url": "https://github.com/pydantic/monty",
+      "stars": "9.9k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Yapay zekâ modelleri bir işi çözmek için sık sık küçük Python kodları yazıyor. Bu kodu doğrudan sunucunuzda çalıştırmak tehlikeli; her seferinde konteyner açmak ise yavaş ve masraflı. Monty bu boşluk için yazılmış **küçük ve kısıtlı bir Python yorumlayıcısı**.\n\nMonty içinde çalışan kod için dosya sistemi, ortam değişkenleri ve ağ **hiç yok**. Kod dış dünyaya yalnızca sizin verdiğiniz fonksiyonlar ve klasörler üzerinden ulaşıyor.\n\nÖrneğin modele yalnızca `siparis_getir()` fonksiyonunu verirseniz, model gelen veriyi süzüp toplayabilir ama başka hiçbir şeye erişemez. Bugünkü listedeki Sandbox Runtime gerçek programları sınırlarken, Monty kısa hesap ve veri işleme kodlarına odaklanıyor.",
+        "tech": "**Temel karar:** Tam Python'u kilitlemeye çalışmak yerine, Rust ile sıfırdan **dar kapsamlı bir yorumlayıcı** yazmak. Tehlikeli kapılar sonradan kapatılmıyor, baştan konmuyor.\n\n- **Hız:** Projenin kendi ölçümünde hazır havuzdan yeni sandbox 0,8 ms'de açılıyor. Aynı tabloda Docker 195 ms, Pyodide 2700 ms.\n- **Az bellek:** Her işçi, tanınan bellek sınırına ek olarak yaklaşık 2 MB kullanıyor.\n- **Anlık görüntü (snapshot):** Çalışan kod bir fonksiyon çağrısında durdurulup baytlara çevrilebiliyor, sonra **başka bir makinede** kaldığı yerden sürebiliyor.\n- **Bağlayıcılar:** Python, JavaScript/TypeScript ve Rust paketleri var.\n\nSnapshot özelliği insan onayı için çok uygun: kod hassas bir çağrıda bekler, onay gelince devam eder.\n\nSon kararlı sürüm 24 Kasım tarihli **1.7.0**. Beta aşamasındaki 1.8.0, `yield from` destekli üreteç fonksiyonlarını, `super()` çağrısını ve Python 3.15 davranışını getiriyor.",
+        "why": "Bugün **118 yıldız** aldı ve genel trend listesine girdi. Sayı listenin zirvesine göre mütevazı, fakat ilgi alanlarımızla örtüşmesi yüksek.\n\n**Neden ilgi çekiyor?**\n- Ajanlarda **kod yazdırma yaklaşımı** yayılıyor. Model on ayrı araç çağırmak yerine hepsini birleştiren tek bir kod yazıyor; böylece ara sonuçların modele geri taşınması azalıyor.\n- Bu yaklaşım her istekte kod çalıştırmayı gerektiriyor. Başlangıç süresi o yüzden önemli.\n- Arkasında, Python dünyasında yaygın kullanılan Pydantic kütüphanesinin ekibi var. Monty, Pydantic AI içindeki Code Mode'u da çalıştırıyor.\n\n**Kime hitap ediyor?**\n- Ürününe ajan ekleyen geliştiricilere\n- Kullanıcıdan veya modelden gelen küçük formülleri güvenle çalıştırmak isteyenlere\n- Ayrı bir sandbox servisine para ödemek istemeyen ekiplere",
+        "evolve": "**Dikkat edilecekler**\n- **Tam Python değil.** Üçüncü taraf kütüphaneler yok, yani pandas veya NumPy çalışmıyor. Standart kütüphane de sınırlı.\n- Süre ve bellek sınırları **siz ayarlamadıkça kapalı**. Sonsuz döngüye karşı bunları mutlaka tanımlayın.\n- Snapshot dosyalarının doğruluğu denetlenmiyor; güvenilmeyen kaynaktan gelen bir dosya yüklenmemeli.\n- Sandbox uygulamanızın makinesinde çalışıyor. Olası bir kaçış o makineye ulaşır.\n- En zayıf nokta çoğu zaman verdiğiniz fonksiyonlardır: `sql_calistir(metin)` gibi geniş bir fonksiyon bütün korumayı boşa çıkarabilir.\n\n**Fırsatlar**\n- **Tablo işlemleri:** Yerleşik ve güvenli bir veri tablosu modülü, raporlama işlerinde büyük eksiği kapatır.\n- **Hazır onay ekranı:** Snapshot'ları kullanan bir bekletme ve onaylama arayüzü kurumsal kullanımı kolaylaştırır.\n\n**ERP tarafında:** Ajana yalnızca salt okunur, dar kapsamlı sorgu fonksiyonları vermek iyi bir model. Ajan stok ve sipariş verisini kendi koduyla birleştirir, veritabanına serbest SQL gönderemez."
+      },
+      "glossary": [
+        {
+          "term": "Yorumlayıcı (interpreter)",
+          "def": "Yazılmış kodu okuyup adım adım çalıştıran program."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın dışarıya zarar veremeyeceği, erişimi sınırlandırılmış çalışma alanı."
+        },
+        {
+          "term": "Konteyner",
+          "def": "Bir uygulamayı ihtiyaç duyduğu her şeyle birlikte yalıtılmış biçimde çalıştıran paket."
+        },
+        {
+          "term": "Docker",
+          "def": "Konteyner oluşturmak ve çalıştırmak için en yaygın kullanılan araçlardan biri."
+        },
+        {
+          "term": "Ortam değişkeni",
+          "def": "Programlara dışarıdan ayar veya gizli anahtar aktarmak için kullanılan isimli değer."
+        },
+        {
+          "term": "Rust",
+          "def": "Bellek hatalarını derleme aşamasında önlemeye odaklanan hızlı bir programlama dili."
+        },
+        {
+          "term": "Pyodide",
+          "def": "Python'un tarayıcıda ve JavaScript ortamlarında çalışabilen sürümü."
+        },
+        {
+          "term": "Havuz (pool)",
+          "def": "Bekleme süresini azaltmak için önceden hazır tutulan işçi veya bağlantı grubu."
+        },
+        {
+          "term": "İşçi (worker)",
+          "def": "Ana programın verdiği işi ayrı olarak yürüten yardımcı süreç."
+        },
+        {
+          "term": "Snapshot",
+          "def": "Çalışan bir programın o anki durumunun, sonra devam ettirilebilecek şekilde kaydedilmiş hâli."
+        },
+        {
+          "term": "Bağlayıcı (binding)",
+          "def": "Bir dilde yazılmış kütüphaneyi başka bir dilden kullanmayı sağlayan ara katman."
+        },
+        {
+          "term": "Üreteç (generator)",
+          "def": "Sonuçları tek seferde değil, istendikçe birer birer üreten fonksiyon."
+        },
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atan ve araç kullanan yapay zekâ programı."
+        },
+        {
+          "term": "Araç çağrısı",
+          "def": "Yapay zekâ modelinin dışarıdaki bir fonksiyonu çalıştırma isteği."
+        },
+        {
+          "term": "Code Mode",
+          "def": "Modelin araçları tek tek çağırmak yerine onları kullanan bir kod yazdığı çalışma biçimi."
+        },
+        {
+          "term": "Pydantic",
+          "def": "Python'da verinin beklenen biçime uyup uymadığını denetleyen yaygın kütüphane."
+        },
+        {
+          "term": "Standart kütüphane",
+          "def": "Bir programlama diliyle birlikte hazır gelen modüllerin tümü."
+        },
+        {
+          "term": "pandas / NumPy",
+          "def": "Python'da tablo ve sayısal veri işlemek için kullanılan popüler kütüphaneler."
+        },
+        {
+          "term": "SQL",
+          "def": "İlişkisel veritabanlarında veri sorgulamak ve değiştirmek için kullanılan standart dil."
+        }
+      ]
+    },
+    {
+      "name": "awslabs/aidlc-workflows",
+      "url": "https://github.com/awslabs/aidlc-workflows",
+      "stars": "7.3k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Kodlama ajanları küçük işlerde hızlı, ama proje büyüdükçe neyin neden yapıldığı kayboluyor. AI-DLC (AI-Driven Development Life Cycle), ajanı **aşamaları belli bir yazılım sürecine** sokuyor.\n\nİş, `/aidlc Stok yönetimi için bir REST API yap` gibi tek bir istekle başlıyor. Sonra süreç beş evreden geçiyor:\n\n- **Initialization:** Hazırlık\n- **Ideation:** Fikrin netleşmesi\n- **Inception:** Gereksinim ve planlama\n- **Construction:** Kodlama ve test\n- **Operation:** İşletim\n\nIdeation'dan itibaren her aşamanın sonunda **sizin onayınız** bekleniyor. Construction evresinde rutin kontrol noktalarının kendiliğinden geçmesine izin verebiliyorsunuz. Gereksinimler, kararlar ve testler proje klasöründe kayıtlı kalıyor.",
+        "tech": "**Temel karar:** Sıradaki adımı yapay zekâya bırakmamak. Hangi aşamaya geçileceğini ve nerede durulacağını **kurallı bir motor** belirliyor; ajan yalnızca o aşamanın işini yapıyor.\n\n- **33 aşama:** Her birinin girdisi, adımları, çıktısı ve sorumlu ajanı tanımlı.\n- **14 ajan:** 11 alan uzmanı, 2 gözden geçiren ve akışı uyarlayan 1 düzenleyici.\n- **11 hazır kapsam:** Hata düzeltmeden kurumsal teslimata kadar. Küçük iş için bütün süreci çalıştırmak gerekmiyor.\n- **Kalıcı durum ve denetim izi:** İlerleme `aidlc-state.md` dosyasında, kararlar `audit/` klasöründe tutuluyor.\n- **Araçtan bağımsız çekirdek:** Claude Code, Kiro, Codex CLI, Cursor, opencode ve GitHub Copilot aynı çekirdeği kullanıyor.\n\nMotor TypeScript ile yazılmış ve Bun ile çalışıyor. Hazır kurulum programı sayesinde son kullanıcının Bun veya Node.js kurması gerekmiyor.",
+        "why": "Bugün **415 yıldız** aldı. Toplamı 7,3 bin olduğu için bu, **tabanına göre yüksek** bir günlük artış. README'de kararlı sürüm 2.12.0 görünüyor; 2.12.1 için neredeyse her gün önizleme sürümü yayımlanıyor.\n\n**Neden ilgi çekiyor?**\n- Ekipler \"ajan kodu yazdı ama kim, neyi, neye dayanarak onayladı?\" sorusuna yanıt arıyor. Denetim izi ve onay kapıları tam bunu hedefliyor.\n- Tek bir ajana bağlı kalmıyor. Ekipte herkes farklı araç kullansa da süreç ortak.\n- Amazon'un AWS Labs çatısı altında geliştirilmesi kurumsal tarafta dikkat çekiyor.\n\n**Kime hitap ediyor?**\n- Birden çok kişinin ve ajanın aynı projede çalıştığı ekiplere\n- Denetime tabi kurumlara\n- Gereksinimden teste izlenebilirlik isteyen **ERP uyarlama ekiplerine**\n\nDaha önce incelediğimiz `github/spec-kit` ile aynı aileden; AI-DLC işletim evresine kadar uzanan daha geniş bir süreç öneriyor.",
+        "evolve": "**Dikkat edilecekler**\n- **Küçük işler için ağır kaçabilir.** Tek satırlık bir düzeltmede bunca onay, kazançtan çok yük getirir. Dar kapsamlı profille başlamak daha doğru.\n- Çok aşama, çok model kullanımı demek. Proje de maliyetin ve çıktıların gözden geçirilmesini öneriyor.\n- Onay kapısı ancak gerçekten okunursa işe yarar. Alışkanlıkla verilen onay, kâğıt üzerinde bir güvence olarak kalır.\n- Önizleme sürümleri çok sık değişiyor; ekipte tek bir kararlı sürüme sabitlenmek iyi olur.\n\n**Fırsatlar**\n- **Maliyet göstergesi:** Aşama başına harcanan token ve süreyi göstermek, hangi adımın değer kattığını ortaya çıkarır.\n- **Jira veya Azure DevOps bağlantısı:** Onayların ekibin zaten kullandığı araca düşmesi benimsenmeyi artırır.\n\n**ERP tarafında:** Eklenti yapısı üzerine bir **IFS veya PL/SQL uyarlaması** ilginç olur. Paket bağımlılık incelemesi, çekirdek nesnelere dokunmama kuralı ve sürüm yükseltme etkisi ayrı aşamalar olarak tanımlanabilir."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atan ve araç kullanan yapay zekâ programı."
+        },
+        {
+          "term": "Yazılım geliştirme yaşam döngüsü",
+          "def": "Bir yazılımın fikirden kullanıma ve bakıma kadar geçtiği aşamaların tümü."
+        },
+        {
+          "term": "REST API",
+          "def": "Verilere web adresleri ve standart HTTP istekleriyle erişilen yaygın bağlantı düzeni."
+        },
+        {
+          "term": "Onay kapısı (approval gate)",
+          "def": "İnsan onaylamadan sürecin sonraki adıma geçmediği kontrol noktası."
+        },
+        {
+          "term": "Denetim izi (audit trail)",
+          "def": "Kimin, neyi, ne zaman yaptığını sonradan incelenebilecek şekilde tutan kayıt."
+        },
+        {
+          "term": "Kapsam (scope)",
+          "def": "Belirli bir iş türünde hangi aşamaların çalışacağını belirleyen hazır seçim."
+        },
+        {
+          "term": "Çekirdek (core)",
+          "def": "Farklı araçların ortak kullandığı, projenin temel mantığını içeren bölüm."
+        },
+        {
+          "term": "TypeScript",
+          "def": "JavaScript'e veri türü denetimi ekleyen programlama dili."
+        },
+        {
+          "term": "Bun",
+          "def": "JavaScript ve TypeScript kodunu çalıştıran, Node.js'e alternatif hızlı araç."
+        },
+        {
+          "term": "Node.js",
+          "def": "JavaScript kodunu tarayıcı dışında, örneğin sunucuda çalıştıran ortam."
+        },
+        {
+          "term": "README",
+          "def": "Bir projenin ne olduğunu ve nasıl kullanıldığını anlatan giriş belgesi."
+        },
+        {
+          "term": "Önizleme sürümü",
+          "def": "Kararlı sürümden önce denenmek üzere yayımlanan ve hata içerebilen sürüm."
+        },
+        {
+          "term": "İzlenebilirlik",
+          "def": "Bir gereksinimin hangi kararla, kodla ve testle karşılandığının takip edilebilmesi."
+        },
+        {
+          "term": "Token",
+          "def": "Yapay zekâ modellerinin metni işlerken kullandığı küçük parça; ücret genelde buna göre hesaplanır."
+        },
+        {
+          "term": "Eklenti (plugin)",
+          "def": "Bir programa ana kodunu değiştirmeden yeni özellik ekleyen parça."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok ve üretim gibi şirket süreçlerini tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve servis ağırlıklı şirketlerin kullandığı bir ERP yazılımı."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanında iş kurallarını yazmak için kullanılan programlama dili."
+        },
+        {
+          "term": "Jira / Azure DevOps",
+          "def": "Ekiplerin iş ve görev takibi yaptığı yaygın proje yönetim araçları."
+        }
+      ]
+    },
+    {
+      "name": "Thysrael/Horizon",
+      "url": "https://github.com/Thysrael/Horizon",
+      "stars": "17.2k",
+      "language": "Python",
+      "sections": {
+        "serves": "Teknoloji haberlerini takip etmek; Hacker News, Reddit, RSS, X ve GitHub arasında dolaşmak demek. Çoğu içerik tekrar ya da gürültü. Horizon bu kaynakları sizin yerinize tarayıp **günlük kısa bir bülten** hazırlıyor.\n\nYaptığı iş üç cümleyle:\n\n- Kaynaklardan yeni içerikleri topluyor\n- Yapay zekâ ile puanlayıp önemsizleri ve aynı haberin kopyalarını eliyor\n- Kalanlara arka plan bilgisi ve topluluk yorumlarını ekleyip özetliyor\n\nBülten e-posta, Slack, Discord, WeChat veya kendi web siteniz üzerinden gelebiliyor. Ana diller İngilizce ve Çince. Hangi konunun önemli olduğunu siz belirliyorsunuz; haber akışını bir platformun algoritmasına bırakmıyorsunuz.",
+        "tech": "**Temel karar:** Haber seçme ölçütünü kodun içine gömmek yerine **düzenlenebilir profil dosyalarına** taşımak.\n\n- **Toplama:** Hacker News, RSS, Reddit, Telegram, X, GitHub, OpenBB, GDELT ve Google News.\n- **Eleme:** Her içerik 0-10 arası puan alıyor, eşiğin altında kalanlar düşüyor. Ardından konu tekrarları temizleniyor ve kotalarla denge sağlanıyor.\n- **Zenginleştirme:** `history_search` aracı eski bültenlerde BM25 ile arama yapıyor, böylece bir haber önceki gelişmelere bağlanabiliyor.\n- **Model esnekliği:** OpenAI, Gemini, Claude, DeepSeek ve yerel çalışan Ollama kullanılabiliyor. Bir model yanıt vermezse sıradakine geçiliyor.\n- **Çalıştırma:** Komut satırı, Docker Compose veya zamanlanmış GitHub Actions.\n\n24 Aralık'ta çıkan **2.0.0** sürümü profil sistemini getirdi. Teknoloji, blog ve finans gibi beş hazır profil var; yenisini eklemek için Python bilmek gerekmiyor, Markdown ve JSON düzenlemek yetiyor.",
+        "why": "Bugün **361 yıldız** aldı. Büyük 2.0 sürümünün **dün çıkmış olması** ilginin olası sebebi; zamanlama uyuşuyor, ama kesin bir veri yok.\n\n**Neden ilgi çekiyor?**\n- Bilgi yorgunluğu herkesin tanıdığı bir sorun ve çözümün çıktısı ilk gün görülüyor.\n- Ayrı sunucu şart değil: GitHub Actions üzerinde zamanlanmış görev olarak çalışabiliyor.\n- Aynı işlem hattı farklı alanlara uyarlanabiliyor. Hazır profiller arasında uçuş simülasyonu haberleri bile var.\n\n**Kime hitap ediyor?**\n- Alanını düzenli izlemek isteyen geliştirici ve araştırmacılara\n- Ekibine iç bülten hazırlayanlara\n- Yapay zekâ işlem hattı kurmayı gerçek bir örnekten öğrenmek isteyenlere\n\nŞu an okuduğunuz günlük analiz de benzer bir fikre dayanıyor: çok kaynaktan az ama anlamlı içerik seçmek.",
+        "evolve": "**Dikkat edilecekler**\n- **Puanı model veriyor.** Önemli ama sıra dışı bir haber eşiğin altında kalabilir. Elenenlere ara sıra göz atmak iyi olur.\n- Özetler hata içerebilir; karar vermeden önce asıl kaynağı açın.\n- 1.x sürümünden geçiş geriye uyumsuz. Eski `filtering` ayarı artık kabul edilmiyor, geçiş rehberini izlemek gerekiyor.\n- X kaynağı ek bir servis ya da tarayıcı kurulumu istiyor.\n- Proje boş zamanlarda sürdürülüyor; kurumsal destek beklenmemeli.\n\n**Fırsatlar**\n- **Geri bildirimle öğrenme:** Okunan ve atlanan haberlere göre puanlamayı ayarlamak seçimi kişiselleştirir.\n- **Türkçe çıktı:** 2.0 ile Rusça özet eklendi. Aynı yoldan Türkçe desteği iyi bir ilk katkı olabilir.\n- **Elenenler raporu:** Neyin neden düştüğünü gösteren kısa bir liste güveni artırır.\n\n**ERP tarafında:** Oracle güvenlik duyuruları, IFS topluluk yazıları ve mevzuat değişikliklerini izleyen bir profil, danışman ekipler için kullanışlı bir sabah bülteni olur."
+      },
+      "glossary": [
+        {
+          "term": "RSS / Atom",
+          "def": "Sitelerin yeni içeriklerini programların okuyabileceği standart biçimde yayımladığı akış."
+        },
+        {
+          "term": "Hacker News",
+          "def": "Yazılım ve girişim haberlerinin paylaşılıp tartışıldığı popüler topluluk sitesi."
+        },
+        {
+          "term": "Algoritma",
+          "def": "Bir sonuca ulaşmak için izlenen adımlar; burada akışta neyin gösterileceğini seçen kurallar."
+        },
+        {
+          "term": "Profil",
+          "def": "Bir içerik türünün nasıl puanlanıp özetleneceğini tanımlayan ayar klasörü."
+        },
+        {
+          "term": "OpenBB",
+          "def": "Finansal verilere ve haberlere erişim sağlayan açık kaynaklı platform."
+        },
+        {
+          "term": "GDELT",
+          "def": "Dünya genelindeki haberleri sürekli toplayan büyük açık veri projesi."
+        },
+        {
+          "term": "Eşik (threshold)",
+          "def": "Bir içeriğin seçilmesi için geçmesi gereken en düşük puan."
+        },
+        {
+          "term": "BM25",
+          "def": "Aranan kelimelerin geçme sıklığına ve ayırt ediciliğine göre metinleri sıralayan arama yöntemi."
+        },
+        {
+          "term": "Ollama",
+          "def": "Yapay zekâ modellerini kendi bilgisayarınızda çalıştırmayı sağlayan araç."
+        },
+        {
+          "term": "Docker Compose",
+          "def": "Birden çok konteyneri tek ayar dosyasıyla birlikte başlatan araç."
+        },
+        {
+          "term": "GitHub Actions",
+          "def": "GitHub üzerinde kodu otomatik veya zamanlanmış biçimde çalıştıran servis."
+        },
+        {
+          "term": "Markdown",
+          "def": "Düz metne basit işaretlerle başlık, liste ve vurgu ekleyen yazım biçimi."
+        },
+        {
+          "term": "JSON",
+          "def": "Verileri isim ve değer çiftleriyle saklayan, programların kolay okuduğu metin biçimi."
+        },
+        {
+          "term": "İşlem hattı (pipeline)",
+          "def": "Verinin sırayla geçtiği, her birinin çıktısı sonrakine giden adımlar dizisi."
+        },
+        {
+          "term": "Geriye uyumsuz değişiklik",
+          "def": "Eski ayar veya kodun güncellemeden sonra değiştirilmeden çalışmamasına yol açan değişiklik."
+        },
+        {
+          "term": "Kota",
+          "def": "Bir kaynak veya konudan bültene girebilecek içerik sayısının üst sınırı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok ve üretim gibi şirket süreçlerini tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve servis ağırlıklı şirketlerin kullandığı bir ERP yazılımı."
+        }
+      ]
+    },
+    {
+      "name": "apache/kafka",
+      "url": "https://github.com/apache/kafka",
+      "stars": "34.5k",
+      "language": "Java",
+      "sections": {
+        "serves": "Bir şirkette sipariş oluştuğunda stok, fatura, kargo ve raporlama sistemlerinin hepsinin haberi olmalı. Her sistemi diğerlerine tek tek bağlamak kısa sürede içinden çıkılmaz bir ağ yaratıyor. Kafka araya **ortak bir olay akışı** koyuyor.\n\n- Bir sistem olayı Kafka'ya **bir kez** yazıyor\n- İlgilenen her sistem kendi hızında okuyor\n- Olaylar okununca silinmiyor, belirlenen süre boyunca saklanıyor\n\nBöylece geçici olarak kapanan bir sistem, saklama süresi dolmadan döndüğünde kaldığı yerden devam edebiliyor. Veri hatları, canlı analiz ve sistemler arası entegrasyon en yaygın kullanım alanları.",
+        "tech": "**Temel karar:** Mesajları teslim edince silen bir kuyruk yerine, sona eklenen ve **tekrar okunabilen bir kayıt defteri** tutmak.\n\n- **Konu ve bölümler:** Olaylar konulara ayrılıyor, konular bölümlere dağıtılıyor. Yük böylece birçok sunucuya yayılıyor. Sıralama yalnızca **aynı bölüm içinde** garanti ediliyor.\n- **Kopyalama:** Bölümler birden çok sunucuda tutulabiliyor; bir sunucu düşerse diğeri devralıyor.\n- **KRaft:** 4.0'dan beri ayrı bir ZooKeeper kurulumu yok, küme bilgisini Kafka kendisi yönetiyor.\n- **Kafka Connect:** Veritabanları ve başka sistemler için hazır bağlayıcı altyapısı.\n- **Kafka Streams:** Akan veriyi işleyen Java kütüphanesi.\n\nKod Java ve Scala ile yazılmış. Sunucu için en az **Java 17**, istemciler için Java 11 gerekiyor. Ekimde yayımlanan **4.4.0**, Kafka Connect tarafında hatalı kayıtların ayrı bir yere alınmasıyla ilgili geliştirmeler içeriyor.",
+        "why": "Bugün **121 yıldız** aldı ve Java listesinin üst sıralarında. Bu kadar oturmuş bir altyapı projesi için dikkat çekici, ama **tek bir sebebe bağlayan veri yok**. Depoda dün 4.4.1 ve 3.9.3 için yeni sürüm adayları etiketlendi; bu, projenin canlı olduğunu gösteriyor, ilginin nedenini kanıtlamıyor.\n\n**Neden önemini koruyor?**\n- Yapay zekâ uygulamaları da **güncel veri** istiyor. Gece çalışan toplu aktarımlar birçok senaryoda yetersiz kalıyor.\n- Geniş bir bağlayıcı ve araç ekosistemi var.\n- Apache 2.0 lisansı ticari kullanımda rahatlık sağlıyor.\n\n**Kime hitap ediyor?**\n- Çok sayıda sistemi birbirine bağlayan veri ve altyapı ekiplerine\n- Olay tabanlı mimariye geçen yazılım ekiplerine\n- ERP verisini depo, web ve raporlama sistemlerine anında yaymak isteyen kurumlara",
+        "evolve": "**Dikkat edilecekler**\n- **Her soruna Kafka gerekmez.** Günde birkaç bin mesajlık iş için PostgreSQL tabanlı bir kuyruk daha sade kalır.\n- Bölüm sayısı, saklama süresi ve izleme gerçek uzmanlık istiyor. Yönetilen bir servis çoğu ekip için daha mantıklı.\n- Aynı olay iki kez işlenebilir. Alıcı tarafın tekrarlara dayanıklı yazılması gerekir.\n- 4.x'e geçmeden önce eski istemcilerin uyumluluğu kontrol edilmeli.\n\n**Fırsatlar**\n- **Daha kolay başlangıç:** Küçük kurulumlar için kendini ayarlayan bir mod giriş eşiğini düşürür.\n- **Ajan erişimi:** Yapay zekânın konuları güvenle ve salt okunur inceleyebildiği standart bir arayüz, hata ayıklamayı hızlandırır.\n\n**ERP tarafında:** Oracle değişikliklerini CDC ile Kafka'ya aktarmak, tabloları sürekli sorgulamaktan daha verimli olabilir. Ancak ham tablo değişikliği **iş anlamını taşımaz**. \"Sipariş onaylandı\" gibi olayları PL/SQL katmanında bir outbox tablosuna yazıp oradan yayımlamak daha anlaşılır bir tasarım."
+      },
+      "glossary": [
+        {
+          "term": "Olay akışı (event streaming)",
+          "def": "Sistemlerde olan biteni sürekli akan kayıtlar hâlinde taşıma ve işleme yöntemi."
+        },
+        {
+          "term": "Kuyruk (queue)",
+          "def": "Mesajların işlenene kadar sırayla beklediği yapı."
+        },
+        {
+          "term": "Konu (topic)",
+          "def": "Kafka'da aynı türden olayların toplandığı isimli kanal."
+        },
+        {
+          "term": "Bölüm (partition)",
+          "def": "Bir konunun farklı sunuculara dağıtılabilen parçası."
+        },
+        {
+          "term": "Küme (cluster)",
+          "def": "Tek bir sistem gibi birlikte çalışan sunucular grubu."
+        },
+        {
+          "term": "KRaft",
+          "def": "Kafka'nın küme bilgisini dış araca ihtiyaç duymadan kendi içinde yönetme yöntemi."
+        },
+        {
+          "term": "ZooKeeper",
+          "def": "Eski Kafka sürümlerinin küme yönetimi için ihtiyaç duyduğu ayrı yazılım."
+        },
+        {
+          "term": "Kafka Connect",
+          "def": "Kafka ile veritabanı gibi sistemler arasında hazır bağlayıcılarla veri taşıyan bileşen."
+        },
+        {
+          "term": "Kafka Streams",
+          "def": "Kafka'daki akan veriyi Java uygulaması içinde işlemeyi sağlayan kütüphane."
+        },
+        {
+          "term": "Bağlayıcı (connector)",
+          "def": "İki sistem arasında veri taşımak için hazırlanmış parça."
+        },
+        {
+          "term": "Scala",
+          "def": "Java altyapısı üzerinde çalışan bir programlama dili."
+        },
+        {
+          "term": "İstemci (client)",
+          "def": "Bir sunucuya bağlanıp ondan hizmet alan program."
+        },
+        {
+          "term": "Sürüm adayı (release candidate)",
+          "def": "Ciddi bir hata çıkmazsa resmî sürüm olacak son deneme sürümü."
+        },
+        {
+          "term": "Olay tabanlı mimari",
+          "def": "Sistemlerin birbirini doğrudan çağırmak yerine olaylara tepki vererek çalıştığı tasarım."
+        },
+        {
+          "term": "Yönetilen servis",
+          "def": "Kurulum ve bakımı sağlayıcı firma tarafından üstlenilen bulut hizmeti."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Yaygın kullanılan açık kaynaklı ilişkisel veritabanı."
+        },
+        {
+          "term": "CDC (Change Data Capture)",
+          "def": "Veritabanındaki ekleme, güncelleme ve silmeleri yakalayıp başka sistemlere ileten yöntem."
+        },
+        {
+          "term": "Outbox tablosu",
+          "def": "Yayımlanacak olayların, iş verisiyle aynı işlem içinde kaydedildiği ara tablo."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanında iş kurallarını yazmak için kullanılan programlama dili."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok ve üretim gibi şirket süreçlerini tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    }
+  ]
+}
