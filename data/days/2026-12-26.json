@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-26",
+  "projects": [
+    {
+      "name": "future-agi/future-agi",
+      "url": "https://github.com/future-agi/future-agi",
+      "stars": "5.9k",
+      "language": "Python",
+      "sections": {
+        "serves": "Bir yapay zekâ ajanını yayına almak kolay, **neden yanlış cevap verdiğini bulmak** zor. Prompt'u düzelttiğinizde başka bir şeyi bozup bozmadığınızı da bilemiyorsunuz. Future AGI bu işi tek platformda topluyor.\n\nBir döngü olarak çalışıyor:\n\n- **İzle:** Ajanın her adımını, maliyetini ve süresini kaydet\n- **Değerlendir:** Cevap doğru muydu, değilse neden?\n- **Simüle et:** Sahte kullanıcılarla, canlı veriye dokunmadan dene\n- **İyileştir:** Hatayı gideren değişikliği bul ve kanıtla\n- **Koru:** Canlı trafiği kurallardan geçir\n\nHepsini birden kurmanız gerekmiyor; tek bir parçayla başlayabiliyorsunuz.",
+        "tech": "**Temel karar:** Kapalı bir format yerine açık arayüzler kullanmak. İzler **OpenTelemetry** ile geliyor, model geçidi **OpenAI uyumlu**, veriler **PostgreSQL ve ClickHouse** üzerinde duruyor.\n\n- **Kod değiştirmeden izleme:** Python uygulamasını `fi-instrument python app.py` ile başlatmak çoğu kütüphane için yeterli.\n- **Üç tür değerlendirme:** Düz kod, tek geçişte bakan model ve adım adım araştıran ajan. Ucuz kontrol yetiyorsa pahalısına gerek kalmıyor.\n- **Test dünyası:** Ajanın kullandığı araçların ve veritabanlarının kopyası kuruluyor. Ajan \"rezervasyon iptal edildi\" deyip iptal etmediyse test başarısız sayılıyor.\n- **Geçit:** Go ile yazılmış; yönlendirme, önbellek, bütçe ve güvenlik kuralları burada.\n\nVarsayılan kurulum 2 işlemci ve 4 GB bellek istiyor. Dün çıkan **1.68.2**, geçitteki Gemini araç çağrısı hatalarını düzeltti.",
+        "why": "Bugün **1.180 yıldız** aldı. Toplamı 5,9 bin olan bir proje için bu, yıldızlarının yaklaşık beşte birinin **tek günde** gelmesi demek. Tetikleyen olayı doğrulayan bir kaynak bulamadım.\n\n**Neden ilgi çekebilir?**\n- Ekiplerin çoğu izleme, test ve model geçidi için ayrı araçlar kullanıyor. Burada hepsi **aynı veriyi** paylaşıyor.\n- Kendi sunucunuza kurabiliyorsunuz. Müşteri konuşmalarını dışarı gönderemeyen kurumlar için önemli.\n- Çok hızlı gelişiyor: aralık ayında en az beş sürüm çıktı.\n\n**Kime hitap ediyor?**\n- Canlıda ajan çalıştıran ürün ekiplerine\n- Sesli asistan geliştirenlere\n- Prompt değişikliklerini kod gibi test etmek isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Telemetri varsayılan olarak açık.** Kendi sunucunuza kursanız bile yönetici hesaplarının e-posta adresleri gönderiliyor. `--no-telemetry` ile kurulduğunda e-postasız tek bir kayıt yine gidiyor.\n- **Her şey açık kaynak değil.** Çekirdek Apache 2.0; ama Epoch, Error Feed ve Insights gibi dikkat çekici özellikler kurumsal lisans istiyor.\n- Tek sunuculu kurulumdan dağıtık kuruluma **veri taşıma yolu yok**. Baştan doğru seçin.\n- Yaklaşık 700 açık kayıt var; yoğun geliştirmenin bedeli olabilir.\n\n**Fırsatlar**\n- Kurulumlar arası taşıma aracı, küçük başlayıp büyümek isteyenlerin önünü açar.\n- Yalnızca izleme ve değerlendirme içeren hafif bir paket denemeyi kolaylaştırır.\n\n**ERP tarafında:** Test dünyası fikri çok değerli. Sipariş açan bir ajanı, sahte kayıtlarla dolu bir kopyada denemek ve **veritabanında gerçekten ne değiştiğine** bakmak, sohbet metnini okumaktan çok daha güvenilir."
+      },
+      "glossary": [
+        { "term": "Ajan (agent)", "def": "Verilen hedefe ulaşmak için kendi başına adım atan ve araç kullanan yapay zekâ programı." },
+        { "term": "Prompt", "def": "Yapay zekâ modeline verilen yazılı talimat." },
+        { "term": "İz (trace)", "def": "Bir isteğin baştan sona geçtiği tüm adımların kaydı." },
+        { "term": "OpenTelemetry", "def": "Yazılımların izleme verisini ortak biçimde toplamasını sağlayan açık standart." },
+        { "term": "Değerlendirme (eval)", "def": "Yapay zekâ çıktısının doğruluğunu veya kalitesini belirli ölçütlerle puanlama işlemi." },
+        { "term": "Simülasyon", "def": "Gerçek kullanıcı ve sistemlerin taklidiyle yapılan deneme." },
+        { "term": "Model geçidi (gateway)", "def": "Farklı yapay zekâ modellerine giden isteklerin geçtiği ortak kapı; maliyet ve güvenlik burada denetlenir." },
+        { "term": "OpenAI uyumlu", "def": "OpenAI'ın istek biçimini kabul eden; bu sayede mevcut kodla az değişiklikle çalışan servis." },
+        { "term": "PostgreSQL", "def": "Yaygın kullanılan açık kaynaklı ilişkisel veritabanı." },
+        { "term": "ClickHouse", "def": "Çok büyük veride hızlı analiz sorguları için tasarlanmış veritabanı." },
+        { "term": "Go", "def": "Google'ın geliştirdiği, ağ servislerinde sık kullanılan hızlı ve sade programlama dili." },
+        { "term": "Önbellek (cache)", "def": "Sık istenen sonuçları tekrar hesaplamamak için geçici olarak saklama yöntemi." },
+        { "term": "Araç çağrısı", "def": "Yapay zekâ modelinin dışarıdaki bir fonksiyonu çalıştırma isteği." },
+        { "term": "Gemini", "def": "Google'ın yapay zekâ modeli ailesi." },
+        { "term": "Telemetri", "def": "Bir yazılımın kullanım bilgilerini geliştiricisine otomatik göndermesi." },
+        { "term": "Epoch", "def": "Future AGI'ın, başarısız denemelerden yola çıkarak ajanın daha iyi bir sürümünü arayan özelliği." },
+        { "term": "Error Feed / Insights", "def": "Future AGI'ın hataları gruplayan ve izlerden rapor çıkaran özellikleri." },
+        { "term": "Apache 2.0", "def": "Ticari kullanıma da izin veren yaygın bir açık kaynak lisansı." },
+        { "term": "Dağıtık kurulum", "def": "Yazılımın parçalarının ayrı konteyner veya sunucularda çalıştığı kurulum biçimi." },
+        { "term": "ERP", "def": "Finans, stok ve üretim gibi şirket süreçlerini tek sistemde yöneten kurumsal yazılım." }
+      ]
+    },
+    {
+      "name": "google/or-tools",
+      "url": "https://github.com/google/or-tools",
+      "stars": "15.0k",
+      "language": "C++",
+      "sections": {
+        "serves": "Elinizde 40 iş emri, 6 makine ve sınırlı sayıda operatör var. Hangi iş, hangi makinede, ne zaman yapılmalı? Seçenek sayısı kısa sürede elle denenemeyecek kadar büyüyor. OR-Tools bu tür **\"en iyi planı bul\"** sorularını çözen Google kütüphanesi.\n\nSiz kuralları ve hedefi tanımlıyorsunuz, plan aramasını o yapıyor. Tipik kullanım alanları:\n\n- Üretim ve vardiya çizelgeleme\n- Araç rotası planlama\n- Kutuya, kamyona veya palete yerleştirme\n- İşleri kişilere veya makinelere atama\n\nBir sohbet modeli değil. Kurallara uyan çözümü **matematiksel olarak** arıyor.",
+        "tech": "**Temel karar:** Tek bir yöntem yerine, farklı problem türleri için ayrı çözücüleri aynı pakette sunmak.\n\n- **CP-SAT:** Çizelgeleme gibi \"ya bu ya şu\" kararlarının çok olduğu işler için.\n- **Glop ve PDLP:** Doğrusal programlama için.\n- **Rotalama modülü:** Araç dağıtım ve ziyaret planları için.\n- **MathOpt:** Gurobi veya HiGHS gibi başka çözücülere ortak kapı.\n\nCP-SAT'ta bir iş, başlangıcı, süresi ve bitişi olan bir **aralık** olarak tanımlanıyor. \"Aynı makinede iki iş çakışmasın\" kuralı da bu aralıklar üzerinden yazılıyor.\n\nÇekirdek C++; Python, Java ve C# ile kullanılabiliyor. Kararlı sürüm Ocak 2026 tarihli **9.15**. Kasımda gelen **10.0-rc.1** henüz sürüm adayı: çizelgeleme için yeni bir arama yöntemi ekliyor ve rotalamayı ayrı modüle taşıyor.",
+        "why": "Bugün **127 yıldız** aldı; C++ listesinde günün en yüksek sayısı. Bugüne ait bir duyuru bulamadım. 10.0'ın yaklaşması ilgiyi artırıyor olabilir, ama bu **bir tahmin**.\n\n**Neden önemini koruyor?**\n- Dil modelleri plan **anlatmakta** iyi, yüzlerce kuralı aynı anda **garanti etmekte** zayıf. Modelin problemi tanımladığı, çözücünün hesapladığı ikili yapı mantıklı bir iş bölümü.\n- Apache 2.0 lisanslı ve ücretsiz. Ticari çözücülere başlamadan önce iyi bir ilk adım.\n- Python ile küçük bir model birkaç düzine satırda kurulabiliyor.\n\n**Kime hitap ediyor?**\n- Üretim, lojistik ve planlama yazılımı geliştirenlere\n- Excel'de vardiya planı yapmaktan yorulan ekiplere\n- ERP üzerinde özel planlama çözümü kuran danışmanlara",
+        "evolve": "**Dikkat edilecekler**\n- **10.0 geçişi emek ister.** Python rotalama arayüzü değişiyor, Java için JDK 21 gerekiyor, Python 3.9 desteği kalkıyor. Canlı sistemde şimdilik 9.15'te kalmak daha güvenli.\n- Asıl zorluk kod değil, **kuralları doğru yazmak**. Unutulan tek bir kural, kâğıt üzerinde kusursuz ama uygulanamaz bir plan üretir.\n- Büyük problemlerde en iyi sonuç makul sürede bulunamayabilir. Süre sınırı koyup \"yeterince iyi\" planı kabul etmek gerekir.\n\n**Fırsatlar**\n- **\"Neden çözüm yok?\"** sorusunu sade dille açıklayan bir katman, planlamacıların güvenini artırır.\n- Hazır üretim ve vardiya şablonları başlangıcı hızlandırır.\n\n**ERP ve IFS tarafında:** Bugünün en ilgili projesi. İş emirlerini ve kapasiteyi Oracle'dan okuyan küçük bir Python servisi planı hesaplar, sonucu bir **öneri tablosuna** yazar. Planlamacı onayladıktan sonra PL/SQL API'leri asıl kaydı günceller. Tek bir iş merkeziyle başlamak en doğrusu."
+      },
+      "glossary": [
+        { "term": "Optimizasyon", "def": "Kurallara uyan seçenekler arasından hedefe göre en iyisini bulma işi." },
+        { "term": "Çözücü (solver)", "def": "Tanımlanan kural ve hedefe göre uygun veya en iyi sonucu hesaplayan program." },
+        { "term": "Kısıt (constraint)", "def": "Çözümün mutlaka uyması gereken kural; örneğin bir makinede aynı anda tek iş olması." },
+        { "term": "Çizelgeleme", "def": "İşlerin hangi kaynakta ve ne zaman yapılacağını belirleme." },
+        { "term": "CP-SAT", "def": "OR-Tools'un tam sayılı ve evet/hayır kararları içeren problemler için kullandığı çözücü." },
+        { "term": "Doğrusal programlama", "def": "Hedefin ve kuralların düz oranlarla ifade edildiği optimizasyon yöntemi." },
+        { "term": "Glop / PDLP", "def": "OR-Tools içindeki iki doğrusal programlama çözücüsü." },
+        { "term": "MathOpt", "def": "Bir modeli tek kez yazıp farklı çözücülerle çalıştırmayı sağlayan OR-Tools bileşeni." },
+        { "term": "Gurobi / HiGHS", "def": "Gurobi ticari, HiGHS ise açık kaynaklı bir optimizasyon çözücüsüdür." },
+        { "term": "Rotalama", "def": "Araçların hangi noktalara hangi sırayla gideceğini planlama." },
+        { "term": "Sürüm adayı (release candidate)", "def": "Ciddi bir hata çıkmazsa resmî sürüm olacak son deneme sürümü." },
+        { "term": "JDK", "def": "Java programları geliştirmek ve çalıştırmak için gereken araç paketi." },
+        { "term": "Dil modeli", "def": "Metni anlayıp üretmek üzere eğitilmiş yapay zekâ modeli." },
+        { "term": "Apache 2.0", "def": "Ticari kullanıma da izin veren yaygın bir açık kaynak lisansı." },
+        { "term": "API", "def": "Bir yazılımın başka yazılımlara sunduğu, kuralları belli kullanım arayüzü." },
+        { "term": "İş merkezi", "def": "Üretimde aynı tür işi yapan makine veya ekip grubunun ERP'deki karşılığı." },
+        { "term": "PL/SQL", "def": "Oracle veritabanında iş kurallarını yazmak için kullanılan programlama dili." },
+        { "term": "ERP", "def": "Finans, stok ve üretim gibi şirket süreçlerini tek sistemde yöneten kurumsal yazılım." },
+        { "term": "IFS", "def": "Üretim, bakım ve servis ağırlıklı şirketlerin kullandığı bir ERP yazılımı." }
+      ]
+    },
+    {
+      "name": "bex-co/bex",
+      "url": "https://github.com/bex-co/bex",
+      "stars": "2.4k",
+      "language": "Go",
+      "sections": {
+        "serves": "Render ve Heroku gibi servisler çok rahat: Git deponuzu bağlıyorsunuz, uygulamanız bir web adresiyle yayına giriyor. Karşılığında altyapı ve veri başkasının elinde kalıyor. bex aynı deneyimi **kendi sunucularınızda** sunmayı hedefliyor.\n\nTek panelden şunları yönetebiliyorsunuz:\n\n- Web uygulamaları, arka plan işleri ve zamanlanmış görevler\n- PostgreSQL ve Redis benzeri veri servisleri\n- Alan adları, HTTPS, günlükler ve geri alma\n\nFarkı, **kodlama ajanlarını da kullanıcı sayması**. Claude Code veya Cursor, sizin panelden yaptığınız dağıtımı aynı yetki kurallarıyla yapabiliyor.",
+        "tech": "**Temel karar:** Tek bir Go çekirdeği yazıp bütün arayüzleri onun üzerine ince katmanlar olarak koymak. Panel, REST, GraphQL, MCP ve komut satırı **aynı kurallardan** geçiyor; yalnızca panelde yapılabilen bir dağıtım işlemi yok.\n\n- **Kubernetes operatörü:** İstediğiniz durumu `App` ve `Database` kaynaklarıyla tanımlıyorsunuz, operatör sistemi o duruma getiriyor.\n- **Cluster API:** Alttaki makineleri yönetiyor. Yerelde Docker, gerçek kurulumda Hetzner kullanılıyor.\n- **Render uyumu:** `render.yaml` biçimini ve Render'ın komut satırı aracını destekliyor. Böylece geçiş kolaylaşıyor.\n- **Ajan girişi:** MCP sunucusu OAuth 2.1 kullanıyor; ajana ortak bir şifre yerine geri alınabilir, kullanıcı onaylı yetki veriliyor.\n\nDün çıkan komut satırı sürümü **0.10.1**, silme öncesi onayları ve ajan kısıtlarını genişletti.",
+        "why": "Bugün **138 yıldız** aldı. Dünkü sürümle aynı döneme denk geliyor; bunun ilgiyi getirdiğini **kanıtlayan veri yok**.\n\n**Neden ilgi çekiyor?**\n- Ajanlar kodu dakikalar içinde yazıyor. Darboğaz **yayına alma** adımına kayıyor.\n- Bulut faturalarından ve tek firmaya bağlı kalmaktan kaçınmak isteyenler artıyor.\n- Uyumluluk iddiasını lafta bırakmıyor. Hangi Render özelliğinin var, eksik veya bilerek dışarıda olduğunu kanıtlarıyla bir belgede tutuyor.\n\n**Kime hitap ediyor?**\n- Render kullanan ama kendi altyapısına geçmeyi düşünen ekiplere\n- İç geliştirici platformu kurmak isteyenlere\n- Ajanlara kontrollü dağıtım yetkisi vermeyi deneyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Canlı kullanıma hazır değil.** Proje bunu README'nin en başında kendisi söylüyor; arayüz ve ayarlar değişebilir.\n- \"Kubernetes'i elle yönetmeyin\" diyor, ama kendi sunucunuza kurduğunuzda **Kubernetes'in sorumluluğu sizde**. Tek küçük sunucu için fazla ağır kalır.\n- Render sürekli değişiyor. Uyumu korumak bitmeyen bir iş.\n- Yönetilen veritabanı özelliği, yedekten geri dönmeyi **gerçekten denemeden** güvenilecek bir şey değil.\n\n**Fırsatlar**\n- Tek sunuculu hafif bir mod, kitleyi ciddi biçimde büyütür.\n- Daha fazla bulut sağlayıcısı desteği Hetzner bağımlılığını azaltır.\n- Ajan dağıtımları için otomatik maliyet tahmini ve onay adımı kurumlara güven verir.\n\n**Kurum içinde:** ERP etrafındaki küçük raporlama ve entegrasyon servislerinin test ortamı için izlemeye değer. ERP'nin kendisi için değil."
+      },
+      "glossary": [
+        { "term": "PaaS", "def": "Sunucuyla uğraşmadan uygulama yayımlamayı sağlayan hazır platform hizmeti." },
+        { "term": "Render / Heroku", "def": "Git deposundan uygulama yayımlamayı kolaylaştıran ticari bulut platformları." },
+        { "term": "Git deposu", "def": "Kodun ve değişiklik geçmişinin saklandığı yer." },
+        { "term": "Dağıtım (deploy)", "def": "Uygulamanın yeni sürümünü çalışacağı ortama gönderip yayına alma." },
+        { "term": "HTTPS", "def": "Tarayıcı ile site arasındaki trafiği şifreleyen bağlantı biçimi." },
+        { "term": "PostgreSQL", "def": "Yaygın kullanılan açık kaynaklı ilişkisel veritabanı." },
+        { "term": "Redis", "def": "Veriyi bellekte tutan, çok hızlı anahtar-değer veritabanı." },
+        { "term": "Kodlama ajanı", "def": "Kod yazan, komut çalıştıran ve araç kullanan yapay zekâ programı." },
+        { "term": "Kubernetes", "def": "Çok sayıda konteyneri sunuculara dağıtan ve ayakta tutan yönetim sistemi." },
+        { "term": "Kubernetes operatörü", "def": "Tanımlanan durumu izleyip sistemi otomatik olarak o duruma getiren program." },
+        { "term": "Cluster API", "def": "Kubernetes kümelerini ve altındaki makineleri kurup yönetmek için ortak yöntem." },
+        { "term": "Docker", "def": "Konteyner oluşturmak ve çalıştırmak için en yaygın kullanılan araçlardan biri." },
+        { "term": "Hetzner", "def": "Uygun fiyatlı sunucularıyla bilinen Alman altyapı sağlayıcısı." },
+        { "term": "REST / GraphQL", "def": "Programların bir servisten veri alıp işlem yaptırmasını sağlayan iki yaygın arayüz tarzı." },
+        { "term": "MCP", "def": "Yapay zekâ ajanlarının dış araç ve verilere standart biçimde bağlanmasını sağlayan protokol." },
+        { "term": "OAuth 2.1", "def": "Şifre paylaşmadan bir uygulamaya sınırlı ve geri alınabilir yetki verme standardı." },
+        { "term": "render.yaml", "def": "Render'da hangi servis ve veritabanlarının kurulacağını tanımlayan ayar dosyası." },
+        { "term": "README", "def": "Bir projenin ne olduğunu ve nasıl kullanılacağını anlatan giriş belgesi." },
+        { "term": "ERP", "def": "Finans, stok ve üretim gibi şirket süreçlerini tek sistemde yöneten kurumsal yazılım." }
+      ]
+    },
+    {
+      "name": "google-gemini/demolab",
+      "url": "https://github.com/google-gemini/demolab",
+      "stars": "10.3k",
+      "language": "JavaScript",
+      "sections": {
+        "serves": "Kodlama ajanına \"bana güzel bir site yap\" dediğinizde sonuç çoğu zaman birbirine benziyor: aynı renkler, aynı kartlar, aynı düzen. DemoLab, Gemini ekibinin ajanlara **iyi iş çıkarma yöntemini öğreten** beceri dosyalarını paylaştığı depo.\n\nŞu an dört beceri var:\n\n- **deep-research:** Konuyu parçalara bölüp kaynaklı rapor hazırlıyor\n- **research-visuals:** Raporu grafik ve çizimlerle destekliyor\n- **gemini-frontend-design:** Konuya özgü web arayüzü tasarlatıyor\n- **nano-banana-parallax:** Kaydırdıkça derinlik hissi veren hikâye siteleri kurduruyor\n\nAdı Gemini olsa da Claude Code, Cursor ve Codex'e de kurulabiliyor.",
+        "tech": "**Temel karar:** Uzun talimatları her konuşmaya yüklemek yerine, **yalnızca gerektiğinde okunan** küçük beceri paketleri hazırlamak.\n\nHer becerinin merkezinde bir `SKILL.md` dosyası var. Dosyanın başındaki kısa açıklama, ajana beceriyi ne zaman kullanacağını söylüyor.\n\n**deep-research içindeki kurallar öğretici:**\n- Geniş konu 3-5 ayrı soruya bölünüyor\n- Her alt ajana en fazla 8-12 arama hakkı tanınıyor\n- Önemli sayılar arama özetinden değil, **asıl kaynaktan** doğrulanıyor\n- Takılan alt ajan beklenmiyor, iptal ediliyor\n\n**Tasarım becerisi** de çok somut: en fazla iki yazı tipi ailesi, gövdede üç yazı boyutu, yeterli kontrast. Modellerin sürekli bej tonlarına kaçmaması için ayrıca uyarı var.\n\nParallax becerisi görselleri Node.js ile işliyor, sonucu Playwright ile denetliyor.",
+        "why": "Bugün **870 yıldız** aldı ve genel listenin ikinci sırasında. Depoda yalnızca **12 commit** olduğu düşünülürse 10 binin üzerindeki toplam çok yüksek. Beceriler kasımdan beri tek tek eklendi; sonuncusu 21 Aralık'ta geldi.\n\n**Neden ilgi çekiyor?**\n- Modeli geliştiren ekibin kendi yöntemlerini açması merak uyandırıyor.\n- Kurulum tek komut, denemesi neredeyse bedava.\n- Ekip, tasarım becerisinin becerisiz sonuca göre **%67** oranında tercih edildiğini söylüyor. Bu **kendi ölçümleri**, bağımsız bir test değil.\n\n**Kime hitap ediyor?**\n- Hızlı prototip ve demo hazırlayanlara\n- Kendi ajan becerisini yazmak isteyip iyi örnek arayanlara\n- Tasarımcısı olmayan küçük ekiplere",
+        "evolve": "**Dikkat edilecekler**\n- **Resmî destekli bir Google ürünü değil**; README bunu açıkça belirtiyor.\n- Beceriler Gemini 4 modelleriyle ayarlanmış. Başka modelde aynı sonucu beklemeyin, kendi örneklerinizle karşılaştırın.\n- Paralel çalışan alt ajanlar **maliyeti hızla artırır**. Basit bir soru için deep-research gereksiz.\n- Üçüncü taraf beceriler ajanınızın davranışını değiştirir. Kurmadan önce dosyayı okuyun.\n\n**Fırsatlar**\n- Değerlendirme verileri ve test soruları paylaşılırsa yüzdeler sınanabilir hâle gelir.\n- Sunum, gösterge paneli ve veri yoğun ekranlar için beceriler doğal bir sonraki adım.\n\n**Kendi işinize uyarlayın:** Buradaki asıl ders biçim. Kısa, ölçülebilir ve sınırları belli kurallar yazmak. Aynı kalıpla bir **PL/SQL inceleme becerisi** hazırlanabilir: isimlendirme, hata yönetimi, toplu işlem kullanımı ve IFS'te standart API'leri atlamama kuralları gibi."
+      },
+      "glossary": [
+        { "term": "Beceri (skill)", "def": "Ajanın belirli bir işi nasıl yapacağını anlatan, gerektiğinde yüklenen talimat paketi." },
+        { "term": "SKILL.md", "def": "Bir becerinin açıklamasını ve talimatlarını içeren metin dosyası." },
+        { "term": "Kodlama ajanı", "def": "Kod yazan, komut çalıştıran ve araç kullanan yapay zekâ programı." },
+        { "term": "Alt ajan (subagent)", "def": "Ana ajanın işin bir parçasını devrettiği yardımcı ajan." },
+        { "term": "Gemini", "def": "Google'ın yapay zekâ modeli ailesi." },
+        { "term": "Nano Banana", "def": "Google'ın Gemini ailesindeki görsel üretme ve düzenleme modellerinin adı." },
+        { "term": "Claude Code / Cursor / Codex", "def": "Yazılım geliştirmede kullanılan, farklı firmalara ait yapay zekâ kodlama araçları." },
+        { "term": "Parallax", "def": "Sayfa kaydırılırken katmanların farklı hızda hareket etmesiyle oluşan derinlik etkisi." },
+        { "term": "Kontrast", "def": "Yazı ile arka plan arasındaki parlaklık farkı; okunabilirliği belirler." },
+        { "term": "Node.js", "def": "JavaScript kodunu tarayıcı dışında çalıştıran ortam." },
+        { "term": "Playwright", "def": "Tarayıcıyı otomatik kullanarak web sayfalarını test eden araç." },
+        { "term": "Commit", "def": "Kod deposuna kaydedilen, açıklamalı tek bir değişiklik." },
+        { "term": "Prototip", "def": "Bir fikri denemek için hızlıca hazırlanan ilk örnek." },
+        { "term": "Toplu işlem (bulk)", "def": "PL/SQL'de satırları tek tek değil, gruplar hâlinde işleyerek hız kazanma yöntemi." },
+        { "term": "PL/SQL", "def": "Oracle veritabanında iş kurallarını yazmak için kullanılan programlama dili." },
+        { "term": "API", "def": "Bir yazılımın başka yazılımlara sunduğu, kuralları belli kullanım arayüzü." },
+        { "term": "IFS", "def": "Üretim, bakım ve servis ağırlıklı şirketlerin kullandığı bir ERP yazılımı." }
+      ]
+    },
+    {
+      "name": "TanStack/table",
+      "url": "https://github.com/TanStack/table",
+      "stars": "28.9k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "İş uygulamalarının çoğu aslında tablodan ibaret: siparişler, stoklar, faturalar. Kullanıcı da hep aynı şeyleri istiyor: sırala, filtrele, grupla, sütunu sabitle. Bunları sıfırdan yazmak uzun, hazır tablo bileşenini kendi tasarımınıza uydurmak ise zahmetli.\n\nTanStack Table ortadaki yolu seçiyor: **tablonun mantığını veriyor, görünümünü size bırakıyor**.\n\n- Sıralama, filtreleme, sayfalama\n- Gruplama ve toplam alma\n- Satır ve hücre seçimi\n- Sütun gizleme, sabitleme ve boyutlandırma\n\nEkrana çizilen her satırın HTML'i ve stili tamamen sizin kontrolünüzde.",
+        "tech": "**Temel karar:** \"Headless\" olmak. Hesaplama ve durum yönetimi ortak bir TypeScript çekirdeğinde; React, Vue, Angular, Svelte ve diğerleri için ince bağlayıcılar var.\n\n**9. sürümün getirdikleri:**\n- **Yalnızca kullandığını yükle:** Özellikler tek tek ekleniyor. Temel paket yaklaşık 5 KB'tan başlıyor.\n- **Daha az bellek:** Proje, bazı büyük tablolarda %90'a varan tasarruf bildiriyor.\n- **Hücre seçimi ve birleştirme:** Excel benzeri aralık seçimi artık yerleşik.\n- **React Compiler uyumu:** Durum yönetimi TanStack Store üzerine taşındı.\n\n`useReactTable` artık `useTable` oldu ve kullanılacak özellikleri `features` ile bildirmek zorunlu. Kademeli geçiş için geçici bir `useLegacyTable` sunuluyor.\n\nDün çıkan **9.3.8**, çizim ve güncellemeyi hızlandırıp hücre başına belleği azalttı.",
+        "why": "Bugün **51 yıldız** aldı. Listenin zirvesindeki projelerin yanında mütevazı bir sayı; seçilme nedeni ivmesinden çok **iş uygulamalarına doğrudan yararı**. Dünkü performans sürümüyle zamanlaması örtüşüyor.\n\n**Neden önemini koruyor?**\n- Yapay zekâ tablo görünümünü saniyeler içinde yazabiliyor. Hataya açık olan sıralama, gruplama ve seçim mantığını **denenmiş bir kütüphaneye** bırakmak mantıklı.\n- Paketlerle birlikte ajan becerileri de geliyor. Böylece ajan, eski sürümün değil **kurulu sürümün** kurallarını okuyor.\n- MIT lisanslı.\n\n**Kime hitap ediyor?**\n- Yönetim paneli ve raporlama ekranı geliştirenlere\n- Kendi tasarım sistemi olan ekiplere\n- Excel'e alışkın kullanıcılara web ekranı hazırlayanlara",
+        "evolve": "**Dikkat edilecekler**\n- **Hazır tablo değil.** Beş dakikada şık bir ekran istiyorsanız AG Grid gibi hazır bir bileşen daha uygun olabilir.\n- 8'den 9'a geçiş kırıcı değişiklikler içeriyor. CommonJS desteği kalktı; eski derleme düzenleri sorun yaşayabilir.\n- `useLegacyTable` kalıcı çözüm değil ve paket boyutunu büyütüyor.\n- Erişilebilirlik ve klavye kullanımı büyük ölçüde **sizin sorumluluğunuzda**.\n\n**Fırsatlar**\n- Resmî, erişilebilir ve kopyalanabilir hazır şablonlar başlangıç yükünü azaltır.\n- 8'den 9'a kodu otomatik dönüştüren bir araç geçişi hızlandırır.\n\n**ERP tarafında:** Yüz binlerce satırı tarayıcıya göndermeyin. Filtreleme, sıralama ve sayfalamayı **sunucuda, Oracle sorgusunda** yapın; tablo yalnızca o sayfayı göstersin. Sıralanacak sütun adlarını da izin listesinden seçin, kullanıcıdan gelen metni SQL'e doğrudan eklemeyin."
+      },
+      "glossary": [
+        { "term": "Headless", "def": "Görünüm sunmadan yalnızca mantığı ve hesaplamayı veren kütüphane yaklaşımı." },
+        { "term": "HTML", "def": "Web sayfasının içeriğini ve yapısını tanımlayan işaretleme dili." },
+        { "term": "TypeScript", "def": "JavaScript'e tür denetimi ekleyen programlama dili." },
+        { "term": "React / Vue / Angular / Svelte", "def": "Web arayüzü geliştirmek için kullanılan popüler araçlar." },
+        { "term": "Durum (state)", "def": "Ekranın o anki bilgisi; örneğin seçili satırlar veya etkin filtre." },
+        { "term": "React Compiler", "def": "React uygulamalarını gereksiz yeniden çizimleri azaltacak biçimde otomatik iyileştiren derleyici." },
+        { "term": "TanStack Store", "def": "TanStack ailesinin uygulama durumunu tutan küçük kütüphanesi." },
+        { "term": "Paket boyutu (bundle)", "def": "Kullanıcının tarayıcısına indirilen kodun toplam büyüklüğü." },
+        { "term": "Kırıcı değişiklik", "def": "Eski kodun güncellemeden sonra düzeltilmeden çalışmamasına yol açan değişiklik." },
+        { "term": "CommonJS", "def": "JavaScript'te modül yüklemenin eski yöntemi; yerini ESM alıyor." },
+        { "term": "MIT lisansı", "def": "Ticari kullanım dahil çok az şart koşan açık kaynak lisansı." },
+        { "term": "Ajan becerisi", "def": "Kodlama ajanına belirli bir işi veya kütüphaneyi doğru kullanmayı anlatan talimat paketi." },
+        { "term": "Tasarım sistemi", "def": "Bir kurumun ortak renk, yazı tipi ve arayüz parçaları bütünü." },
+        { "term": "AG Grid", "def": "Hazır görünümle gelen, kurumsal uygulamalarda yaygın bir veri tablosu bileşeni." },
+        { "term": "Erişilebilirlik", "def": "Ekran okuyucu veya yalnızca klavye kullananların da ürünü kullanabilmesi." },
+        { "term": "Sayfalama", "def": "Uzun listeyi küçük parçalara bölüp sırayla gösterme." },
+        { "term": "SQL", "def": "İlişkisel veritabanlarında veri sorgulamak ve değiştirmek için kullanılan standart dil." },
+        { "term": "ERP", "def": "Finans, stok ve üretim gibi şirket süreçlerini tek sistemde yöneten kurumsal yazılım." }
+      ]
+    }
+  ]
+}
