@@ -1,0 +1,411 @@
+{
+  "date": "2026-12-27",
+  "projects": [
+    {
+      "name": "mlflow/mlflow",
+      "url": "https://github.com/mlflow/mlflow",
+      "stars": "30.6k",
+      "language": "Python",
+      "sections": {
+        "serves": "Yapay zekâ uygulaması geliştirirken aynı sorular dönüp duruyor: Hangi prompt daha iyiydi? Bu cevap neden bozuldu? Bu ay modele ne kadar harcadık? MLflow bu soruların yanıtlarını **tek yerde, kayıtlı ve karşılaştırılabilir** tutuyor.\n\nYıllardır makine öğrenmesi deneylerini kaydetmek için bilinen bir araçtı. Şimdi kendini ajanları da kapsayan bir platform olarak tanıtıyor:\n\n- **İzleme:** Ajanın attığı her adımı görme\n- **Değerlendirme:** Cevapları 50'den fazla hazır ölçütle puanlama\n- **Prompt yönetimi:** Sürümleme ve otomatik iyileştirme\n- **Model geçidi:** Yönlendirme, hız sınırı ve yedek modele geçiş\n- **Klasik ML:** Deney takibi, model kaydı ve yayına alma",
+        "tech": "**Temel karar:** İzleme tarafını **OpenTelemetry** standardı üzerine kurmak. Böylece kayıtlar tek bir firmanın biçimine hapsolmuyor.\n\n- **Kolay başlangıç:** `uvx mlflow server` sunucuyu açıyor. Koda `mlflow.openai.autolog()` gibi tek satır eklemek, çağrıları kaydetmeye yetiyor. LangChain, Anthropic ve Bedrock dahil 60'tan fazla araç için hazır destek var.\n- **İki ayrı depo:** Deney ve iz bilgileri veritabanında, model dosyası gibi büyük parçalar dosya deposunda duruyor. Varsayılan veritabanı **SQLite**; büyüyünce **PostgreSQL** ve S3 benzeri depolamaya geçilebiliyor.\n- **Çok dilli:** Python, TypeScript/JavaScript ve Java için SDK sunuyor.\n\n21 Aralık'ta çıkan **3.19.0**, gerçek izleri regresyon testi veri setine dönüştürmeyi ekledi. Yani canlıda yaşanan bir hata, sonraki sürümün testi olabiliyor.",
+        "why": "Bugün **299 yıldız** aldı. Altı gün önceki 3.19.0 sürümü ilgiyi artırmış olabilir, ama **bunu doğrulayan bir veri yok**.\n\n**Neden ilgi çekiyor?**\n- Ajan izleme alanı kalabalık. Dün incelediğimiz Future AGI de aynı sorunu hedefliyor ve bugün 906 yıldızla listede. MLflow'un kozu **olgunluk**: README'ye göre ayda 60 milyondan fazla indiriliyor.\n- Klasik makine öğrenmesi ile dil modellerini aynı çatı altında tutuyor.\n- Apache 2.0 lisanslı ve kendi sunucunuza kurulabiliyor.\n\n**Kime hitap ediyor?**\n- Hem tahmin modeli hem ajan çalıştıran veri ekiplerine\n- Prompt değişikliklerini ölçerek yapmak isteyen geliştiricilere\n- Kayıtlarını kendi altyapısında tutmak zorunda olan kurumlara",
+        "evolve": "**Dikkat edilecekler**\n- **3.19.0 geçişi plansız yapılmamalı.** Veritabanı güncellemesi gerekiyor: önce yedek alın, yazan süreçleri durdurun, sonra `mlflow db upgrade` çalıştırın. Python 3.11 de artık alt sınır.\n- Yetki kuralları sıkılaştı. Paylaşılan sunucularda kimin neyi görebildiğini geçişten sonra kontrol edin.\n- Özellik listesi çok geniş. Yalnızca izleme arayan küçük bir ekibe fazla gelebilir.\n- Yaklaşık bin açık kayıt var.\n\n**Fırsatlar**\n- Yalnızca ajan geliştirenler için sadeleştirilmiş bir arayüz öğrenmeyi kolaylaştırır.\n- Maliyeti iş sürecine göre gösteren raporlar yöneticilerin işine yarar.\n\n**ERP tarafında:** Talep tahmini modeli ile sipariş sorularını yanıtlayan bir asistanı **aynı yerden** izlemek mümkün. İyi bir ilk deneme: kullanıcıların sık sorduğu 50 soruyu test seti yapıp her prompt değişikliğinde yeniden çalıştırmak."
+      },
+      "glossary": [
+        {
+          "term": "Prompt",
+          "def": "Yapay zekâ modeline verilen yazılı talimat."
+        },
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atan ve araç kullanan yapay zekâ programı."
+        },
+        {
+          "term": "Makine öğrenmesi (ML)",
+          "def": "Bilgisayarın kuralları elle yazılmadan, örnek verilerden öğrenmesi."
+        },
+        {
+          "term": "Deney takibi",
+          "def": "Model denemelerinin ayarlarını ve sonuçlarını kaydedip karşılaştırma işi."
+        },
+        {
+          "term": "Model kaydı (model registry)",
+          "def": "Eğitilmiş modellerin sürümleriyle birlikte saklandığı katalog."
+        },
+        {
+          "term": "Model geçidi (gateway)",
+          "def": "Farklı yapay zekâ modellerine giden isteklerin geçtiği ortak kapı; maliyet ve sınırlar burada yönetilir."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Yazılımların izleme verisini ortak biçimde toplamasını sağlayan açık standart."
+        },
+        {
+          "term": "İz (trace)",
+          "def": "Bir isteğin baştan sona geçtiği tüm adımların kaydı."
+        },
+        {
+          "term": "SDK",
+          "def": "Bir servisi kendi kodunuzdan kullanmayı kolaylaştıran hazır kütüphane paketi."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı sunucu istemeyen, tek dosyada çalışan küçük veritabanı."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Yaygın kullanılan açık kaynaklı ilişkisel veritabanı."
+        },
+        {
+          "term": "S3",
+          "def": "Amazon'un dosya depolama servisi; benzer servisler için de ortak bir arayüz haline geldi."
+        },
+        {
+          "term": "LangChain / Bedrock",
+          "def": "LangChain, dil modeliyle uygulama kurma kütüphanesi; Bedrock, Amazon'un yapay zekâ modellerini sunan servisi."
+        },
+        {
+          "term": "Regresyon testi",
+          "def": "Yeni bir değişikliğin daha önce çalışan bir şeyi bozup bozmadığını kontrol eden test."
+        },
+        {
+          "term": "README",
+          "def": "Bir projenin ne olduğunu ve nasıl kullanıldığını anlatan giriş dosyası."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren, yaygın bir açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Şirketin sipariş, stok, üretim ve finans gibi süreçlerini tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "opendatalab/MinerU",
+      "url": "https://github.com/opendatalab/MinerU",
+      "stars": "86.5k",
+      "language": "Python",
+      "sections": {
+        "serves": "Şirket bilgisinin büyük kısmı PDF'lerde, taranmış evraklarda ve Office dosyalarında duruyor. Bunları olduğu gibi yapay zekâya verdiğinizde tablolar dağılıyor, sütunlar birbirine karışıyor. MinerU belgeyi okuyup **düzenli Markdown veya JSON**'a çeviriyor.\n\n- **Girdi:** PDF, görsel, tarama, Word, PowerPoint ve Excel\n- **Çıktı:** Metin, tablo, formül ve şekiller\n- **Kaynak gösterme:** Bilginin hangi sayfadan veya bloktan geldiğini belirtebiliyor\n\nEğri çekilmiş telefon fotoğraflarını düzeltmesi de günlük hayatta çok işe yarayacak bir ayrıntı.",
+        "tech": "**Temel karar:** Her belgeye aynı gücü harcamamak. Dört işleme seviyesi var: `flash`, `basic`, `standard` ve `advanced`. Temiz bir PDF hafif seviyeyle geçerken, zor bir tarama güçlü modele gidebiliyor.\n\n- **Sıradan bilgisayarda çalışma:** **ONNX Runtime** ve **llama.cpp** sayesinde ekran kartı olmadan da kullanılabiliyor. Basic seviyesinin model paketi yaklaşık 400 MB.\n- **Hızlandırma:** Intel, AMD, NVIDIA ve Apple Silicon destekleniyor. Yoğun kullanım için Linux'ta **vLLM** seçeneği var.\n- **Ajan bağlantısı:** Komut satırı, Python SDK ve kurulabilir bir skill sunuyor.\n- **Doclib:** İşlenen belgelerde çok dilli tam metin araması yapıyor.\n\nProje, Standard seviyesi için OmniDocBench 1.6'da **95,71** puan bildiriyor. Bu **kendi ölçümü**; kendi evraklarınızla denemeden karar vermeyin.",
+        "why": "Bugün **71 yıldız** aldı. İvmesi listenin zirvesine göre düşük; seçilme nedeni **iş belgeleriyle doğrudan ilgisi** ve çok canlı bir dönemde olması. Yalnızca 25-26 Aralık'ta dört sürüm çıktı.\n\n**Son sürümlerde ne değişti?**\n- **4.5.3:** Tablonun üstüne basılmış **kaşe ve mühürler** artık ayrı çıkarılıyor, alttaki metnin yerine geçmiyor.\n- **4.5.4:** Gürültülü taramalarda işlem hızlandı, sonuç paketleri küçüldü.\n- **4.5.6:** Şekil ve tablolar, başlık ve dipnotlarıyla birlikte bulunabiliyor.\n\n**Kime hitap ediyor?**\n- Belgeleri üzerinden soru yanıtlayan asistan kuranlara\n- Fatura, irsaliye ve sözleşme işleyen ekiplere\n- Evrakını dış servise göndermek istemeyen kurumlara",
+        "evolve": "**Dikkat edilecekler**\n- **Lisans düz Apache 2.0 değil.** Aylık 100 milyon aktif kullanıcıyı veya 20 milyon dolar toplam geliri aşan gruplar ayrı ticari lisans almak zorunda. Hesaba **bağlı şirketler de** giriyor.\n- Üçüncü taraflara çevrimiçi hizmet veriyorsanız MinerU kullandığınızı açıkça belirtmeniz gerekiyor.\n- Sürümler çok sık çıkıyor. Üretimde sürümü sabitleyin ve yükseltmeden önce örnek belgelerle karşılaştırın.\n- NVIDIA dışındaki cihazlar için Docker kurulumu henüz güncellenmemiş.\n\n**Fırsatlar**\n- Alan bazında güven puanı, hangi belgenin insana gitmesi gerektiğini belirlemeyi kolaylaştırır.\n- Fatura ve irsaliye için hazır şablonlar iş ekiplerine zaman kazandırır.\n\n**ERP tarafında:** Tedarikçi faturasını JSON'a çevirip bir ara tabloya yazmak, ardından **PL/SQL ile sipariş ve mal kabulle eşleştirmek** gerçekçi bir senaryo. Tutar uyuşmuyorsa kayıt otomatik geçmemeli, onaya düşmeli."
+      },
+      "glossary": [
+        {
+          "term": "Markdown",
+          "def": "Başlık, liste ve tabloları basit işaretlerle yazmayı sağlayan düz metin biçimi."
+        },
+        {
+          "term": "JSON",
+          "def": "Verileri alan adı ve değer çiftleriyle tutan, programların kolay okuduğu metin biçimi."
+        },
+        {
+          "term": "ONNX Runtime",
+          "def": "Yapay zekâ modellerini farklı donanımlarda çalıştırmaya yarayan ortak motor."
+        },
+        {
+          "term": "llama.cpp",
+          "def": "Yapay zekâ modellerini sıradan bilgisayarlarda çalıştırmaya yarayan açık kaynak program."
+        },
+        {
+          "term": "Apple Silicon",
+          "def": "Apple'ın yeni Mac'lerde kullandığı kendi işlemci ailesi."
+        },
+        {
+          "term": "vLLM",
+          "def": "Dil modellerini ekran kartında çok sayıda isteğe hızlı yanıt verecek şekilde çalıştıran yazılım."
+        },
+        {
+          "term": "SDK",
+          "def": "Bir servisi kendi kodunuzdan kullanmayı kolaylaştıran hazır kütüphane paketi."
+        },
+        {
+          "term": "Skill",
+          "def": "Yapay zekâ ajanına belirli bir işi nasıl yapacağını öğreten hazır talimat paketi."
+        },
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atan ve araç kullanan yapay zekâ programı."
+        },
+        {
+          "term": "Tam metin araması",
+          "def": "Belgelerin içindeki tüm kelimelerde hızlı arama yapma yöntemi."
+        },
+        {
+          "term": "OmniDocBench",
+          "def": "Belge okuma araçlarının doğruluğunu karşılaştırmak için kullanılan test seti."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamaları bağımlılıklarıyla paketleyip her yerde aynı şekilde çalıştırmayı sağlayan araç."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren, yaygın bir açık kaynak lisansı."
+        },
+        {
+          "term": "Güven puanı",
+          "def": "Sistemin kendi sonucundan ne kadar emin olduğunu gösteren sayı."
+        },
+        {
+          "term": "Ara tablo (staging)",
+          "def": "Dışarıdan gelen verinin asıl tablolara geçmeden önce kontrol için bekletildiği tablo."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanında iş kurallarını yazmak için kullanılan programlama dili."
+        },
+        {
+          "term": "ERP",
+          "def": "Şirketin sipariş, stok, üretim ve finans gibi süreçlerini tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "microsoft/graphrag",
+      "url": "https://github.com/microsoft/graphrag",
+      "stars": "37.5k",
+      "language": "Python",
+      "sections": {
+        "serves": "Belgelerinize soru soran klasik asistanlar, soruya **en benzeyen paragrafları** bulup cevap yazıyor. \"İade süresi kaç gün?\" için bu yeterli. \"Son iki yılın şikâyetlerinde hangi temalar öne çıkıyor?\" sorusunda ise zorlanıyor, çünkü cevap tek bir paragrafta yazmıyor.\n\nGraphRAG önce belgelerden bir **ilişki haritası** çıkarıyor: kişiler, ürünler, olaylar ve aralarındaki bağlar. Soruyu bu haritayla yanıtlıyor.\n\nİki durumda öne çıkmayı hedefliyor:\n\n- Farklı belgelere dağılmış bilgileri **birbirine bağlamak**\n- Büyük bir belge yığınının **bütününü** özetlemek",
+        "tech": "**Temel karar:** İşin ağır kısmını soru gelmeden önce yapmak. Hazırlık dört adımdan oluşuyor:\n\n- Metni küçük parçalara böl\n- Dil modeliyle varlıkları, ilişkileri ve önemli iddiaları çıkar\n- **Leiden** yöntemiyle birbirine yakın varlıkları kümele\n- Her küme için alttan üste özet yaz\n\n**Soru sorma yolları**\n- **Local:** Belirli bir kişi veya ürün hakkında\n- **Global:** Tüm belgeler hakkında; küme özetlerini tarıyor ve kaynak tüketimi yüksek\n- **DRIFT:** Yerel aramayı küme bilgisiyle genişletiyor\n- **Basic:** Karşılaştırma yapabilmek için klasik vektör araması\n\nBasic'in pakette olması güzel bir ayrıntı. Haritanın **gerçekten fark yaratıp yaratmadığını** kendi sorularınızla ölçebiliyorsunuz.",
+        "why": "Bugün **239 yıldız** aldı. Son sürümü 3.3.0 ekim ayından; yani ilgiyi açıklayan yeni bir sürüm yok. **Tetikleyen olayı doğrulayan bir kaynak bulamadım.**\n\n**Neden hâlâ ilgi çekiyor?**\n- Ajanlar şirket bilgisine bağlandıkça \"benzer metni bul\" yaklaşımının sınırları daha çok hissediliyor.\n- Fikri açık anlatıyor. Bilgi grafiği yaklaşımını öğrenmek için iyi bir başvuru kaynağı.\n- MIT lisanslı.\n\n**Kime hitap ediyor?**\n- Büyük belge arşivinde genel eğilim arayan analistlere\n- Klasik belge aramasından istediği sonucu alamayan ekiplere\n- Kendi bilgi grafiğini tasarlayacak mühendislere",
+        "evolve": "**Dikkat edilecekler**\n- **Proje büyük ölçüde bakım modunda.** README'ye göre yeni özellik eklenmeyecek ve yeni PR kabul edilmeyecek; hata düzeltmeleri ve bağımlılık güncellemeleri sürecek. Uzun vadeli bir ürünü üzerine kurmadan önce bunu hesaba katın.\n- **Hazırlık pahalı olabilir.** Ekip de küçük bir veriyle başlamayı öneriyor.\n- Varsayılan prompt'larla sonuç zayıf kalabilir; kendi alanınıza göre ayarlamak gerekiyor.\n- `init --force` ayarların ve prompt'ların üzerine yazıyor. Önce yedek alın.\n- Kod bir gösterim olarak sunuluyor, resmî destekli bir Microsoft ürünü değil.\n\n**Fırsatlar**\n- Fikri sürdürecek topluluk çatallarına alan açılıyor.\n- Değişen belgelerin maliyetini baştan gösteren bir hesaplayıcı çok işe yarar.\n\n**ERP tarafında:** Müşteri, sipariş ve parça ilişkileri veritabanında **zaten tanımlı**; bunları modele yeniden çıkartmaya gerek yok. GraphRAG'i servis notları ve kalite raporları gibi serbest metinlerde deneyip sonucu ERP kayıt numaralarına bağlamak daha mantıklı."
+      },
+      "glossary": [
+        {
+          "term": "RAG",
+          "def": "Yapay zekânın cevap yazmadan önce belgelerden ilgili bilgiyi bulup kullanması yöntemi."
+        },
+        {
+          "term": "Bilgi grafiği (knowledge graph)",
+          "def": "Kişi, ürün ve olay gibi varlıkları ve aralarındaki ilişkileri ağ şeklinde tutan yapı."
+        },
+        {
+          "term": "Varlık (entity)",
+          "def": "Metinde geçen kişi, ürün, yer veya kurum gibi tanımlanabilir öğe."
+        },
+        {
+          "term": "Leiden",
+          "def": "Büyük bir ağda birbirine sıkı bağlı grupları bulan kümeleme yöntemi."
+        },
+        {
+          "term": "Local / Global arama",
+          "def": "Local belirli bir varlığa odaklanır; Global tüm belge yığınını özetleyerek yanıtlar."
+        },
+        {
+          "term": "DRIFT",
+          "def": "GraphRAG'de yerel aramayı küme özetleriyle genişleten ve takip soruları üreten arama yolu."
+        },
+        {
+          "term": "Vektör araması",
+          "def": "Metinleri sayılara çevirip anlamca birbirine yakın olanları bulan arama yöntemi."
+        },
+        {
+          "term": "Dil modeli",
+          "def": "Metin anlayıp üretebilen yapay zekâ modeli."
+        },
+        {
+          "term": "Prompt",
+          "def": "Yapay zekâ modeline verilen yazılı talimat."
+        },
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atan ve araç kullanan yapay zekâ programı."
+        },
+        {
+          "term": "Bakım modu",
+          "def": "Projeye yeni özellik eklenmeyen, yalnızca hata ve güvenlik düzeltmesi yapılan dönem."
+        },
+        {
+          "term": "PR (pull request)",
+          "def": "Bir projeye kod değişikliği önermek için açılan istek."
+        },
+        {
+          "term": "Bağımlılık",
+          "def": "Bir yazılımın çalışmak için kullandığı başka yazılım paketi."
+        },
+        {
+          "term": "Çatal (fork)",
+          "def": "Bir projenin kopyalanıp ayrı bir yönde geliştirilen hali."
+        },
+        {
+          "term": "README",
+          "def": "Bir projenin ne olduğunu ve nasıl kullanıldığını anlatan giriş dosyası."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Çok az koşulla serbest kullanıma izin veren açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Şirketin sipariş, stok, üretim ve finans gibi süreçlerini tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "agegr/pi-web",
+      "url": "https://github.com/agegr/pi-web",
+      "stars": "9.4k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Kodlama ajanları çoğunlukla terminalde yaşıyor. Tek bir konuşmada bu yeterli; on oturum, üç proje ve uzun kod farkları olduğunda takip zorlaşıyor. Pi Web, **pi** adlı kodlama ajanına tarayıcıdan kullanılan bir arayüz ekliyor.\n\n- Konuşmaları projeye göre gruplayıp arama ve devam ettirme\n- Önceki bir mesajdan **yeni bir dal** açıp farklı bir yol deneme\n- Git farklarını, PDF'leri ve Word dosyalarını yan yana görme\n- Bağlam doluluğunu ve maliyeti izleme\n\nPi ile aynı oturum dosyalarını kullanıyor. Terminalde başladığınız işe **tarayıcıda devam edebiliyorsunuz**.",
+        "tech": "**Temel karar:** Ayrı bir ajan veya veritabanı kurmak yerine pi'nin mevcut ayarlarını ve oturumlarını paylaşmak. Veri taşımak gerekmiyor, terminale dönmek de her zaman mümkün.\n\n- **Yapı:** TypeScript ve **Next.js** ile yazılmış, tasarımında Tailwind CSS kullanılıyor.\n- **Kurulum:** `npx @agegr/pi-web@latest` komutu, masaüstü uygulaması veya Docker. Masaüstü sürümünde Node.js kurmak gerekmiyor.\n- **Git worktree desteği:** Aynı deponun farklı çalışma kopyaları arasında geçerken oturumlar birlikte kalıyor.\n- **Eklentiler:** Pi eklentileri, sonuçlarını web'de görsel kart olarak gösterebiliyor.\n\nVarsayılan olarak yalnızca kendi bilgisayarınızdan (`127.0.0.1`) erişiliyor. Komut çalıştırabilen bir araç için doğru başlangıç noktası.",
+        "why": "Bugün **157 yıldız** aldı. Yakın zamanda iki önemli adım attı: 18 Aralık'ta ilk **yerel masaüstü uygulamaları**, 24 Aralık'ta ise güvenlik düzeltmeleri içeren 0.25.0 çıktı. İlgiyle zamanlaması örtüşüyor, ama nedensellik için kanıt yok.\n\n**Neden ilgi çekiyor?**\n- Aynı anda birden çok ajan çalıştırmak yaygınlaştı; darboğaz **takip etmeye** kayıyor.\n- Benzer araçlar da bugün yükseliyor: t3code 1.219, Orca 1.969 yıldız aldı. Pi Web tek bir ajana odaklanarak daha sade kalıyor.\n- MIT lisanslı.\n\n**Kime hitap ediyor?**\n- Pi kullanıp terminalde kaybolanlara\n- Ajanın yaptığını telefondan kontrol etmek isteyenlere\n- Kod farklarını görsel olarak incelemeyi tercih edenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Adrese erişen herkes, ajan üzerinden bilgisayarınızda komut çalıştırabilir.** Bu uyarıyı proje kendisi yapıyor. İnternete doğrudan açmayın; VPN veya HTTPS arkasında güçlü parola kullanın.\n- Parola, trafiği **şifrelemiyor**.\n- Eski sürümlerde alt ajan komutları, giriş parolası dahil Pi Web'in gizli ortam değişkenlerini görebiliyordu. **0.25.0'a geçmek** bu yüzden önemli.\n- Yalnızca pi ile çalışıyor. Claude Code veya Codex kullanıyorsanız size göre değil.\n\n**Fırsatlar**\n- Kullanıcı bazlı yetki, ekip kullanımının önünü açar.\n- \"Yalnızca izle\" modu, telefondan takip için daha güvenli olur.\n\n**ERP tarafında:** Uzun PL/SQL paketlerinde iki farklı çözümü ayrı dallarda denemek kullanışlı. Yine de ajanı canlı veritabanı bilgilerinin durduğu bir makinede değil, **test ortamında** çalıştırın."
+      },
+      "glossary": [
+        {
+          "term": "Kodlama ajanı",
+          "def": "Kod okuyup yazabilen ve komut çalıştırabilen yapay zekâ programı."
+        },
+        {
+          "term": "pi",
+          "def": "Terminalde çalışan açık kaynaklı bir kodlama ajanı; Pi Web onun tarayıcı arayüzüdür."
+        },
+        {
+          "term": "Terminal",
+          "def": "Bilgisayarı yazılı komutlarla kullanmayı sağlayan ekran."
+        },
+        {
+          "term": "Oturum (session)",
+          "def": "Ajanla yapılan bir konuşmanın ve yapılan işlerin kaydı."
+        },
+        {
+          "term": "Bağlam (context)",
+          "def": "Modelin cevap verirken aynı anda göz önünde tutabildiği bilgi; sınırlı bir alandır."
+        },
+        {
+          "term": "Git",
+          "def": "Kod değişikliklerinin geçmişini tutan sürüm kontrol sistemi."
+        },
+        {
+          "term": "Git worktree",
+          "def": "Aynı deponun farklı dallarını ayrı klasörlerde aynı anda açık tutma özelliği."
+        },
+        {
+          "term": "Next.js",
+          "def": "React ile web uygulaması geliştirmeye yarayan yaygın bir çatı."
+        },
+        {
+          "term": "Tailwind CSS",
+          "def": "Hazır küçük stil sınıflarıyla arayüz tasarlamayı sağlayan araç."
+        },
+        {
+          "term": "Node.js",
+          "def": "JavaScript'i tarayıcı dışında çalıştıran ortam."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamaları bağımlılıklarıyla paketleyip her yerde aynı şekilde çalıştırmayı sağlayan araç."
+        },
+        {
+          "term": "Ortam değişkeni",
+          "def": "Programlara dışarıdan verilen ayar değeri; parola ve anahtarlar da sık sık burada tutulur."
+        },
+        {
+          "term": "Alt ajan (subagent)",
+          "def": "Ana ajanın işin bir parçasını devrettiği yardımcı ajan."
+        },
+        {
+          "term": "VPN",
+          "def": "Cihazları internet üzerinden şifreli ve özel bir ağa bağlayan teknoloji."
+        },
+        {
+          "term": "HTTPS",
+          "def": "Tarayıcı ile sunucu arasındaki trafiği şifreleyen bağlantı türü."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Çok az koşulla serbest kullanıma izin veren açık kaynak lisansı."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanında iş kurallarını yazmak için kullanılan programlama dili."
+        },
+        {
+          "term": "ERP",
+          "def": "Şirketin sipariş, stok, üretim ve finans gibi süreçlerini tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "0x0funky/agent-sprite-forge",
+      "url": "https://github.com/0x0funky/agent-sprite-forge",
+      "stars": "8.2k",
+      "language": "Python",
+      "sections": {
+        "serves": "Yapay zekâ tek bir güzel oyun karakteri çizebiliyor. Asıl zorluk, **aynı karakteri** yürürken, zıplarken ve saldırırken tutarlı biçimde çizmek. Her karede kıyafet veya oran değişince görseller oyunda kullanılamıyor.\n\nAgent Sprite Forge, kodlama ajanınıza 2B oyun görseli üretmeyi öğreten beş skill'lik bir paket. Siz isteği yazıyorsunuz, ajan şunları hazırlayabiliyor:\n\n- Hareketli karakterler, eşyalar ve efektler\n- Yukarıdan veya yandan görünen haritalar\n- Tarayıcıda oynanabilen küçük oyunlar\n\nÇıktılar Godot, Phaser ve Aseprite gibi yaygın araçlara aktarılmak üzere paketleniyor.",
+        "tech": "**Temel karar:** Kareleri ayrı ayrı çizdirmek yerine **tek bir onaylı ana görselden** ilerlemek.\n\n- Karakterin ana görseli üretiliyor ve siz onaylıyorsunuz.\n- Her hareket için bu görselden kısa bir video oluşturuluyor.\n- Video karelere ayrılıyor, arka plan temizleniyor, döngüler kesiliyor.\n- Sonuç oyun motoruna uygun biçimde paketleniyor.\n\nYaratıcı kısmı model yaparken kesme, temizleme ve hizalama işini **sıradan Python kodu** üstleniyor: NumPy, Pillow, SciPy ve ffmpeg. Bu ayrım sayesinde mekanik adımlar tekrarlanabilir kalıyor.\n\nGörsel üretimi için OpenAI, Gemini, xAI, BytePlus veya fal.ai anahtarı kullanılabiliyor. Anahtar yoksa oturum açılmış Codex, Antigravity veya Grok aracı devreye giriyor. Harcamalar bir deftere yazılıyor.",
+        "why": "Bugün **512 yıldız** aldı; 8,2 bin yıldızlı bir proje için güçlü bir gün. 24 Aralık'ta çıkan **1.0 sürümü** olası sebep, çünkü oynanabilir üç örnek oyun getirdi. Kesin bir kanıt yok.\n\n**Neden ilgi çekiyor?**\n- Sonuç hemen görülüyor: dosyayı açıp oynuyorsunuz.\n- Küçük oyun ekiplerinin en pahalı kalemlerinden birine dokunuyor.\n- Claude Code, Codex, Grok ve Antigravity ile çalışıyor.\n\n**Kime hitap ediyor?**\n- Tek başına oyun geliştirenlere\n- Fikrini hızlı prototipe dönüştürmek isteyenlere\n- Kendi skill'ini yazıp iyi bir **üretim hattı örneği** arayanlara\n\nOyunla ilgilenmeseniz de \"önce onay, sonra çoğaltma\" düzeni incelemeye değer.",
+        "evolve": "**Dikkat edilecekler**\n- Kod MIT lisanslı, ama **üretilen görseller ilgili sağlayıcının koşullarına** bağlı. Ticari oyunda kullanmadan önce okuyun.\n- Hızlı kol, bacak ve zıplama hareketlerinde bozulma sık. Birden çok deneme gerekebiliyor; bu da **ek maliyet** demek.\n- Oynanabilir oyunlar 1.0'da yalnızca Windows'ta Chrome ve Edge ile denenmiş. Dünkü 1.0.2, Safari'de siyah görünen evleri düzeltti.\n- Kalite kararını betikler vermiyor; siz ve ajan bakıyorsunuz.\n\n**Fırsatlar**\n- Üretimden önce tahmini maliyet göstermek sürprizleri azaltır.\n- Karakter tutarlılığını otomatik ölçmek, elle kontrolü hafifletir.\n\n**İş uygulamalarına ders:** Aynı düzen ürün kataloğu veya eğitim görsellerinde de işler. Önce bir **ana örneği insana onaylatın**, sonra çoğaltmayı otomatikleştirin; hatayı yüzüncü görselde değil birincide yakalarsınız."
+      },
+      "glossary": [
+        {
+          "term": "Sprite",
+          "def": "Oyunlarda karakter veya nesne için kullanılan 2B görsel; hareket, art arda gösterilen karelerle oluşur."
+        },
+        {
+          "term": "Skill",
+          "def": "Yapay zekâ ajanına belirli bir işi nasıl yapacağını öğreten hazır talimat paketi."
+        },
+        {
+          "term": "Kodlama ajanı",
+          "def": "Kod okuyup yazabilen ve komut çalıştırabilen yapay zekâ programı."
+        },
+        {
+          "term": "Oyun motoru",
+          "def": "Oyunun çizim, hareket ve ses gibi temel işlerini yöneten yazılım."
+        },
+        {
+          "term": "Godot / Phaser",
+          "def": "Godot açık kaynaklı bir oyun motoru; Phaser ise tarayıcı oyunları için bir JavaScript kütüphanesi."
+        },
+        {
+          "term": "Aseprite",
+          "def": "Piksel görsel ve animasyon hazırlamak için kullanılan çizim programı."
+        },
+        {
+          "term": "NumPy / SciPy",
+          "def": "Python'da sayısal ve bilimsel hesaplama için kullanılan kütüphaneler."
+        },
+        {
+          "term": "Pillow",
+          "def": "Python'da görsel açma, kırpma ve düzenleme kütüphanesi."
+        },
+        {
+          "term": "ffmpeg",
+          "def": "Video ve ses dosyalarını dönüştüren ve parçalayan komut satırı aracı."
+        },
+        {
+          "term": "API anahtarı",
+          "def": "Bir servisi kullanırken kimliğinizi kanıtlayan ve harcamanın size yazılmasını sağlayan gizli kod."
+        },
+        {
+          "term": "Codex / Antigravity / Grok",
+          "def": "Sırasıyla OpenAI, Google ve xAI'ın yapay zekâ araçları."
+        },
+        {
+          "term": "Üretim hattı (pipeline)",
+          "def": "Bir işin sırayla çalışan adımlara bölünmüş hali."
+        },
+        {
+          "term": "Prototip",
+          "def": "Fikri denemek için hızlıca hazırlanan ilk sürüm."
+        },
+        {
+          "term": "Betik (script)",
+          "def": "Belirli bir işi otomatik yapan küçük program."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Çok az koşulla serbest kullanıma izin veren açık kaynak lisansı."
+        }
+      ]
+    }
+  ]
+}
