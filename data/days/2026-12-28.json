@@ -1,0 +1,337 @@
+{
+  "date": "2026-12-28",
+  "projects": [
+    {
+      "name": "HeyPuter/everything",
+      "url": "https://github.com/HeyPuter/everything",
+      "stars": "15.1k",
+      "language": "JavaScript",
+      "sections": {
+        "serves": "Bir ekip Excel'e, Photoshop'a, Slack'e ve muhasebe programına ayrı ayrı abonelik ödüyor. The Everything Project bu programların **ücretsiz ve açık kaynak karşılıklarını sıfırdan yazıp tek depoda** topluyor.\n\nDepoda şu an 51 uygulama klasörü var:\n\n- **Ofis:** Hesap tablosu, belge, sunum, PDF, beyaz tahta\n- **İş yönetimi:** Muhasebe, faturalama, stok, CRM, yardım masası, işe alım\n- **Yaratıcı araçlar:** Fotoğraf, video, ses, vektör ve 3D stüdyoları\n- **Mühendislik:** CAD, devre ve bina tasarımı\n- **Geliştirici:** API istemcisi\n\nÇoğunu kurulum yapmadan, tarayıcıdan denemek mümkün.",
+        "tech": "Bu uygulamaların arkasındaki ekip, tarayıcıda çalışan masaüstü ortamı Puter'ı da geliştiriyor. İncelediğimiz muhasebe ve stok uygulamaları aynı temel karara dayanıyor: **projenin kendi sunucusu yok, veri kullanıcının Puter hesabında duruyor**.\n\n- **Sade ön yüz:** İkisi de React gibi bir çatı kullanmıyor; düz JavaScript modülleri ve **Vite** ile yazılmış. Muhasebenin ilk ekranı yaklaşık 38 KB JavaScript yüklüyor.\n- **Yerel hesaplama:** Muhasebe, defterin tamamını belleğe alıp raporları cihazda üretiyor. Puter'ın anahtar-değer deposunda ikincil indeks olmaması bu tasarımı belirlemiş.\n- **Çevrimdışı çalışma:** Muhasebede değişiklikler önce **IndexedDB** üzerindeki bir kuyruğa yazılıyor, bağlantı gelince gönderiliyor.\n- **Değişmez kayıtlar:** Stok uygulaması her hareketi silinmeyen bir kayıt olarak saklıyor. İki oturum birlikte stoku eksiye düşürürse uygulama durup çakışmayı gösteriyor.\n\nDiğer uygulamaların içini tek tek incelemedik; aynı yapıda olduklarını varsaymamak gerekir.",
+        "why": "Bugün **1.529 yıldız** aldı ve genel trend listesinin en hızlılarından biri oldu.\n\n**Neden ilgi çekiyor?**\n- Vaadi tek cümlede anlaşılıyor: dünyanın yazılımlarını yeniden yazıp açmak.\n- Abonelik yorgunluğu yaygın; kapsam da ofisten CAD'e kadar uzanıyor.\n- Aksi belirtilmedikçe **MIT lisanslı**, yani ticari kullanıma da uygun.\n\n**Kime hitap ediyor?**\n- Basit bir araç için aylık ücret ödemek istemeyen küçük işletmelere\n- Hazır bir uygulamayı alıp kendine göre değiştirmek isteyen geliştiricilere\n- Çatısız JavaScript ile büyük uygulama yazımını merak edenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Genişlik, derinlik demek değil.** 51 uygulamanın hepsinin yerini aldığı ürün kadar olgun olması beklenmemeli.\n- Kaynak kodu açık olsa da incelediğimiz uygulamalarda giriş ve depolama Puter'a bağlı. Başka bir altyapıya taşımak ek iş ister.\n- Yalnızca ekip üyeleri PR açabiliyor. Dışarıdan katkı yolu dar.\n- Kullanmadan önce ilgili uygulamanın lisansını ayrıca kontrol edin.\n\n**Fırsatlar**\n- Depolama katmanı değiştirilebilir olsa, kurumlar PostgreSQL gibi kendi veritabanlarını bağlayabilir.\n- Uygulamalar arasında ortak müşteri ve ürün kaydı, dağınık araçları gerçek bir iş paketine dönüştürür.\n\n**ERP tarafında:** Muhasebe, stok ve satış noktası uygulamaları bir ERP'nin yerini tutmaz. Yine de stok uygulamasının **her hareketi değişmez kayıt olarak tutma** yaklaşımı, denetlenebilir stok tasarımı için incelemeye değer bir örnek."
+      },
+      "glossary": [
+        {
+          "term": "Açık kaynak",
+          "def": "Kaynak kodu herkesçe görülebilen ve lisansı izin verdiği ölçüde değiştirilip dağıtılabilen yazılım."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Telif bildirimini koruma şartıyla kodu ticari işler dahil serbestçe kullanmaya izin veren kısa lisans."
+        },
+        {
+          "term": "CRM",
+          "def": "Müşteri bilgilerini, görüşmeleri ve satış fırsatlarını takip etmeye yarayan yazılım türü."
+        },
+        {
+          "term": "CAD",
+          "def": "Parça, makine veya yapıların bilgisayarda ölçülü olarak çizilmesini sağlayan tasarım yazılımı."
+        },
+        {
+          "term": "API istemcisi",
+          "def": "Bir servise deneme istekleri gönderip dönen cevabı incelemeye yarayan geliştirici aracı."
+        },
+        {
+          "term": "Puter",
+          "def": "Tarayıcı içinde çalışan, dosya ve uygulama barındıran açık kaynak masaüstü ortamı."
+        },
+        {
+          "term": "React",
+          "def": "Web arayüzlerini tekrar kullanılabilir parçalardan kurmaya yarayan yaygın JavaScript kütüphanesi."
+        },
+        {
+          "term": "Çatı (framework)",
+          "def": "Uygulamanın iskeletini ve kurallarını hazır sunan yazılım altyapısı."
+        },
+        {
+          "term": "Vite",
+          "def": "Web projelerini geliştirirken hızlı çalıştıran ve yayına hazır dosyalara dönüştüren araç."
+        },
+        {
+          "term": "Anahtar-değer deposu",
+          "def": "Her veriyi bir isimle saklayıp o isimle geri getiren basit veritabanı türü."
+        },
+        {
+          "term": "İkincil indeks",
+          "def": "Kayıtları ana anahtar dışındaki bir alana göre, örneğin tarihe göre, hızlı bulmayı sağlayan ek dizin."
+        },
+        {
+          "term": "IndexedDB",
+          "def": "Tarayıcının içinde bulunan, sayfaların cihazda büyük miktarda veri saklamasını sağlayan veritabanı."
+        },
+        {
+          "term": "PR (pull request)",
+          "def": "Bir projeye önerilen kod değişikliğinin incelenip birleştirilmesi için açılan istek."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Kurumsal projelerde de yaygın kullanılan açık kaynak ilişkisel veritabanı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "huggingface/funes",
+      "url": "https://github.com/huggingface/funes",
+      "stars": "1.7k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Dün Claude Code ile bir hatanın nedenini buldunuz. Bugün Codex'i açtınız ve ajan hiçbir şey bilmiyor, aynı araştırmaya baştan başlıyor. funes, **geçmiş ajan oturumlarını aranabilir bir hafızaya** dönüştürerek bunu çözüyor.\n\n- Farklı ajanların konuşma kayıtlarını tek yerde topluyor\n- Ajan, eski kararları ve gerekçelerini kendisi arayıp bulabiliyor\n- Her sonuç, hangi ajandan geldiğini gösteriyor\n- İstenirse hafıza başka bir makineye veya ekibe taşınabiliyor\n\nAdı, Borges'in hiçbir şeyi unutamayan kahramanı Funes'ten geliyor.",
+        "tech": "**Temel karar:** Oturumları özetletmek yerine **ham konuşmayı saklayıp iyi aramak**. funes'in içinde metin üreten bir model yok; yorumlamayı zaten kullandığınız ajan yapıyor.\n\n- **Karma arama:** Anlam benzerliğine bakan vektör araması ile kelime eşleştiren **BM25** birleştiriliyor. Ardından bir **cross-encoder** sonuçları yeniden sıralıyor.\n- **Yerel çalışma:** Embedding ve sıralama modelleri kendi makinenizde çalışıyor. Veri yerel bir **Lance** veri setinde duruyor.\n- **Kolay bağlantı:** `funes add <ajan>` komutu kurulumu yapıyor. Kancalar her turu indeksliyor; diğer araçlar **MCP** sunucusunu kullanabiliyor.\n- **Paylaşım:** `funes push`, hafızayı Hugging Face Hub'a yüklüyor. Oluşturduğu depolar varsayılan olarak gizli; gönderimden önce şifre ve anahtarlar ayıklanıyor.\n\nKasım'daki 1.12.0 sürümü, aramada parça yerine konuşmanın başını ve sonunu döndürmeye geçti. Projenin kendi testinde cevabın sonuçta yer aldığı soru sayısı **242'de 145'ten 185'e** çıktı.",
+        "why": "Bugün **287 yıldız** aldı. Toplamı 1,7 bin olan bir proje için bu, yaklaşık altıda biri tek günde demek.\n\n**Neden ilgi çekiyor?**\n- Birden fazla kodlama ajanı kullananlar için hafızanın araçlar arasında bölünmesi somut bir dert.\n- Arkasında **Hugging Face** var ve lisansı Apache 2.0.\n- Hızlı gelişiyor: 1 Aralık'taki 1.14.0 Windows desteği getirdi, 9 Aralık'taki 1.15.0 oturumları dışa aktarmayı ekledi.\n\n**Kime hitap ediyor?**\n- Claude Code, Codex veya pi arasında geçiş yapan geliştiricilere\n- Uzun süren projelerde \"bunu neden böyle yapmıştık?\" sorusuna cevap arayanlara\n- Hafızasını bir bulut servisine vermeden tutmak isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Hafıza yalnızca büyüyor.** Eski veya yanlış denemeler temizce silinemiyor, arama sonuçlarına karışabiliyor.\n- Yerel kayıtlar ayıklanmıyor. 1.13.0'dan beri gizli bilgi temizliği indekslerken değil, Hub'a gönderirken yapılıyor.\n- Modeller ajan oturumu başına yaklaşık 1 GB bellek tutuyor; 15 dakika boşta kalınca bırakılıyor.\n- Embedding modeli değişirse hafıza baştan kurulmalı.\n- Hub isteklerine anonim bir kurulum kimliği ekleniyor. `DO_NOT_TRACK=1` ile kapatılabiliyor.\n\n**Fırsatlar**\n- \"Bu karar artık geçersiz\" işareti, eski bilginin yeni gibi sunulmasını önler.\n- Projeye göre ayrılmış hafızalar, müşteri verisi karışmadan ekip içinde paylaşımı kolaylaştırır.\n\n**ERP tarafında:** Uyarlama projelerinde bir PL/SQL paketinin **neden** öyle yazıldığı çoğu zaman kaybolur. Ajanla yapılan çalışmaların aranabilir kalması bu bilgiyi korur. Kayıtlarda müşteri verisi olabileceği için önce yalnızca yerel kullanımla başlamak doğru olur."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (AI agent)",
+          "def": "Verilen hedef için adımları kendisi planlayan, dosya okuma veya komut çalıştırma gibi araçları kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "Claude Code",
+          "def": "Anthropic'in, kod tabanında dosya düzenleyip komut çalıştırabilen kodlama ajanı."
+        },
+        {
+          "term": "Codex",
+          "def": "OpenAI'ın kod yazma ve düzenleme işleri için sunduğu ajan."
+        },
+        {
+          "term": "pi",
+          "def": "Terminalde çalışan, eklentilerle genişletilebilen açık kaynak kodlama ajanı."
+        },
+        {
+          "term": "Embedding",
+          "def": "Bir metnin anlamını sayı dizisine çevirme yöntemi. Anlamca yakın metinler yakın sayılar üretir."
+        },
+        {
+          "term": "Vektör araması",
+          "def": "Kelimeler aynı olmasa da anlamca benzer metinleri bulan arama yöntemi."
+        },
+        {
+          "term": "BM25",
+          "def": "Aranan kelimelerin metinde ne kadar sık ve ayırt edici geçtiğine göre puan veren klasik arama yöntemi."
+        },
+        {
+          "term": "Cross-encoder",
+          "def": "Soruyu ve aday metni birlikte okuyup ne kadar ilgili olduklarını puanlayan model. Yavaştır ama isabetlidir."
+        },
+        {
+          "term": "Lance",
+          "def": "Yapay zekâ verileri ve vektör araması için tasarlanmış, sütun bazlı açık veri biçimi."
+        },
+        {
+          "term": "Kanca (hook)",
+          "def": "Belirli bir olay gerçekleştiğinde otomatik çalışan küçük komut."
+        },
+        {
+          "term": "İndeksleme",
+          "def": "Veriyi, sonradan hızlı aranabilecek şekilde önceden düzenleme işlemi."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Hugging Face Hub",
+          "def": "Yapay zekâ modellerinin ve veri setlerinin paylaşıldığı çevrimiçi platform."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren ve patent hakları konusunda da güvence sağlayan açık kaynak lisansı."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanı içinde çalışan iş kurallarını yazmak için kullanılan programlama dili."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "netbirdio/netbird",
+      "url": "https://github.com/netbirdio/netbird",
+      "stars": "32.3k",
+      "language": "Go",
+      "sections": {
+        "serves": "Evden çalışan biri şirket veritabanına bağlanacak. Klasik çözümde VPN sunucusu kurulur, port açılır, güvenlik duvarı kuralları yazılır. NetBird, cihazları **doğrudan ve şifreli biçimde birbirine bağlayarak** bu yükü kaldırıyor.\n\n- Bilgisayar, sunucu ve telefonları tek özel ağda topluyor\n- Kimin nereye erişeceğini tek panelden, gruplara göre yönetiyor\n- Şirket hesabıyla tek oturum açmayı ve çok adımlı doğrulamayı destekliyor\n- Yeni beta bölümüyle **yapay zekâ ajanlarını da** ağın kimlikli üyesi yapıyor\n\nBulut hizmeti olarak veya kendi sunucunuzda kullanılabiliyor.",
+        "tech": "**Temel karar:** Trafiği merkezden geçirmek yerine cihazları mümkün olduğunca **uçtan uca** bağlamak. Merkez yalnızca kuralları ve adresleri dağıtıyor.\n\n- **WireGuard:** Her cihazdaki istemci, hızlı ve sade olan bu şifreli tünel protokolünü yönetiyor.\n- **Bağlantı kurma:** Cihazlar **ICE** ve **STUN** ile birbirinin adresini buluyor, sinyal servisi tanışmayı sağlıyor. Doğrudan yol yoksa trafik **relay** üzerinden, şifreli akıyor.\n- **Yönetim servisi:** Ağın durumunu tutuyor ve değişiklikleri cihazlara iletiyor.\n- **Agent Network (beta):** Claude Code gibi ajanlar, model sağlayıcısı yerine özel bir adrese bağlanıyor. Ters vekil kimliği doğruluyor, bütçeyi denetliyor ve gerçek API anahtarını **sunucu tarafında** ekliyor.\n\nKendi sunucunuza kurmak için 1 işlemci, 2 GB bellek, Docker ve bir alan adı yetiyor.",
+        "why": "Bugün **111 yıldız** aldı ve Go listesinin üst sıralarında yer aldı. Dört gün önce çıkan **0.86.0** ilgiyi artırmış olabilir, ama bunu doğrulayan bir veri yok.\n\n**Neden ilgi çekiyor?**\n- Ekiplerde API anahtarlarının elden ele dolaşması gerçek bir sorun. Agent Network, anahtarı kullanıcıya hiç vermeden erişim sağlıyor.\n- Harcama kişi, ajan veya ekip bazında görülüp sınırlanabiliyor.\n- Yönetim tarafı da açık kaynak; sistemin tamamı kendi sunucunuzda çalışabiliyor.\n\n**Kime hitap ediyor?**\n- Uzaktan çalışan ekiplerin erişimini yöneten sistem yöneticilerine\n- Birden fazla bulut veya ofisi bağlayan şirketlere\n- Kodlama ajanlarını ekip genelinde açarken maliyet ve yetkiyi denetlemek isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Lisans ikiye ayrılıyor.** Kodun çoğu BSD-3, yönetim, sinyal ve relay servisleri ise **AGPLv3**. Bunları değiştirip hizmet olarak sunacaksanız koşulları okuyun.\n- Agent Network hâlâ beta. Kritik işlerde önce küçük bir grupla deneyin.\n- Kendi sunucunuza kurarsanız yönetim servisinin yedeği, güncellemesi ve güvenliği size ait olur.\n- Destek için `-A` seçeneğiyle toplanan hata paketleri hassas bilgilerden tamamen arındırılmıyor. Paylaşmadan önce gözden geçirin.\n\n**Fırsatlar**\n- Hazır politika şablonları, küçük ekiplerin yanlış yetki verme riskini azaltır.\n- Ajanların yalnızca ağ adresine değil, veritabanı tablosu düzeyine kadar sınırlanması iyi bir sonraki adım olur.\n\n**ERP tarafında:** Danışmanlara ERP test ortamı için **süreli ve yalnızca ilgili sunucuya** erişim vermek, tüm ağı açan bir VPN'den daha güvenli. Aynı kurallar, test veritabanını sorgulayan bir ajan için de geçerli olabilir."
+      },
+      "glossary": [
+        {
+          "term": "VPN",
+          "def": "Cihazları internet üzerinden şifreli bir tünelle özel ağa bağlayan teknoloji."
+        },
+        {
+          "term": "Port",
+          "def": "Bir bilgisayarda çalışan servislere dışarıdan ulaşılan numaralı bağlantı noktası."
+        },
+        {
+          "term": "Güvenlik duvarı",
+          "def": "Hangi ağ trafiğinin geçip hangisinin engelleneceğine kurallarla karar veren sistem."
+        },
+        {
+          "term": "WireGuard",
+          "def": "Az kodla yazılmış, hızlı ve modern şifreleme kullanan VPN protokolü."
+        },
+        {
+          "term": "ICE",
+          "def": "İki cihazın birbirine ulaşabileceği yolları deneyip en uygununu seçen yöntem."
+        },
+        {
+          "term": "STUN",
+          "def": "Bir cihazın internetten hangi adresle göründüğünü öğrenmesini sağlayan yardımcı protokol."
+        },
+        {
+          "term": "Relay",
+          "def": "Doğrudan bağlanamayan iki cihaz arasında şifreli trafiği taşıyan ara sunucu."
+        },
+        {
+          "term": "Ters vekil (reverse proxy)",
+          "def": "İstekleri önce kendisi karşılayan, denetleyen ve sonra arkadaki servise ileten sunucu."
+        },
+        {
+          "term": "API anahtarı",
+          "def": "Bir servisi kullanma yetkisini gösteren gizli kod. Ele geçiren kişi hesabınıza harcama yazdırabilir."
+        },
+        {
+          "term": "Tek oturum açma (SSO)",
+          "def": "Tek şirket hesabıyla birçok uygulamaya ayrı şifre girmeden erişme yöntemi."
+        },
+        {
+          "term": "Ajan (AI agent)",
+          "def": "Verilen hedef için adımları kendisi planlayan ve araç kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "Claude Code",
+          "def": "Anthropic'in, kod tabanında dosya düzenleyip komut çalıştırabilen kodlama ajanı."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamayı gerekli tüm parçalarıyla paketleyip farklı makinelerde aynı şekilde çalıştıran araç."
+        },
+        {
+          "term": "BSD-3",
+          "def": "Kodun ticari kullanımına ve kapalı ürünlere eklenmesine izin veren esnek lisans."
+        },
+        {
+          "term": "AGPLv3",
+          "def": "Değiştirilen yazılım ağ üzerinden hizmet olarak sunulsa bile kaynak kodunun paylaşılmasını isteyen lisans."
+        },
+        {
+          "term": "Beta",
+          "def": "Kullanıma açılmış ama hata içerebilen ve değişebilecek sürüm aşaması."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "dagucloud/dagu",
+      "url": "https://github.com/dagucloud/dagu",
+      "stars": "5k",
+      "language": "Go",
+      "sections": {
+        "serves": "Çoğu şirkette geceleri çalışan bir script yığını vardır: biri veriyi çeker, öbürü yükler, sonuncusu rapor yollar. Biri patladığında çoğu zaman sabah fark edilir. Dagu bu işleri **sıraya koyan, izleyen ve hata olunca yeniden deneyen** bir iş akışı yöneticisi.\n\n- Mevcut scriptlere dokunmadan akışı bir **YAML** dosyasında tanımlıyorsunuz\n- Zamanlama, bağımlılık ve yeniden deneme hazır geliyor\n- Her adımın kaydı web arayüzünde görünüyor\n- Akış, insan onayı bekleyecek şekilde durdurulabiliyor",
+        "tech": "**Temel karar:** **Tek dosyalık program, harici veritabanı yok.** Durum, kayıtlar ve kuyruk yerel dosyalarda tutuluyor. Airflow gibi araçlardaki ayrı veritabanı kurulumu gerekmiyor.\n\n- **DAG yapısı:** Adımlar, hangisinin hangisini beklediğini gösteren bir grafik oluşturuyor. Bağımsız adımlar aynı anda çalışabiliyor.\n- **Veritabanı adımları:** PostgreSQL, SQLite ve ClickHouse için hazır sorgu adımları var. DuckDB ve dbt eylemleri de sunuluyor.\n- **Diğer adımlar:** Docker, Kubernetes, SSH, HTTP, S3, e-posta ve Excel\n- **Büyüme yolu:** İş artınca **gRPC** ile bağlanan işçi makineler eklenebiliyor. Bu düzende ortak depolama gerekiyor.\n- **Ajan desteği:** Claude Code veya Codex bir akış adımı olarak çalışabiliyor. Dahili **MCP** sunucusu sayesinde bir asistan da akışları inceleyip yönetebiliyor.\n\n26 Aralık'taki **2.32.0**, ajan ve komutları kısıtlı alanda çalıştıran sandbox desteğini beta olarak ekledi.",
+        "why": "Bugünkü artışı mütevazı: **24 yıldız**. Listeye bir patlamayla değil, Go kategorisindeki istikrarlı ilgiyle girdi. Onu seçme nedenimiz hem yeni sürümü hem de veri işleriyle güçlü kesişimi.\n\n**Neden ilgi çekiyor?**\n- `cron` fazla basit, Airflow ise küçük ekip için fazla ağır kalabiliyor. Dagu bu boşluğu dolduruyor.\n- İş mantığı kendi scriptlerinizde kaldığı için araca bağımlılık daha düşük.\n- Ajanları **denetlenebilir bir akışın adımı** yapmak, onları tamamen serbest bırakmaktan daha öngörülebilir.\n\n**Kime hitap ediyor?**\n- Dağınık zamanlanmış işleri toparlamak isteyen küçük ekiplere\n- Gece veri aktarımı yapan veritabanı geliştiricilerine\n- Python'a geçmeden iş akışı kurmak isteyen sistem yöneticilerine",
+        "evolve": "**Dikkat edilecekler**\n- **2.32.0'a geçerken akışlarınızı test edin.** Döngüsel bağımlılık içeren akışlar artık yüklenmiyor; API anahtarı tanımsızsa model adımları hata veriyor.\n- Lisansı **GPL-3.0**. SSO, rol bazlı yetki ve denetim kaydı kendi sunucunuzda ücretli lisans istiyor.\n- Sandbox beta aşamasında; Windows'ta ve Dagu konteyner içindeyken çalışmıyor.\n- Docker soketini bağlamak, akışlara ana makine üzerinde geniş yetki verir.\n- Dosya tabanlı yapı sade ama yedekleme ve disk takibi size kalıyor.\n\n**Fırsatlar**\n- Yerleşik bir **Oracle** adımı kurumsal kullanımı kolaylaştırır; incelediğimiz adım listesinde görmedik.\n- Hazır veri kalitesi kontrolleri, bozuk verinin sonraki adıma geçmesini önler.\n\n**ERP tarafında:** Gece entegrasyonları için iyi bir aday. Örnek akış: `sqlplus` ile PL/SQL prosedürünü çalıştır, satır sayısını kontrol et, fark varsa **insan onayı bekle**, sonra raporu gönder. İlk deneme için kritik olmayan bir rapor işi seçin."
+      },
+      "glossary": [
+        {
+          "term": "Script",
+          "def": "Belirli bir işi otomatik yapan, genellikle kısa komut dosyası."
+        },
+        {
+          "term": "İş akışı yöneticisi",
+          "def": "Birbirine bağlı işleri doğru sırada başlatan, izleyen ve hata olunca tekrar deneyen yazılım."
+        },
+        {
+          "term": "YAML",
+          "def": "Ayarları girintilerle, insanın kolay okuyacağı biçimde yazmaya yarayan metin formatı."
+        },
+        {
+          "term": "DAG",
+          "def": "Adımların birbirine bağlandığı ama başa dönmediği akış şeması. Neyin neyi beklediğini gösterir."
+        },
+        {
+          "term": "Airflow",
+          "def": "Veri işlerini Python ile tanımlayıp zamanlayan yaygın iş akışı platformu."
+        },
+        {
+          "term": "cron",
+          "def": "Linux ve benzeri sistemlerde komutları belirli saatlerde çalıştıran klasik zamanlayıcı."
+        },
+        {
+          "term": "ClickHouse",
+          "def": "Büyük veri üzerinde hızlı analiz sorguları için tasarlanmış sütun bazlı veritabanı."
+        },
+        {
+          "term": "DuckDB",
+          "def": "Sunucu kurmadan, uygulamanın içinde çalışan analiz odaklı veritabanı."
+        },
+        {
+          "term": "dbt",
+          "def": "Veri dönüşümlerini SQL ile yazıp test etmeyi ve belgelemeyi sağlayan araç."
+        },
+        {
+          "term": "Kubernetes",
+          "def": "Çok sayıda konteyneri makineler arasında dağıtıp çalışır durumda tutan sistem."
+        },
+        {
+          "term": "SSH",
+          "def": "Uzak bir makineye şifreli bağlanıp komut çalıştırmayı sağlayan protokol."
+        },
+        {
+          "term": "S3",
+          "def": "Amazon'un dosya depolama hizmeti. Aynı arayüzü sunan başka depolar da vardır."
+        },
+        {
+          "term": "gRPC",
+          "def": "Programların ağ üzerinden birbirinin işlevlerini hızlıca çağırmasını sağlayan iletişim yöntemi."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Sandbox",
+          "def": "Bir programın yalnızca izin verilen dosya ve ağ kaynaklarına erişebildiği yalıtılmış çalışma alanı."
+        },
+        {
+          "term": "Docker soketi",
+          "def": "Docker'ı yönetmek için kullanılan bağlantı noktası. Erişimi olan program ana makineyi de etkileyebilir."
+        },
+        {
+          "term": "GPL-3.0",
+          "def": "Yazılımı değiştirip dağıtanlardan kaynak kodunu aynı lisansla paylaşmasını isteyen lisans."
+        },
+        {
+          "term": "SSO",
+          "def": "Tek şirket hesabıyla birçok uygulamaya giriş yapma yöntemi."
+        },
+        {
+          "term": "sqlplus",
+          "def": "Oracle veritabanına komut satırından bağlanıp SQL ve PL/SQL çalıştıran araç."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanı içinde çalışan iş kurallarını yazmak için kullanılan programlama dili."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    }
+  ]
+}
