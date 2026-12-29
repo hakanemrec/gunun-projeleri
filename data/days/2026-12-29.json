@@ -1,0 +1,309 @@
+{
+  "date": "2026-12-29",
+  "projects": [
+    {
+      "name": "lusor-ai/lusor",
+      "url": "https://github.com/lusor-ai/lusor",
+      "stars": "2.8k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Yapay zekâ ajanları tarayıcıda rahatça geziniyor, ama birçok iş yalnızca telefon uygulamasında yapılabiliyor. Lusor, ajanlara **gerçek bir iPhone veya Android telefonu kullandırıyor**.\n\n- Ekranı okuyup metne çeviriyor, dokunuyor, yazıyor, kaydırıyor\n- Claude, ChatGPT, Cursor ve Codex gibi araçlara bağlanıyor\n- Kendi telefonunuzda hesap açmadan veya kiralık bulut telefonlarda çalışıyor\n- Ödeme akışı testi ve fiyat karşılaştırma gibi hazır iş paketleri sunuyor\n\nSimülatör yalnızca kendi geliştirdiğiniz uygulamayı test etmeye yarar. Lusor ise mağazadan inen, oturumu açık uygulamalarla çalışmayı hedefliyor.",
+        "tech": "**Temel karar:** Bilinen adımları sabit kodla yürütmek, ajanı yalnızca ekran beklenmedik biçimde değişince devreye sokmak. Böylece her dokunuş için modele para ve zaman harcanmıyor.\n\n- **Bayat dokunuş koruması:** Her ekran okumasında öğelere bir numara ve okuma sırası veriliyor. Ekran arada değiştiyse eski numarayla yapılan dokunuş `StaleRefError` ile durduruluyor.\n- **Ajan döngüsü:** Sıfırdan yazmak yerine açık kaynaklı **Pi** ajanının üzerine kurulmuş.\n- **Telefon bağlantısı:** Android tarafında **adb**, iPhone tarafında **WebDriverAgent** kullanılıyor. Yerel iPhone kullanımı için Xcode kurulu bir Mac gerekiyor.\n- **Model seçimi:** Yerel kullanımda kendi API anahtarınızla çalışıyor. Salt ekran okuma için model gerekmiyor.\n- **Şifreler:** Bulut sürümündeki kasa, parolayı doğrudan alana yazıyor; değer modele gitmiyor.",
+        "why": "Bugün **920 yıldız** aldı. Toplamı 2,8 bin olduğu için yıldızlarının yaklaşık **üçte biri tek günde** geldi.\n\n**Neden ilgi çekiyor?**\n- Tarayıcı ajanlarından sonraki doğal adım telefon; ihtiyaç kolay anlaşılıyor.\n- Ekip, 116 görevlik AndroidWorld testinde bir değerlendiriciyle **116/116**, Google'ın özgün değerlendiricisiyle **114/116** sonuç açıkladı ve görev kayıtlarını yayımladı.\n- Çok hızlı ilerliyor: yalnızca 28 ve 29 Aralık'ta sekiz sürüm çıktı.\n\n**Kime hitap ediyor?**\n- Mobil uygulamasını gerçek cihazda test etmek isteyen ekiplere\n- Web sürümü olmayan uygulamalarla otomasyon kuranlara\n- Ajanına telefon yeteneği eklemek isteyen geliştiricilere",
+        "evolve": "**Dikkat edilecekler**\n- **Test sonucu bu depoya ait değil.** Puanı ekibin bulut ürünü aldı; README, açık kaynak sürümün ölçülmediğini açıkça yazıyor.\n- API hızlı değişiyor. 26 Aralık'taki 0.7.10 sürümü komut adlarını geriye uyumsuz biçimde değiştirdi.\n- Yerel çalışmada ekran içeriği seçtiğiniz model sağlayıcısına gidiyor. Kişisel telefon yerine ayrı bir test cihazı daha güvenli.\n- Birçok uygulama otomasyonu yasaklıyor; kullanım şartlarına bakmak gerekiyor.\n- Hazır numara, kasa ve konum ayarı gibi özellikler yalnızca ücretli bulutta.\n\n**Fırsatlar**\n- Açık kaynak sürüm için de bağımsız bir ölçüm güven kazandırır.\n- iPhone kurulumunun Mac'e bağımlılığı azalırsa kitle büyür.\n\n**ERP tarafında:** Depo sayımı veya saha servis uygulamalarında uçtan uca mobil testler çoğu zaman elle yapılıyor. Sabit adım ve ajan yedeği yaklaşımı, bir **test ortamında** bu kontrolleri tekrarlanabilir hâle getirebilir."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (AI agent)",
+          "def": "Verilen hedef için adımları kendisi planlayan, dosya okuma veya komut çalıştırma gibi araçları kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Pi",
+          "def": "Terminalde çalışan, eklentilerle genişletilebilen açık kaynak kodlama ajanı. Başka ajanlara temel olarak da kullanılıyor."
+        },
+        {
+          "term": "API anahtarı",
+          "def": "Bir servisi kullanırken kimliğinizi kanıtlayan ve kullanımın hesabınıza yazılmasını sağlayan gizli metin."
+        },
+        {
+          "term": "Simülatör",
+          "def": "Telefonun davranışını bilgisayarda taklit eden, geliştiricilerin uygulama denemek için kullandığı program."
+        },
+        {
+          "term": "adb",
+          "def": "Bilgisayardan Android telefona komut göndermeyi sağlayan resmî geliştirici aracı."
+        },
+        {
+          "term": "WebDriverAgent",
+          "def": "iPhone ekranını okuyup dokunma ve yazma işlemlerini dışarıdan yapmaya yarayan açık kaynak test yazılımı."
+        },
+        {
+          "term": "Xcode",
+          "def": "Apple'ın iPhone ve Mac uygulamaları geliştirmek için sunduğu, yalnızca Mac'te çalışan program."
+        },
+        {
+          "term": "AndroidWorld",
+          "def": "Ajanların Android uygulamalarında görev tamamlama başarısını ölçen, Google Research'ün hazırladığı test seti."
+        },
+        {
+          "term": "API",
+          "def": "Bir yazılımın başka yazılımlarca kullanılabilmesi için sunduğu komutlar ve kurallar."
+        },
+        {
+          "term": "README",
+          "def": "Projenin ne olduğunu ve nasıl kullanıldığını anlatan tanıtım dosyası."
+        },
+        {
+          "term": "Uçtan uca test",
+          "def": "Bir işlemin baştan sona, gerçek kullanıcının yapacağı gibi denenmesi."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "NVIDIA/warp",
+      "url": "https://github.com/NVIDIA/warp",
+      "stars": "8.8k",
+      "language": "Python",
+      "sections": {
+        "serves": "Bir milyon parçacığın hareketini Python döngüsüyle hesaplamak çok yavaştır. Hızlandırmak için genellikle C++ ve ekran kartına özel kod öğrenmek gerekir. Warp, **Python'da yazdığınız fonksiyonu ekran kartında çalışacak hızlı koda çeviriyor**.\n\n- Akışkan, kumaş ve katı cisim gibi fizik simülasyonları\n- Robotik ve yapay zekâ eğitimi için sanal ortamlar\n- 3D geometri işlemleri ve çarpışma hesapları\n- Tasarım en iyileme: hedefe göre şekil veya parametre arama\n\nAynı kod ekran kartı yoksa işlemcide de çalışabiliyor.",
+        "tech": "**Temel karar:** Yeni bir dil icat etmek yerine Python'un bir bölümünü alıp derlemek. Fonksiyonun üstüne `@wp.kernel` yazılıyor, Warp gerisini **JIT derleme** ile hallediyor.\n\n- **Kernel modeli:** Fonksiyon tek bir parçacığı anlatıyor. Warp bunu binlerce iş parçacığında aynı anda çalıştırıyor.\n- **Tür bildirimi:** Python normalde tür istemez. Kernel girdilerinde tür yazılması, hızlı kod üretmeyi mümkün kılıyor.\n- **Türevlenebilirlik:** Warp, sonucun girdilere göre nasıl değiştiğini de hesaplayabiliyor. Bu sayede simülasyon, **PyTorch** veya **JAX** ile kurulan öğrenme sürecinin parçası olabiliyor.\n- **Hazır yapı taşları:** Seyrek matrisler, sonlu elemanlar ve üçgen ağ sorguları kutudan çıkıyor.\n\n30 Kasım'daki **1.20.0**, bir kez hazırlanıp tekrar kullanılabilen doğrusal çözücüleri ve deneysel ileri yönlü türev hesabını ekledi. 1.20.1 ise bir hata düzeltme sürümü.",
+        "why": "Bugün **680 yıldız** aldı. Yıllardır geliştirilen, toplamı 8,8 bin olan bir kütüphane için bu, yaklaşık on üçte biri demek.\n\n**Neden ilgi çekiyor olabilir?**\n- Trend sayfası sebep göstermiyor. En olası açıklama, robotları gerçek dünyadan önce **simülasyonda eğitme** ilgisinin artması.\n- İlk örnek çok ikna edici: bir milyon parçacık, yaklaşık 20 satır Python.\n- Arkasında NVIDIA var, sürümler düzenli çıkıyor ve Warp'ın kendi lisansı **Apache 2.0**.\n\n**Kime hitap ediyor?**\n- Robotik ve fizik simülasyonu üzerinde çalışanlara\n- C++ yazmadan ekran kartı gücü isteyen Python geliştiricilerine\n- Simülasyonu yapay zekâ modeliyle birleştiren araştırmacılara",
+        "evolve": "**Dikkat edilecekler**\n- **Hızlandırma NVIDIA'ya bağlı.** Mac'te yalnızca işlemciyle çalışıyor, Metal desteği yok.\n- Güncel paketler yeni sürücü (R580 ve üstü) ve Turing nesli veya daha yeni bir kart istiyor. CUDA 12 kullananlar ayrı paket indirmeli.\n- Kernel içinde Python'un tamamı kullanılamıyor; sıradan bir betik olduğu gibi taşınamaz.\n- Hazır paketlerin içindeki bazı CUDA parçaları Apache değil, NVIDIA'nın kendi lisansına tabi.\n\n**Fırsatlar**\n- Diğer üreticilerin kartlarına destek, kütüphaneyi ortak bir standarda yaklaştırır.\n- Günlük mühendislik problemlerine yönelik hazır şablonlar öğrenme eşiğini düşürür.\n\n**ERP tarafında:** Günlük kayıt işlemlerine katkısı yok; veritabanı sorgularını hızlandırmaz. Yeri, üretim hattı veya robot hücresi simülasyonu gibi **yoğun sayısal hesaplar**. Çıkan süre ve kapasite değerleri daha sonra planlama verisi olarak kullanılabilir."
+      },
+      "glossary": [
+        {
+          "term": "GPU (ekran kartı)",
+          "def": "Çok sayıda basit hesabı aynı anda yapabilen işlemci. Grafik dışında simülasyon ve yapay zekâda da kullanılır."
+        },
+        {
+          "term": "Kernel",
+          "def": "Burada, ekran kartında her veri parçası için aynı anda çalıştırılan küçük fonksiyon."
+        },
+        {
+          "term": "JIT derleme",
+          "def": "Kodun önceden değil, çalıştırılacağı anda makine koduna çevrilmesi."
+        },
+        {
+          "term": "İş parçacığı (thread)",
+          "def": "Bir programın aynı anda yürütülebilen bağımsız iş kollarından her biri."
+        },
+        {
+          "term": "Türevlenebilir simülasyon",
+          "def": "Girdideki küçük bir değişikliğin sonucu nasıl etkilediğini de hesaplayabilen simülasyon. Doğru ayarı aramayı hızlandırır."
+        },
+        {
+          "term": "PyTorch",
+          "def": "Yapay zekâ modelleri geliştirmek ve eğitmek için yaygın kullanılan Python kütüphanesi."
+        },
+        {
+          "term": "JAX",
+          "def": "Google'ın, hızlı sayısal hesap ve otomatik türev için geliştirdiği Python kütüphanesi."
+        },
+        {
+          "term": "Seyrek matris",
+          "def": "Değerlerinin çoğu sıfır olan ve yalnızca dolu kısımları saklanan sayı tablosu."
+        },
+        {
+          "term": "Sonlu elemanlar",
+          "def": "Bir cismi küçük parçalara bölerek gerilme veya ısı gibi etkileri hesaplama yöntemi."
+        },
+        {
+          "term": "Doğrusal çözücü",
+          "def": "Çok sayıda denklemi birlikte sağlayan değerleri bulan hesap aracı."
+        },
+        {
+          "term": "CUDA",
+          "def": "NVIDIA ekran kartlarında genel amaçlı hesap yapmayı sağlayan yazılım altyapısı."
+        },
+        {
+          "term": "Metal",
+          "def": "Apple cihazlarında ekran kartını kullanmaya yarayan yazılım altyapısı."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren ve patent hakları konusunda da güvence sağlayan açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "Companion-Inc/feynman",
+      "url": "https://github.com/Companion-Inc/feynman",
+      "stars": "10.9k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Bir konuyu araştırırken yapay zekâ akıcı bir özet yazabiliyor, ama kaynağın gerçekten öyle deyip demediği belirsiz kalıyor. Feynman, **makale tarayan, kaynak karşılaştıran ve atıfları kontrol eden** bir araştırma ajanı.\n\n- `/lit` ile literatür taraması: uzlaşılan, tartışılan ve açık kalan noktalar\n- `/deepresearch` ile planlı ve paralel derin araştırma\n- `/audit` ile makaledeki iddiayı yayımlanan kodla karşılaştırma\n- `/replicate` ile deneyi tekrarlama planı\n\nTerminalden çalışıyor ve sonuçları bilgisayarınıza dosya olarak kaydediyor.",
+        "tech": "**Temel karar:** Tek ajana her işi yaptırmak yerine görevi **dört role bölmek**: araştırmacı, doğrulayıcı, eleştirmen ve yazar. Böylece metni yazanla kontrol eden aynı adım olmuyor.\n\n- **Hazır temel:** Genel ajan altyapısını kendisi yazmıyor, açık kaynaklı **Pi** üzerine kuruluyor. Ekip yalnızca araştırma katmanına odaklanıyor.\n- **Akademik kaynaklar:** arXiv, Semantic Scholar, OpenAlex, PubMed ve Crossref gibi dizinlerin yanında web ve yerel PDF'ler de okunuyor.\n- **İzlenebilirlik:** Üç ana komut, kullanılan kaynakları ve neyin doğrulandığını listeleyen ayrı bir **köken dosyası** yazıyor.\n- **Dosya üzerinden çalışma:** Alt ajanlar ara sonuçları diske yazıyor. Uzun işler böylece sohbet geçmişine sıkışmıyor.\n- **Genişletme:** `feynman mcp add` ile Zotero gibi araçlar bağlanabiliyor.\n\n24 Aralık'taki 0.5.90, **geri çekilmiş veya düzeltilmiş makaleleri** işaretlemeye başladı.",
+        "why": "Bugün **228 yıldız** aldı ve TypeScript listesinde yer buldu; toplamı 10,9 bin.\n\n**Neden ilgi çekiyor?**\n- Uydurma kaynak, yapay zekâyla araştırmanın en bilinen sorunu. Proje doğrudan buna odaklanıyor.\n- Geri çekilen makale kontrolü, genel sohbet araçlarında kolay bulunmayan somut bir ayrıntı.\n- **MIT lisanslı**, model sağlayıcısını siz seçiyorsunuz ve yerel modelleri de destekliyor.\n- Tempo yüksek: 20-28 Aralık arasında yedi sürüm yayımlandı.\n\n**Kime hitap ediyor?**\n- Tez, makale veya teknik rapor hazırlayanlara\n- Yeni bir yöntemi ürüne almadan önce kanıtını görmek isteyen ekiplere\n- Makale sonuçlarını tekrar üretmeye çalışan yapay zekâ mühendislerine",
+        "evolve": "**Dikkat edilecekler**\n- **Kontrol eden de bir model.** Doğrulama adımı hatayı azaltır ama sıfırlamaz; önemli atıfları kendiniz açıp okuyun.\n- Kullanım verisi varsayılan olarak gönderiliyor. Ekip, istem ve makale içeriğinin gitmediğini belirtiyor; `FEYNMAN_TELEMETRY=off` ile kapanıyor.\n- Paralel ajanlar birden çok model çağrısı demek, maliyeti takip etmek gerekir.\n- Yoğun kullanımda paylaşılan sınırlara takılmamak için OpenAlex ve Semantic Scholar'dan ücretsiz anahtar almak iyi olur.\n\n**Fırsatlar**\n- Her cümleyi kaynağın ilgili paragrafına bağlayan bir görünüm, insan kontrolünü çok hızlandırır.\n- Aynı konuyu düzenli tarayıp yalnızca **değişeni** bildiren bir mod faydalı olur.\n\n**ERP tarafında:** Talep tahmini veya stok en iyileme yöntemi seçerken, satıcı sunumlarının ötesinde kanıt toplamak için kullanılabilir. Asıl alınacak fikir ise **köken dosyası**: ajanın hazırladığı her raporda kaynak ve kontrol durumunu ayrı kaydetmek."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (AI agent)",
+          "def": "Verilen hedef için adımları kendisi planlayan, dosya okuma veya komut çalıştırma gibi araçları kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "Pi",
+          "def": "Terminalde çalışan, eklentilerle genişletilebilen açık kaynak kodlama ajanı. Başka ajanlara temel olarak da kullanılıyor."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Literatür taraması",
+          "def": "Bir konuda daha önce yayımlanmış çalışmaların toplanıp karşılaştırılması."
+        },
+        {
+          "term": "Atıf",
+          "def": "Bir bilginin hangi kaynaktan alındığını gösteren gönderme."
+        },
+        {
+          "term": "arXiv",
+          "def": "Bilimsel makalelerin çoğu zaman hakem onayından önce ücretsiz paylaşıldığı arşiv."
+        },
+        {
+          "term": "Crossref",
+          "def": "Akademik yayınların kimlik numaralarını ve künye bilgilerini tutan kayıt servisi."
+        },
+        {
+          "term": "Geri çekilmiş makale",
+          "def": "Ciddi hata veya etik sorun nedeniyle yayıncısının geçersiz ilan ettiği makale."
+        },
+        {
+          "term": "Köken dosyası (provenance)",
+          "def": "Bir çıktının hangi kaynaklardan üretildiğini ve nelerin kontrol edildiğini gösteren kayıt."
+        },
+        {
+          "term": "Zotero",
+          "def": "Makale ve kaynakça düzenlemek için kullanılan ücretsiz, açık kaynak program."
+        },
+        {
+          "term": "Telemetri",
+          "def": "Bir programın nasıl kullanıldığına dair verileri geliştiricisine otomatik göndermesi."
+        },
+        {
+          "term": "İstem (prompt)",
+          "def": "Yapay zekâ modeline verilen soru veya talimat metni."
+        },
+        {
+          "term": "API anahtarı",
+          "def": "Bir servisi kullanırken kimliğinizi kanıtlayan ve kullanımın hesabınıza yazılmasını sağlayan gizli metin."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Telif bildirimini koruma şartıyla kodu ticari işler dahil serbestçe kullanmaya izin veren kısa lisans."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "apache/hertzbeat",
+      "url": "https://github.com/apache/hertzbeat",
+      "stars": "7.7k",
+      "language": "Java",
+      "sections": {
+        "serves": "Veritabanı yavaşladığında bunu ilk fark eden çoğu zaman kullanıcı oluyor. HertzBeat, **sunucuları, veritabanlarını ve uygulamaları tek yerden izleyip** sorun çıkınca haber veriyor.\n\n- Metrikleri ve günlük kayıtlarını topluyor\n- Eşik aşılınca e-posta, Slack, Telegram veya SMS ile uyarıyor\n- Tekrarlayan uyarıları grupluyor, gerekirse susturuyor\n- Kullanıcılara açık bir durum sayfası hazırlayabiliyor\n\nEn belirgin farkı, izlenen makinelere **ayrıca program kurmayı gerektirmemesi**.",
+        "tech": "**Temel karar:** Her sunucuya izleme ajanı kurmak yerine sistemlere zaten konuştukları dilden bağlanmak: **JDBC, SSH, SNMP, JMX, HTTP**. Bu, kurulum yükünü azaltıyor; karşılığında merkeze erişim yetkisi vermek gerekiyor.\n\n- **YAML şablonları:** Her izleme türü, hangi sorgunun çalışacağını ve sonucun nasıl okunacağını anlatan bir dosyadan ibaret. Yeni tür eklemek için Java yazmak gerekmiyor.\n- **Dağıtık toplayıcılar:** Ayrı ağlara toplayıcı kurulup sonuçlar merkeze gönderilebiliyor.\n- **Açık standartlar:** Prometheus ile uyumlu, günlük kayıtlarını **OTLP** ile alıyor.\n- **Yapay zekâ bağlantısı:** Yerleşik **MCP** sunucusu, ajanların izleme sistemine ulaşmasını sağlıyor.\n\nEylül'deki **1.9.0** büyük bir yenilemeydi: Spring Boot 4'e geçildi, sanal iş parçacıkları ve yerel derlenmiş toplayıcı geldi.",
+        "why": "Bugün **58 yıldız** aldı. Bu, listenin zirvesinden çok uzak bir sayı; yine de Java listesinde gördüğümüz **en yüksek günlük artış**. Seçmemizin asıl nedeni veritabanı ve ERP dünyasına yakınlığı.\n\n**Neden ilgi çekiyor?**\n- Toplama, uyarı ve bildirim tek üründe; ayrı parçaları birleştirmek gerekmiyor.\n- Apache Vakfı projesi ve **Apache 2.0** lisanslı.\n- Docker ile hızlıca denenebiliyor.\n- 1.9 serisi Ollama ve LM Studio izlemeyi ekleyerek yerel yapay zekâ sunucularını da kapsama aldı.\n\n**Kime hitap ediyor?**\n- Küçük ekiple çok sayıda sistemi takip eden yöneticilere\n- Sunucularına ek yazılım kuramayan kurumlara\n- Kendi özel metriklerini SQL ile tanımlamak isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **1.8'den 1.9'a doğrudan geçilmez.** Ekip yapılandırma, yetki kuralları ve bazı uyarı davranışlarının değiştiğini açıkça yazıyor.\n- Merkez, tüm sistemlerin parolalarını tutuyor. İzleme için **salt okunur, dar yetkili** hesaplar açın.\n- Varsayılan `admin/hertzbeat` parolasını hemen değiştirin.\n- MCP bağlantısını ajana açmadan önce hangi işlemlere izin verdiğini inceleyin.\n\n**Fırsatlar**\n- Ajan, uyarıyla birlikte son değişiklikleri de toplayıp olası nedeni önerebilir.\n- Sektöre özel hazır şablon paketleri kurulumu hızlandırır.\n\n**ERP tarafında:** Depoda hazır bir **Oracle şablonu** var; tablespace doluluğu, oturumlar, bekleme sınıfları, yavaş SQL ve parola süresi biten kullanıcılar izleniyor. Aynı YAML yapısıyla IFS gibi bir sistemde takılan arka plan işleri de bir SQL sorgusuyla takip edilebilir. Şablon `v$active_session_history` görünümünü sorguluyor; bu görünüm Oracle'da **Diagnostics Pack lisansı** ister, lisansınız yoksa o bölümü kapatın."
+      },
+      "glossary": [
+        {
+          "term": "Metrik",
+          "def": "Bir sistemin durumunu gösteren ölçülebilir değer. Örneğin işlemci kullanımı veya açık oturum sayısı."
+        },
+        {
+          "term": "Günlük kaydı (log)",
+          "def": "Bir programın çalışırken yaptığı işleri ve hataları yazdığı kayıt."
+        },
+        {
+          "term": "İzleme ajanı",
+          "def": "İzlenen makineye kurulup ölçümleri merkeze gönderen küçük program. Yapay zekâ ajanıyla karıştırılmamalı."
+        },
+        {
+          "term": "JDBC",
+          "def": "Java programlarının veritabanlarına bağlanıp sorgu çalıştırmasını sağlayan standart."
+        },
+        {
+          "term": "SSH",
+          "def": "Uzak bir sunucuya şifreli bağlanıp komut çalıştırma yöntemi."
+        },
+        {
+          "term": "SNMP",
+          "def": "Yönlendirici ve anahtar gibi ağ cihazlarının durumunu okumaya yarayan protokol."
+        },
+        {
+          "term": "JMX",
+          "def": "Çalışan Java uygulamalarının iç durumunu izlemeye yarayan standart arayüz."
+        },
+        {
+          "term": "YAML",
+          "def": "Ayarları insanların kolay okuyabileceği biçimde yazmak için kullanılan dosya biçimi."
+        },
+        {
+          "term": "Prometheus",
+          "def": "Metrik toplama ve saklama için yaygın kullanılan açık kaynak izleme sistemi."
+        },
+        {
+          "term": "OTLP",
+          "def": "İzleme verilerini farklı araçlar arasında taşımak için kullanılan OpenTelemetry protokolü."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Spring Boot",
+          "def": "Java ile sunucu uygulamalarını hızlı kurmayı sağlayan yaygın altyapı."
+        },
+        {
+          "term": "Sanal iş parçacığı",
+          "def": "Java'nın çok sayıda bekleyen işi az kaynakla aynı anda yürütmesini sağlayan hafif yapı."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamayı gereken her şeyle birlikte paketleyip farklı makinelerde aynı biçimde çalıştıran araç."
+        },
+        {
+          "term": "Ollama",
+          "def": "Yapay zekâ modellerini kendi bilgisayarında çalıştırmayı kolaylaştıran program."
+        },
+        {
+          "term": "Tablespace",
+          "def": "Oracle'da tabloların ve indekslerin diskte tutulduğu mantıksal depolama alanı."
+        },
+        {
+          "term": "Diagnostics Pack",
+          "def": "Oracle'ın performans geçmişi gibi teşhis özelliklerini kapsayan, ayrıca lisanslanan ek paketi."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren ve patent hakları konusunda da güvence sağlayan açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve proje odaklı şirketlerin kullandığı kurumsal ERP yazılımı."
+        }
+      ]
+    }
+  ]
+}
