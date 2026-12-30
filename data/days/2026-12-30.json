@@ -1,0 +1,317 @@
+{
+  "date": "2026-12-30",
+  "projects": [
+    {
+      "name": "thisnick/agent-wechat",
+      "url": "https://github.com/thisnick/agent-wechat",
+      "stars": "5.4k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Çin'de iş yazışmalarının büyük bölümü WeChat'te dönüyor, ama uygulamayı bir betikle veya yapay zekâ ajanıyla kullanmak zor. Agent WeChat, **resmî uygulamayı çalıştırmadan WeChat hesabına bağlanan açık kaynak bir istemci**.\n\n- Masaüstü uygulaması, `wx` komutu ve HTTP API aynı hesabı kullanıyor\n- Mesaj, grup, fotoğraf, sesli not, arama ve Moments akışı destekleniyor\n- **OpenClaw** eklentisiyle bir ajan mesajları okuyup yanıtlayabiliyor\n\nKısacası WeChat, elle kullanılan bir uygulama olmaktan çıkıp programlanabilir bir kanala dönüşüyor.",
+        "tech": "**Temel karar:** Ekrana tıklayan bir robot yazmak yerine WeChat sunucularıyla **doğrudan aynı protokolden** konuşmak. Ekran otomasyonu her arayüz değişikliğinde bozulabiliyor; bu yol o sorunu ortadan kaldırıyor.\n\n- **Tek arka plan servisi:** Rust ile yazılmış bir servis hesabı yönetiyor. Masaüstü, komut satırı ve ajan eklentisi ona bağlanıyor, böylece aynı özellik üç kez yazılmıyor.\n- **Resmî Linux profiliyle uyum:** Desteklenen WeChat for Linux profillerini yerinde okuyup yazabiliyor. Aynı anda tek program yazabildiği için resmî uygulamanın kapalı olması gerekiyor.\n- **Ayrı kütüphaneler:** Protokol katmanı saf Rust ve **WebAssembly**'ye derlenebiliyor. Servisi kurmadan Node.js içinde de kullanılabiliyor.\n- **Ajan sınırları:** OpenClaw eklentisi 21 araç sunuyor. Birebir ve grup mesajı erişimi varsayılan olarak kapalı, izinli listeyi siz belirliyorsunuz.",
+        "why": "Bugün **1.877 yıldız** aldı. Toplamı 5,4 bin olduğu için yıldızlarının yaklaşık **üçte biri tek günde** geldi.\n\n**Neden ilgi çekiyor olabilir?**\n- Trend sayfası sebep göstermiyor. En olası açıklama, çok büyük bir mesajlaşma ağının ajanlara açılması.\n- Kapsamı geniş: görüntülü arama ve para transferi takibi bile var.\n- Tempo yüksek: 22-26 Aralık arasında beş sürüm çıktı.\n- Üzerine başka istemciler kurulmaya başlamış; README bir iPhone uygulaması ile bir masaüstü istemcisini örnek veriyor.\n\n**Kime hitap ediyor?**\n- Çinli müşteri veya tedarikçilerle WeChat üzerinden çalışan ekiplere\n- Ajanına mesajlaşma kanalı eklemek isteyenlere\n- Resmî uygulamaya alternatif arayan Linux kullanıcılarına",
+        "evolve": "**Dikkat edilecekler**\n- **Hesap kısıtlanabilir.** Proje Tencent'e ait değil; README, WeChat'in resmî olmayan istemci kullanan hesapları sınırlayabileceğini açıkça yazıyor. Ana iş hesabınızla denemeyin.\n- Protokol sunucu tarafında değişirse istemci bir anda çalışmayabilir.\n- Gelen mesaj, ajan için güvenilmez girdidir. Kötü niyetli bir mesaj ajanı yönlendirmeye çalışabilir; para transferi gibi işlemleri ajana açmayın.\n- Yazışmalarda başkalarının verisi var, modele göndermeden önce gizlilik kurallarına bakmak gerekir.\n\n**Fırsatlar**\n- Hassas işlemler için zorunlu insan onayı, kurumsal kullanımı kolaylaştırır.\n- Yalnızca okuma yapan bir mod, riski azaltarak denemeyi cazip kılar.\n\n**ERP tarafında:** Çinli tedarikçiden gelen teslim tarihi değişikliği çoğu zaman sohbette kalıyor. Bu bilgiyi yakalayıp satın alma siparişine **öneri olarak** düşürmek değerli bir senaryo. Canlı sistemde ise resmî bir kanal, örneğin kurumsal WeCom, daha güvenli bir temel olur."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (AI agent)",
+          "def": "Verilen hedef için adımları kendisi planlayan, dosya okuma veya komut çalıştırma gibi araçları kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "İstemci",
+          "def": "Bir servise bağlanıp onu kullanmanızı sağlayan program. Örneğin e-posta uygulaması bir e-posta istemcisidir."
+        },
+        {
+          "term": "API",
+          "def": "Bir yazılımın başka yazılımlarca kullanılabilmesi için sunduğu komutlar ve kurallar."
+        },
+        {
+          "term": "CLI (komut satırı)",
+          "def": "Programı pencere ve düğmeler yerine yazılı komutlarla kullanma yöntemi."
+        },
+        {
+          "term": "OpenClaw",
+          "def": "Mesajlaşma uygulamalarından kullanılabilen, kendi bilgisayarınızda çalışan açık kaynak yapay zekâ asistanı."
+        },
+        {
+          "term": "Moments",
+          "def": "WeChat'in arkadaşlarla fotoğraf ve yazı paylaşılan akış bölümü."
+        },
+        {
+          "term": "Protokol",
+          "def": "İki programın birbiriyle hangi kurallarla konuşacağını belirleyen anlaşma."
+        },
+        {
+          "term": "Rust",
+          "def": "Hız ve bellek güvenliğini birlikte hedefleyen programlama dili."
+        },
+        {
+          "term": "WebAssembly",
+          "def": "Farklı dillerde yazılmış kodun tarayıcıda ve başka ortamlarda hızlı çalışmasını sağlayan ortak biçim."
+        },
+        {
+          "term": "Node.js",
+          "def": "JavaScript kodunu tarayıcı dışında, örneğin sunucuda çalıştıran ortam."
+        },
+        {
+          "term": "README",
+          "def": "Projenin ne olduğunu ve nasıl kullanıldığını anlatan tanıtım dosyası."
+        },
+        {
+          "term": "WeCom",
+          "def": "Tencent'in şirketler için sunduğu, WeChat ile bağlantılı kurumsal iletişim uygulaması."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "t8y2/motty",
+      "url": "https://github.com/t8y2/motty",
+      "stars": "6.1k",
+      "language": "Go",
+      "sections": {
+        "serves": "Sunucu yöneten biri genelde terminal için bir program, dosya aktarımı için ikinci, uzak masaüstü için üçüncü bir program açar. Motty, bunları **tek pencerede toplayan bir SSH istemcisi**.\n\n- Terminal, dosya paneli ve bağlantı yönlendirme yan yana\n- VNC ve RDP ile uzak masaüstü\n- Sunucunun işlemci, bellek ve disk durumunu canlı izleme\n- Terminali okuyabilen, isterseniz komut da çalıştıran yapay zekâ asistanı\n\nmacOS, Windows ve Linux'ta çalışıyor. Docker ile kurulup tarayıcıdan kullanılan bir sürümü de var.",
+        "tech": "**Temel karar:** Bu tür araçlarda yaygın olan **Electron** yerine Go ve **Viva** adlı arayüz çatısını kullanmak. İçinde gömülü tarayıcı veya JavaScript katmanı yok; dokunulmayan pencere yeniden çizilmiyor.\n\n- **Parola kasası:** Parolalar **AES-256-GCM** ile şifreleniyor, kasanın anahtarı işletim sisteminin gizli deposunda duruyor.\n- **Önce kimlik kontrolü:** Sunucunun anahtarı, parola gönderilmeden önce doğrulanıyor.\n- **Güvenli dosya yazma:** Dosya önce geçici kopyaya aktarılıyor, tamamlanınca eskisinin yerine geçiyor. Aktarım yarıda kalırsa eski dosya sağlam kalıyor.\n- **İki kademeli asistan:** *Ask* yalnızca yanıt veriyor, *Agent* komut çalıştırabiliyor. Komutlar risk sınıfına ayrılıp onaya sunuluyor, bilinen gizli bilgiler modele gitmeden ayıklanıyor.\n- **MCP sunucusu:** Dış ajanlar da izin verdiğiniz sunucuları kullanabiliyor. Varsayılan olarak kapalı.",
+        "why": "Bugün **151 yıldız** aldı, toplamı 6,1 bin. Go listesinin en çok yıldız toplayan projelerinden biri.\n\n**Neden ilgi çekiyor olabilir?**\n- Aynı geliştiricinin veritabanı istemcisi **dbx** 35 bin yıldıza ulaşmış durumda; hazır bir kitlesi var.\n- Geçiş kolay: PuTTY, MobaXterm, WinSCP ve daha birçok araçtan bağlantı aktarılabiliyor.\n- Çok hızlı gelişiyor: yalnızca 28 ve 29 Aralık'ta **sekiz sürüm** yayımlandı.\n- Kullanım verisi toplamıyor ve **Apache 2.0** lisanslı.\n\n**Kime hitap ediyor?**\n- Çok sayıda sunucuyu takip eden sistem yöneticilerine\n- PuTTY ve WinSCP ikilisini tek araca indirmek isteyen Windows kullanıcılarına\n- Ajanına sunucu erişimini **denetimli** biçimde vermek isteyen ekiplere",
+        "evolve": "**Dikkat edilecekler**\n- **Onay ekranı sandbox değildir.** Ekip, yanlış komutun kabul edilemeyeceği bir sunucuya ajan bağlamamanızı açıkça öneriyor.\n- Sürüm numarası hâlâ 0.5; günde birkaç sürüm hem hızlı düzeltme hem de sık değişiklik demek.\n- Gizli depo bulunmayan sistemlerde ve taşınabilir sürümde anahtar, kasanın yanındaki dosyada tutuluyor. O klasörü kopyalayan parolaları okuyabilir.\n- Linux paketleri imzalı değil. Tarayıcı sürümünü dışarı açmadan önce TLS kurmak gerekiyor.\n\n**Fırsatlar**\n- Ekipler için ortak sunucu listesi ve yetki yönetimi, kurumsal kullanımı güçlendirir.\n- Ajanın çalıştırdığı komutların dışa aktarılabilir denetim kaydı faydalı olur.\n\n**ERP tarafında:** Oracle veya uygulama sunucularına yalnızca bir atlama sunucusu üzerinden ulaşılan yapılarda, tünelleri kaydedip tek yerden açmak günlük işi kolaylaştırır. Ajan modunu **test ortamıyla** sınırlayın; canlı sistemde Ask modu günlük kayıtlarını yorumlatmak için yeterli."
+      },
+      "glossary": [
+        {
+          "term": "SSH",
+          "def": "Uzak bir sunucuya şifreli bağlanıp komut çalıştırma yöntemi."
+        },
+        {
+          "term": "Bağlantı yönlendirme (tünel)",
+          "def": "Doğrudan ulaşılamayan bir servise, güvenli bir bağlantının içinden geçerek erişme yöntemi."
+        },
+        {
+          "term": "VNC",
+          "def": "Başka bir bilgisayarın ekranını uzaktan görüp kullanmayı sağlayan protokol."
+        },
+        {
+          "term": "RDP",
+          "def": "Windows bilgisayarlara uzak masaüstüyle bağlanmak için kullanılan Microsoft protokolü."
+        },
+        {
+          "term": "Docker",
+          "def": "Uygulamayı gereken her şeyle birlikte paketleyip farklı makinelerde aynı biçimde çalıştıran araç."
+        },
+        {
+          "term": "Electron",
+          "def": "Web teknolojileriyle masaüstü uygulaması yapmayı sağlayan altyapı. İçinde bir tarayıcı taşıdığı için bellek kullanımı yüksek olabilir."
+        },
+        {
+          "term": "Go",
+          "def": "Google'da geliştirilen, sade ve hızlı derlenen programlama dili."
+        },
+        {
+          "term": "Viva",
+          "def": "Go ile masaüstü arayüzü çizmeye yarayan, Motty'nin üzerine kurulduğu çatı."
+        },
+        {
+          "term": "AES-256-GCM",
+          "def": "Veriyi şifreleyen ve üzerinde oynanıp oynanmadığını da anlayan yaygın bir yöntem."
+        },
+        {
+          "term": "Ajan (AI agent)",
+          "def": "Verilen hedef için adımları kendisi planlayan, dosya okuma veya komut çalıştırma gibi araçları kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Sandbox (yalıtılmış alan)",
+          "def": "Bir programın sistemin geri kalanına zarar veremeyeceği, sınırları çizilmiş çalışma ortamı."
+        },
+        {
+          "term": "TLS",
+          "def": "İnternet bağlantısını şifreleyen standart. Tarayıcıdaki https bunu kullanır."
+        },
+        {
+          "term": "Atlama sunucusu",
+          "def": "İç ağdaki sistemlere ulaşmak için önce bağlanılan ara sunucu."
+        },
+        {
+          "term": "Günlük kaydı (log)",
+          "def": "Bir programın çalışırken yaptığı işleri ve hataları yazdığı kayıt."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren ve patent hakları konusunda da güvence sağlayan açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "google/langextract",
+      "url": "https://github.com/google/langextract",
+      "stars": "40.1k",
+      "language": "Python",
+      "sections": {
+        "serves": "Sözleşme, rapor veya e-posta gibi serbest metinlerin içinde değerli bilgi var, ama veritabanına bu hâliyle girmiyor. LangExtract, **metinden düzenli veri çıkaran ve her bilginin metnin neresinden geldiğini gösteren** bir Python kütüphanesi.\n\n- Ne istediğinizi bir açıklama ve birkaç örnekle anlatıyorsunuz\n- Uzun belgeleri parçalara bölüp paralel işliyor\n- Sonuçları, asıl metnin üzerinde renklendirilmiş bir HTML sayfasında gösteriyor\n\nYapay zekânın verdiği cevaba körü körüne güvenmek yerine, tek tek **kontrol etme** imkânı sunuyor.",
+        "tech": "**Temel karar:** Modelin çıktısını olduğu gibi kabul etmek yerine **asıl metinle eşleştirmek**. Her sonuç, metindeki başlangıç ve bitiş konumuyla geliyor. Metinde bulunamayan sonuçların konumu boş kalıyor ve tek satırla elenebiliyor.\n\n- **Örnekle öğretme:** Modeli yeniden eğitmek gerekmiyor. Birkaç iyi örnek, hem ne aranacağını hem de çıktının biçimini belirliyor.\n- **Şemaya bağlı çıktı:** Gemini ve OpenAI modellerinde sonucun yapısı zorunlu tutulabiliyor.\n- **Birden çok geçiş:** Aynı metin tekrar taranarak gözden kaçanlar azaltılıyor. Karşılığında maliyet artıyor.\n- **Model seçimi:** Gemini ve OpenAI dışında **Ollama** ile yerel modeller de çalışıyor. Yeni sağlayıcılar eklentiyle bağlanıyor.\n- **Toplu işlem:** Acil olmayan büyük işler, daha ucuz toplu API'lere gönderilebiliyor.\n\n22 Aralık'taki **1.7.3**, modelin çıktı sınırına takıldığı durumlarda uyarı vermeye başladı.",
+        "why": "Bugün **103 yıldız** aldı, toplamı 40,1 bin. Bu bir patlama değil, olgun bir projenin **istikrarlı ilgisi**. Seçmemizin asıl nedeni kurumsal belgelerle doğrudan ilgili olması.\n\n**Neden ilgi çekiyor?**\n- Belgeden veri çıkarma, yapay zekânın şirketlerdeki en somut kullanım alanlarından biri.\n- Kaynak gösterme, \"bu değeri nereden buldun?\" sorusunu cevaplıyor.\n- Az kodla başlanıyor ve **Apache 2.0** lisanslı.\n- Bakımı sürüyor: mart ayından bu yana düzenli sürüm çıkıyor.\n\n**Kime hitap ediyor?**\n- Belgeleri tabloya dönüştürmek isteyen veri ekiplerine\n- Sonucu denetlemek zorunda olan sağlık, hukuk ve finans projelerine\n- Hassas veriyi dışarı çıkarmadan yerel modelle çalışmak isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Kaynak göstermek doğruluk garantisi değil.** Değer metinde geçse bile yanlış alana yazılmış olabilir. Modelin kendi bilgisiyle eklediği özellikleri ayrıca kontrol edin.\n- Metinle çalışıyor. Taranmış PDF'yi önce **MinerU** gibi bir araçla metne çevirmek gerekiyor.\n- Birden çok geçiş ve küçük parçalar, model çağrısı sayısını hızla artırır.\n- Bulut modeli seçerseniz belge içeriği sağlayıcıya gider. Yerel Ollama kullanımında özel çıktı şeması henüz desteklenmiyor.\n- Depo Google'a ait olsa da resmî olarak desteklenen bir Google ürünü değil.\n\n**Fırsatlar**\n- Kullanıcının düzelttiği sonuçları yeni örneğe dönüştüren bir ekran, kaliteyi zamanla artırır.\n- Fatura ve sözleşme için hazır örnek setleri başlangıcı kolaylaştırır.\n\n**ERP tarafında:** Bugünün listesinde ERP'ye **en yakın proje** bu. Tedarikçi e-postasından sipariş numarası, miktar ve teslim tarihi çıkarılabilir. Sonuçları doğrudan siparişe yazmak yerine bir **ara tabloya** alın; bir PL/SQL paketi sipariş ve parça numarasını doğrulasın, kullanıcı kaynağı işaretli metni görüp onaylasın. Aynı akış IFS'in kendi arayüzleri üzerinden de kurulabilir."
+      },
+      "glossary": [
+        {
+          "term": "Yapılandırılmış veri",
+          "def": "Alanları belli olan, tabloya veya veritabanına doğrudan yazılabilen veri."
+        },
+        {
+          "term": "Kaynağa bağlama (grounding)",
+          "def": "Yapay zekânın verdiği bilginin asıl metindeki yerini gösterme."
+        },
+        {
+          "term": "Şema",
+          "def": "Verinin hangi alanlardan oluşacağını ve bu alanların türünü belirleyen tanım."
+        },
+        {
+          "term": "Gemini",
+          "def": "Google'ın yapay zekâ modeli ailesi."
+        },
+        {
+          "term": "Ollama",
+          "def": "Yapay zekâ modellerini kendi bilgisayarında çalıştırmayı kolaylaştıran program."
+        },
+        {
+          "term": "API",
+          "def": "Bir yazılımın başka yazılımlarca kullanılabilmesi için sunduğu komutlar ve kurallar."
+        },
+        {
+          "term": "Toplu API (batch)",
+          "def": "Çok sayıda isteği sıraya alıp daha sonra, genellikle daha ucuza işleyen servis."
+        },
+        {
+          "term": "HTML",
+          "def": "Web sayfalarının içeriğini tanımlayan işaretleme dili."
+        },
+        {
+          "term": "MinerU",
+          "def": "PDF ve Office belgelerini yapay zekânın okuyabileceği metne dönüştüren açık kaynak araç."
+        },
+        {
+          "term": "Ara tablo (staging)",
+          "def": "Verinin asıl tablolara geçmeden önce bekletilip kontrol edildiği tablo."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma izin veren ve patent hakları konusunda da güvence sağlayan açık kaynak lisansı."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve proje odaklı şirketlerin kullandığı kurumsal ERP yazılımı."
+        }
+      ]
+    },
+    {
+      "name": "zalify/offdesk",
+      "url": "https://github.com/zalify/offdesk",
+      "stars": "651",
+      "language": "Rust",
+      "sections": {
+        "serves": "Birkaç kodlama ajanını aynı anda çalıştırınca işin zor kısmı kod yazdırmak değil, **kimin ne yaptığını takip etmek** oluyor. Offdesk, kendi bilgisayarlarınızda çalışan ajanları **rolleri ve görevleri olan bir ekip** gibi yönetiyor.\n\n- Her ajanın adı, kuralları ve hafızası var\n- Ajanlar birbirine iş devredebiliyor\n- Belge, tablo ve çizim gibi çıktılar sohbetten ayrı saklanıyor\n- Telefondan takip edip yanıt verebiliyorsunuz\n\nClaude Code, Codex ve Antigravity ile, mevcut aboneliklerinizi kullanarak çalışıyor.",
+        "tech": "**Temel karar:** Ajan motorunu yeniden yazmak yerine **gerçek komut satırı araçlarını** bir terminalde çalıştırıp içine yazmak. Böylece girişleriniz, ayarlarınız ve MCP bağlantılarınız aynen geçerli kalıyor. Bedeli, bu araçlar değiştikçe Offdesk'in de uyarlanması.\n\n- **Hub ve node:** Tek bir merkez var, ajan çalışan her makinede de küçük bir servis. Makineler merkeze kendileri bağlandığı için dışarıya port açmak gerekmiyor.\n- **Tek kayıt:** Sohbet ekranı, aracın diske yazdığı oturum dosyasından okunuyor. İkinci bir kopya tutulmuyor.\n- **İş devri:** `offdesk handoff`, kabul ölçütü olan bir görev açıyor. Alan ajan işi **kanıtla** teslim ediyor, isteyen onaylıyor veya geri gönderiyor.\n- **Kontrollü yazma:** Merkez, mesajı terminale yazmadan önce ekranda onay sorusu olup olmadığına bakıyor. Emin olamadığı mesajı tekrar göndermiyor.\n- **Teknoloji:** Merkez Rust ve **SQLite**, uygulamalar **Tauri** ile yazılmış.",
+        "why": "Bugün **94 yıldız** aldı. Sayı küçük görünüyor, ama toplamı 651 olduğu için yıldızlarının yaklaşık **yedide biri bugün** geldi. Bu, listedeki en erken aşamadaki seçimimiz.\n\n**Neden ilgi çekiyor olabilir?**\n- Birden çok ajanı yönetmek yeni ve yaygınlaşan bir ihtiyaç.\n- README, sekiz tasarım kararını **bedelleriyle birlikte** anlatıyor; bu açıklık güven veriyor.\n- Yerel ağda hesap açmak gerekmiyor, depodaki her şey **MIT lisanslı**.\n- Telefon ile merkez arasındaki trafik uçtan uca şifreli.\n\n**Kime hitap ediyor?**\n- Aynı anda birkaç kodlama ajanı kullanan geliştiricilere\n- Evdeki veya ofisteki sürekli açık bir makineyi değerlendirmek isteyenlere\n- Uzun süren işleri telefondan izlemek isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Tam yetkili anahtar, kayıtlı tüm makinelerde komut çalıştırabilir.** Ekip onu SSH özel anahtarı gibi korumanızı söylüyor. Kurulumda verilen giriş bağlantısı da kimin elindeyse onu içeri alıyor.\n- Varsayılan bir sandbox yok; ajanlar sizin kullanıcı yetkinizle çalışıyor.\n- Şifreleme bağımsız bir denetimden geçmemiş. Tarayıcı bağlantısı uçtan uca şifreli değil, HTTPS gerekiyor.\n- Ekiplerin ortak görev listesi, kapalı kaynak ve şimdilik davetle açılan Offdesk Cloud'da.\n- Birden çok ajan, abonelik sınırlarını daha hızlı tüketir.\n\n**Fırsatlar**\n- Her ajanı kendi yalıtılmış ortamında başlatan hazır bir seçenek büyük eksiği kapatır.\n- Ajan başına harcama ve başarı raporu, hangi rolün işe yaradığını gösterir.\n\n**ERP tarafında:** Alınacak asıl fikir **kanıtlı iş devri**. Örneğin bir ajan PL/SQL değişikliğini hazırlar, ikincisi test sonucunu ekler, son onayı insan verir. Bu akışı canlı veritabanı parolası bulunmayan bir **geliştirme makinesinde** kurun."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (AI agent)",
+          "def": "Verilen hedef için adımları kendisi planlayan, dosya okuma veya komut çalıştırma gibi araçları kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "Kodlama ajanı",
+          "def": "Proje dosyalarını okuyup kod yazabilen, komut ve test çalıştırabilen yapay zekâ aracı."
+        },
+        {
+          "term": "Claude Code",
+          "def": "Anthropic'in terminalde çalışan kodlama ajanı."
+        },
+        {
+          "term": "Codex",
+          "def": "OpenAI'ın kodlama ajanı."
+        },
+        {
+          "term": "Antigravity",
+          "def": "Google'ın ajan odaklı kodlama aracı."
+        },
+        {
+          "term": "CLI (komut satırı)",
+          "def": "Programı pencere ve düğmeler yerine yazılı komutlarla kullanma yöntemi."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan protokol."
+        },
+        {
+          "term": "Hub ve node",
+          "def": "Burada hub, her şeyi yöneten merkez; node ise ajanların çalıştığı her makineye kurulan servis."
+        },
+        {
+          "term": "Port açmak",
+          "def": "Bir bilgisayarı dışarıdan gelen bağlantılara erişilebilir yapmak. Yanlış ayarlanırsa güvenlik riski doğurur."
+        },
+        {
+          "term": "Kabul ölçütü",
+          "def": "Bir işin tamamlanmış sayılması için karşılaması gereken koşul."
+        },
+        {
+          "term": "Rust",
+          "def": "Hız ve bellek güvenliğini birlikte hedefleyen programlama dili."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı sunucu gerektirmeyen, tek dosyada çalışan küçük veritabanı."
+        },
+        {
+          "term": "Tauri",
+          "def": "Web arayüzünü Rust ile birleştirerek küçük boyutlu masaüstü ve mobil uygulama yapmayı sağlayan altyapı."
+        },
+        {
+          "term": "Uçtan uca şifreleme",
+          "def": "Verinin yalnızca iki uçta okunabilmesi; aradaki sunucuların içeriği görememesi."
+        },
+        {
+          "term": "SSH",
+          "def": "Uzak bir sunucuya şifreli bağlanıp komut çalıştırma yöntemi."
+        },
+        {
+          "term": "Sandbox (yalıtılmış alan)",
+          "def": "Bir programın sistemin geri kalanına zarar veremeyeceği, sınırları çizilmiş çalışma ortamı."
+        },
+        {
+          "term": "HTTPS",
+          "def": "Web trafiğini şifreleyerek taşıyan bağlantı türü."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Telif bildirimini koruma şartıyla kodu ticari işler dahil serbestçe kullanmaya izin veren kısa lisans."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    }
+  ]
+}
