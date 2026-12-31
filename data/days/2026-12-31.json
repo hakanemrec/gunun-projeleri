@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-31",
+  "projects": [
+    {
+      "name": "superplanehq/superplane",
+      "url": "https://github.com/superplanehq/superplane",
+      "stars": "11.2k",
+      "language": "Go",
+      "sections": {
+        "serves": "Bir kodlama ajanına iş vermek kolay; zor olan, çıkan kodun test edilmesi, hatanın geri gönderilmesi ve birleştirme kararının doğru kişiye ulaşması. SuperPlane, **ajanların çalıştığı bu süreci baştan sona yöneten açık kaynak bir otomasyon motoru**.\n\n- Görevin ajana verilmeye hazır olup olmadığını değerlendiriyor\n- Planlama, kodlama ve kontrol aşamalarını sırayla çalıştırıyor\n- Test başarısız olursa çıktıyı ajana geri verip yeniden denetiyor\n- İnsan onayı gereken noktalarda duruyor\n\nEkip buna **yazılım fabrikası** diyor: işi siz seçiyorsunuz, kontrolleri siz tanımlıyorsunuz, son kararı yine siz veriyorsunuz.",
+        "tech": "**Temel karar:** Süreci bir sohbet penceresinde değil, **depodaki bir YAML dosyasında** tanımlamak. Böylece iş akışındaki değişiklik de kod gibi pull request ile inceleniyor. Ekip kendi fabrikasının tanımını da depoda açık tutuyor.\n\n- **Go ve gRPC:** Sunucu Go ile yazılmış. gRPC API'nin önünde bir REST kapısı var; istemci kodları tek tanımdan üretiliyor.\n- **PostgreSQL ve RabbitMQ:** Durum veritabanında, mesajlar kuyrukta tutuluyor. Amaç **kalıcı yürütme**: uzun süren iş, araya kesinti girse de kaldığı yeri bilsin.\n- **Ayrı çalıştırıcılar:** Ajanlar ana sunucuda değil, *runner* denen ayrı makinelerde çalışıyor. 23 Aralık sürümü bu makinelerin dışarı açılan ağ trafiğini kısıtladı.\n- **Araçtan bağımsızlık:** Model, çalıştırıcı veya CI sağlayıcısı değişse de aşamalar ve onay kuralları aynı kalıyor.\n\nArayüz React ve TypeScript ile yazılmış.",
+        "why": "Bugün **167 yıldız** aldı, toplamı 11,2 bin. Go listesinin üst sıralarında yer alıyor.\n\n**Neden ilgi çekiyor olabilir?**\n- Ajan sayısı arttıkça darboğaz kod yazmaktan **kodu doğrulamaya** kayıyor. SuperPlane doğrudan bu noktaya odaklanıyor.\n- Mevcut araçları değiştirmenizi istemiyor; GitHub, CI ve inceleme araçlarının üzerine oturuyor.\n- Her görevin çalışma geçmişi, pull request'i ve **maliyeti** bir arada görünüyor.\n- Tempo yüksek: 23-30 Aralık arasında çalıştırıcı ve komut satırı için art arda sürümler çıktı.\n\n**Kime hitap ediyor?**\n- Birden fazla kodlama ajanı kullanan ve düzen kurmak isteyen ekiplere\n- Ajan çıktısında denetim izi arayan yöneticilere\n- Kendi altyapısında çalıştırmak isteyen platform ekiplerine",
+        "evolve": "**Dikkat edilecekler**\n- Açık kaynak motor Docker Compose ile **tek bir Linux makinede** çalışıyor. Kubernetes kurulumu Enterprise lisansı istiyor.\n- Çalıştırıcılarda ağ, Git ve TLS ile ilgili art arda düzeltmeler geldi; kritik işe bağlamadan önce sürümü sabitleyin.\n- *Birleştirme güveni* değerlendirmesi yardımcı bir işarettir, inceleme yerine geçmez.\n- Otomatik düzeltme döngüsü model harcamasını büyütebilir. Deneme sayısına üst sınır koymak akıllıca olur.\n\n**Fırsatlar**\n- Küçük ekipler için hazır fabrika şablonları başlangıcı kolaylaştırır.\n- Hangi görev türünde ajanların başarılı olduğunu gösteren raporlar, iş seçimini iyileştirir.\n\n**ERP tarafında:** Aynı akış PL/SQL paketleri için de düşünülebilir: ajan değişikliği hazırlar, test şemasında derleme ve birim testleri çalışır, hata ajana döner, canlıya geçiş ise **mutlaka insan onayı** bekler. Bu hazır bir özellik değil, sizin kuracağınız bir akış. Başlangıç için küçük bir rapor düzeltmesi uygundur."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "Yazılım fabrikası",
+          "def": "Görevin alınmasından kodun yayına hazır hâle gelmesine kadar adımların tanımlı ve tekrarlanabilir biçimde işlediği düzen."
+        },
+        {
+          "term": "YAML",
+          "def": "Ayarları ve iş akışlarını insanın kolay okuyacağı biçimde yazmaya yarayan metin formatı."
+        },
+        {
+          "term": "Pull request",
+          "def": "Bir kod değişikliğini ana koda eklemeden önce ekibin incelemesine sunma isteği."
+        },
+        {
+          "term": "CI (sürekli entegrasyon)",
+          "def": "Her kod değişikliğinde derleme ve testlerin otomatik çalıştırılması."
+        },
+        {
+          "term": "gRPC",
+          "def": "Programların birbirini hızlı ve tipleri belli mesajlarla çağırmasını sağlayan iletişim yöntemi."
+        },
+        {
+          "term": "REST",
+          "def": "Programların web adresleri üzerinden standart isteklerle konuşmasını sağlayan yaygın API tarzı."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Yaygın kullanılan, açık kaynak ilişkisel veritabanı."
+        },
+        {
+          "term": "RabbitMQ",
+          "def": "Programlar arasındaki mesajları sıraya koyup ileten açık kaynak kuyruk yazılımı."
+        },
+        {
+          "term": "Kalıcı yürütme (durable execution)",
+          "def": "Uzun bir işin durumunu kaydederek, kesinti sonrası kaldığı yerden devam edebilmesi."
+        },
+        {
+          "term": "Runner (çalıştırıcı)",
+          "def": "Görevlerin asıl çalıştığı, ana sunucudan ayrı makine veya işlem."
+        },
+        {
+          "term": "Docker Compose",
+          "def": "Birden fazla konteyneri tek ayar dosyasıyla birlikte başlatan araç."
+        },
+        {
+          "term": "Kubernetes",
+          "def": "Çok sayıda konteyneri birden fazla makinede yöneten altyapı sistemi."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "cheaper-inference/OmniRoute",
+      "url": "https://github.com/cheaper-inference/OmniRoute",
+      "stars": "98.2k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Birkaç yapay zekâ servisi kullanan herkes aynı dertleri yaşar: ayrı anahtarlar, ayrı kotalar ve işin ortasında gelen *limit doldu* hatası. OmniRoute, **bu servisleri tek bir API adresinin arkasında toplayan bir ağ geçidi**.\n\n- Kodlama aracınız yalnızca yerel bir adrese bağlanıyor\n- Bir sağlayıcı sınıra takılınca istek uygun olan başka birine geçiyor\n- Kalan kotalar ve harcama tek panelde izleniyor\n- İstemler sıkıştırılarak kota daha uzun kullanılıyor\n\nKendi bilgisayarınızda çalışıyor. Ücretsiz katmanlar OmniRoute'un hediyesi değil; hesapları **siz açıyorsunuz**, koşulları her sağlayıcı kendisi belirliyor.",
+        "tech": "**Temel karar:** Araçları tek tek uyarlamak yerine **herkesin bildiği API biçimlerini konuşmak**. OpenAI, Claude ve Gemini biçimlerini desteklediği için çoğu araçta yalnızca adresi değiştirmek yetiyor.\n\n- **Üç katmanlı dayanıklılık:** Sağlayıcı çökünce **devre kesici** onu geçici olarak devre dışı bırakıyor. Tek anahtar sorunluysa yalnızca o anahtar, tek model sorunluysa yalnızca o model dinlendiriliyor. Böylece küçük bir hata bütün sağlayıcıyı kapatmıyor.\n- **Yönlendirme stratejileri:** README 22 strateji sayıyor; abonelikten ücretsiz katmana kademeli geçiş bunlardan biri.\n- **Sıkıştırma hattı:** Tekrarları ve uzun araç çıktılarını kısaltan motorlar art arda çalışabiliyor. Bazıları kayıplı.\n- **Next.js ve SQLite:** Panel ve API aynı uygulamada, veriler yerel dosyada. Ayrı veritabanı sunucusu gerekmiyor.\n- **Anahtar şifreleme:** Kimlik bilgileri **AES-256-GCM** ile şifreleniyor, ancak yalnızca şifreleme anahtarı tanımlıysa. Standart kurulumlar bunu ilk açılışta üretiyor.",
+        "why": "Bugün **367 yıldız** aldı, toplamı 98,2 bin; 100 bin sınırına yaklaşıyor.\n\n**Neden ilgi çekiyor olabilir?**\n- Kodlama ajanları çok token tüketiyor, kota ve maliyet günlük bir sorun hâline geldi.\n- *Ücretsiz* vaadi güçlü: README yaklaşık **11,8 milyar ücretsiz token/ay** diyor.\n- **MIT** lisanslı; npm, Docker ve masaüstü uygulamasıyla kurulabiliyor.\n\nBu büyük rakamı dikkatli okuyun. Projenin kendi açıklamasına göre toplam, **sona ermiş teklifleri de** içeriyor. Ortak kotalar bir kez sayıldığında rakam ayda yaklaşık **135 milyona** iniyor.\n\n**Kime hitap ediyor?**\n- Birden fazla model sağlayıcısı kullanan geliştiricilere\n- Modelleri düşük maliyetle karşılaştırmak isteyenlere\n- Harcamayı tek yerden izlemek isteyen küçük ekiplere",
+        "evolve": "**Dikkat edilecekler**\n- **Kullanım koşulları:** Bazı sağlayıcılar projede `tos: avoid` diye işaretli ve otomatik yönlendirmenin dışında. README ayrıca *TLS stealth* ve abonelik paylaştırma özelliklerinden söz ediyor. Bunlar sağlayıcının kurallarıyla çelişebilir ve **hesabın kapanmasına** yol açabilir.\n- **Veri nereye gidiyor?** Geçit yerelde çalışsa da istem, seçilen sağlayıcıya gönderiliyor. Otomatik geçiş, verinin beklemediğiniz bir firmaya ulaşması anlamına gelebilir.\n- Kayıplı sıkıştırma kodda önemli bir ayrıntıyı düşürebilir; önce kendi işlerinizde karşılaştırın.\n- Bütün anahtarlar tek yerde toplanıyor. Geçidi internete açmayın.\n\n**Fırsatlar**\n- Yalnızca sözleşmeli sağlayıcılara izin veren hazır bir **kurumsal profil** değerli olur.\n- Her yanıtta kullanılan model ve sağlayıcının açıkça gösterilmesi, kalite farkını izlemeyi kolaylaştırır.\n\n**ERP tarafında:** Tek geçit fikri kurumlar için de doğru: anahtarlar dağılmaz, harcama izlenir. Ancak müşteri, fiyat veya personel verisini ücretsiz katmanlara göndermeyin. İzinli sağlayıcı listesini **elle sabitleyin** ve otomatik modu kapalı tutun."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka bir programla konuşmasını sağlayan tanımlı arayüz."
+        },
+        {
+          "term": "Ağ geçidi (gateway)",
+          "def": "İstekleri tek noktada karşılayıp uygun servise yönlendiren ara katman."
+        },
+        {
+          "term": "Token",
+          "def": "Yapay zekâ modellerinin metni işlediği küçük parçalar; kullanım ve ücret genelde bununla ölçülür."
+        },
+        {
+          "term": "Kota",
+          "def": "Bir servisin belirli sürede izin verdiği en fazla kullanım miktarı."
+        },
+        {
+          "term": "İstem (prompt)",
+          "def": "Yapay zekâ modeline gönderilen talimat ve metin."
+        },
+        {
+          "term": "Devre kesici (circuit breaker)",
+          "def": "Sürekli hata veren bir servise istek göndermeyi geçici olarak durduran koruma yöntemi."
+        },
+        {
+          "term": "Kayıplı sıkıştırma",
+          "def": "Metni küçültürken bir kısım bilginin geri gelmeyecek biçimde atıldığı sıkıştırma."
+        },
+        {
+          "term": "Next.js",
+          "def": "React ile hem arayüz hem sunucu tarafı yazmayı sağlayan web çatısı."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı sunucu gerektirmeyen, tek dosyada çalışan küçük veritabanı."
+        },
+        {
+          "term": "AES-256-GCM",
+          "def": "Veriyi güçlü biçimde şifreleyen ve değiştirilip değiştirilmediğini de anlayan yöntem."
+        },
+        {
+          "term": "TLS stealth",
+          "def": "Bağlantının teknik izini başka bir istemciye, örneğin tarayıcıya benzetme yöntemi."
+        },
+        {
+          "term": "ToS (kullanım koşulları)",
+          "def": "Bir servisi kullanırken kabul edilen ve ihlali hesabın kapanmasına yol açabilen kurallar."
+        },
+        {
+          "term": "npm",
+          "def": "JavaScript paketlerini kurmak ve paylaşmak için kullanılan paket deposu ve aracı."
+        },
+        {
+          "term": "MIT lisansı",
+          "def": "Telif bildirimini koruma şartıyla kodu ticari işler dahil serbestçe kullanmaya izin veren kısa lisans."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "shinyobjectz/raea",
+      "url": "https://github.com/shinyobjectz/raea",
+      "stars": "8.8k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Aynı reklamın dört farklı açılışı, iki süresi ve üç boyutu varsa, elinizde tek video değil 24 video var. raea (*Render Anything*), **yapay zekâ ajanının kurguladığı videoları, hareketli grafikleri ve oyunları kendi bilgisayarınızda üreten bir motor**.\n\n- Ne istediğinizi yazıyorsunuz, kurguyu ajan yapıyor\n- Konuşmalı görüntü, zaman koduyla değil **söylenen kelimelerle** kesiliyor\n- Tek değişiklik bütün sürümlere yansıyor\n- Görüntünün üzerine yorum bırakıp düzeltme isteyebiliyorsunuz\n\nÜcretsiz ve hesap istemiyor. Mac, Windows ve Linux'ta çalışıyor.",
+        "tech": "**Temel karar:** Videoyu bir proje dosyası değil, **kod** olarak tanımlamak. Ajanlar kod yazmakta iyi olduğu için sahneyi okuyup değiştirebiliyorlar.\n\n- **Solid ve Three.js:** Metin, görüntü, ses ve 3B aynı sahnede birleşiyor. 30 Aralık'ta çıkan 0.3, React ve Bevy yerine bunlarla **baştan yazıldı**.\n- **Tarayıcısız çıktı:** Video doğrudan ekran kartında üretiliyor; arkada gizli bir tarayıcı çalışmıyor.\n- **Ortak parçaları bir kez çizme:** README'deki örnekte 12 reklamın 12.084 karesinden yalnızca **2.062'si** çiziliyor.\n- **Değişmeyen kurgu günlüğü:** Düzenlemeler silinmeyen bir listeye ekleniyor, son kurgu her seferinde buradan hesaplanıyor. Böylece sürümler birbirinden kopmuyor.\n- **Işın izleme:** İstenirse gerçekçi gölge ve yansıma ekleniyor, kareler ardından gürültüden arındırılıyor.\n- **Ajan bağlantısı:** Yanında gelen beceri dosyası veya **MCP** ile Claude Code ve Codex'e bağlanıyor.",
+        "why": "Bugün **1.489 yıldız** aldı. Toplamı 8,8 bin olduğu için yıldızlarının yaklaşık **altıda biri tek günde** geldi.\n\n**Neden ilgi çekiyor olabilir?**\n- Zamanlama açık: baştan yazılan **0.3.0 ve 0.3.1 aynı gün**, 30 Aralık'ta yayımlandı.\n- Hız iddiası çarpıcı: 12 reklam 36,5 saniyede; Remotion'da 12 dakika 8 saniye, HyperFrames'te 14 dakika 22 saniye.\n- Mac indirmesi 328 MB'tan **70 MB'a** indi.\n\nKarşılaştırma projenin kendi ölçümü ve M5 Pro üzerinde yapılmış. Fark büyük ölçüde ortak karelerin yeniden kullanılmasından geliyor; README, diğer araçlara da özel bir betikle benzer paylaşım eklenebileceğini söylüyor. Tek ve tamamen farklı bir videoda aynı farkı beklemeyin.\n\n**Kime hitap ediyor?**\n- Çok sürümlü reklam hazırlayan pazarlama ekiplerine\n- Ürününe otomatik video üretimi eklemek isteyen geliştiricilere\n- Kurgu programı öğrenmeden tanıtım videosu isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Tam anlamıyla açık kaynak değil.** FSL lisansı rakip ürün yapmayı yasaklıyor; her sürüm iki yıl sonra Apache 2.0'a dönüyor.\n- 0.3, eski projeleri çalıştıramıyor. Masaüstü uygulaması ve sürükle-bırak zaman çizelgesi de yalnızca 0.2'de.\n- 0.3.1 notlarına göre Linux'ta **NVIDIA kartları henüz kullanılamıyor**, düzeltme sonraki sürüme planlanmış.\n- Kurulum komutu internetten inen betiği doğrudan çalıştırıyor; önce betiği okumak iyi bir alışkanlık.\n\n**Fırsatlar**\n- Görsel zaman çizelgesinin geri gelmesi, kod bilmeyen kurgucuları kazandırır.\n- Bağımsız kişilerce tekrarlanan hız testleri iddiayı güçlendirir.\n\n**ERP tarafında:** Bir sahne metni, fiyatı ve boyutu tablodan okuyabiliyor. Ürün ana verisinden dışa aktarılan bir listeyle **ürün başına kısa tanıtım videosu** üretmek mümkün görünüyor. Aynı yöntem kullanıcı eğitim videolarını güncel tutmakta da işe yarar. Yayından önce fiyatları bir insan kontrol etmeli."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan standart."
+        },
+        {
+          "term": "Render (görüntü üretme)",
+          "def": "Sahne tanımından ekranda görülecek kareleri veya video dosyasını hesaplama işlemi."
+        },
+        {
+          "term": "Kare (frame)",
+          "def": "Videoyu oluşturan tek tek görüntülerin her biri."
+        },
+        {
+          "term": "Zaman kodu (timecode)",
+          "def": "Videodaki bir anı saat, dakika, saniye ve kare olarak gösteren işaret."
+        },
+        {
+          "term": "Solid",
+          "def": "Web arayüzü yazmak için kullanılan, yalnızca değişen kısmı güncelleyen JavaScript kütüphanesi."
+        },
+        {
+          "term": "Three.js",
+          "def": "JavaScript ile 3B sahne çizmeyi kolaylaştıran kütüphane."
+        },
+        {
+          "term": "React",
+          "def": "Arayüzleri parçalar hâlinde kurmaya yarayan yaygın JavaScript kütüphanesi."
+        },
+        {
+          "term": "Bevy",
+          "def": "Rust ile yazılmış açık kaynak oyun motoru."
+        },
+        {
+          "term": "Işın izleme (ray tracing)",
+          "def": "Işığın yüzeylerden sekmesini hesaplayarak gerçekçi gölge ve yansıma üreten yöntem."
+        },
+        {
+          "term": "Remotion / HyperFrames",
+          "def": "Kodla video üretmeye yarayan diğer araçlar."
+        },
+        {
+          "term": "Beceri dosyası (skill)",
+          "def": "Ajana belirli bir işi nasıl yapacağını anlatan hazır talimat dosyası."
+        },
+        {
+          "term": "FSL lisansı",
+          "def": "Kodu rakip ürün yapmak dışında kullanmaya izin veren, belirli süre sonra açık kaynağa dönen lisans."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Kodu ticari işler dahil serbestçe kullanmaya izin veren, patent hakkı da tanıyan açık kaynak lisansı."
+        },
+        {
+          "term": "Ana veri (master data)",
+          "def": "Ürün, müşteri ve tedarikçi gibi birçok işlemde ortak kullanılan temel kayıtlar."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    },
+    {
+      "name": "thtbee/nectarlink",
+      "url": "https://github.com/thtbee/nectarlink",
+      "stars": "11.5k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Telefondaki doğrulama kodunu bilgisayara yazmak, bir fotoğrafı kendinize e-postayla göndermek, çalan telefonu aramak... NectarLink, **Android telefonla bilgisayarı tek cihaz gibi çalıştıran ücretsiz bir uygulama**.\n\n- Bildirimleri, mesajları ve aramaları bilgisayardan yönetme\n- Bir cihazda kopyalayıp diğerinde yapıştırma\n- İki yönlü dosya aktarımı ve klasör eşitleme\n- Telefon ekranını yansıtma, uygulamaları ayrı pencerede açma\n- Telefonu web kamerası, mikrofon veya dokunmatik yüzey olarak kullanma\n\nHesap açmak gerekmiyor, veriler bir buluta yüklenmiyor. Arayüzde **Türkçe** de var.",
+        "tech": "**Temel karar:** Aradaki sunucuyu kaldırmak. Cihazlar yerel ağ, USB veya **Tailscale** üzerinden **doğrudan** konuşuyor.\n\n- **Tek çekirdek, iki uygulama:** Eşleştirme, oturum ve protokol Rust ile bir kez yazılmış. Android'de Kotlin, masaüstünde Qt arayüzü aynı çekirdeği kullanıyor; davranış iki tarafta da aynı kalıyor.\n- **QUIC ve TLS 1.3:** Bağlantı uçtan uca şifreli. Cihaz anahtarları eşleştirme sırasında, QR kod veya 6 haneli kodla değiş tokuş ediliyor.\n- **Yetenek tablosu:** İki cihazın ortak desteklediği özellikler hesaplanıyor, böylece arayüz çalışmayacak bir düğmeyi göstermiyor.\n- **Cihaz başına izin:** Bilgisayarı uzaktan yönetme, komut çalıştırma ve telefon depolaması gibi hassas özellikler varsayılan olarak kapalı.\n- **Root gerektirmiyor:** İleri özellikler Android'in kablosuz hata ayıklama ayarıyla açılıyor.\n\nDepoda ajanlar için bir **MCP** sunucusu da bulunuyor.",
+        "why": "Bugün **144 yıldız** aldı, toplamı 11,5 bin.\n\n**Neden ilgi çekiyor olabilir?**\n- Geliştirici, Phone Link, KDE Connect ve LocalSend arasında gidip gelmekten bıktığı için **üçünün işini tek uygulamada** toplamış.\n- Windows ve Linux'un yanında Mac için de önizleme sürümü var.\n- Tempo yüksek: 27-30 Aralık arasında **altı gecelik sürüm** yayımlandı. Son kararlı sürüm ise 14 Aralık tarihli 0.1.7.\n- Yerel çalışma ve hesap istememe, gizliliğe önem verenlere sesleniyor.\n\n**Kime hitap ediyor?**\n- Gün boyu bilgisayar başında olup telefonu eline almak istemeyenlere\n- Android ile Linux'u birlikte kullananlara\n- Dosyalarını buluta koymadan taşımak isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- Sürüm numarası hâlâ **0.1**. Gecelik sürümler yerine kararlı sürümle başlayın.\n- Windows kurulumu henüz imzalı değil, SmartScreen uyarabilir. Bazı ülkelerde Play Protect kurulumu engelliyor; korumayı kapattıysanız **sonra yeniden açmayı unutmayın**.\n- Uygulama mesajlara, aramalara ve bildirimlere erişebiliyor. Yalnızca ihtiyaç duyduğunuz izinleri verin.\n- Bilgisayar ve GitHub sürümlerinde **günlük kullanım sayımı varsayılan olarak açık**. Uygulama sürümü ve telefon modeli gibi bilgiler gidiyor; ayarlardan kapatılabiliyor.\n\n**Fırsatlar**\n- İmzalı kurulum paketleri güveni ve yaygınlaşmayı artırır.\n- Şirketler için merkezi izin politikası, kurumsal cihazlarda kullanımın önünü açar.\n\n**ERP tarafında:** *Belge tara* özelliği, irsaliye veya fatura görüntüsünü telefondan bilgisayarın panosuna alıp ERP kaydına eklemeyi hızlandırabilir. Öte yandan şirket bilgisayarına kişisel telefon bağlamak **veri sızıntısı riski** taşır; önce BT politikasına bakın, doğrulama kodlarının ekrana düşmesini de hesaba katın."
+      },
+      "glossary": [
+        {
+          "term": "Rust",
+          "def": "Hızı ve bellek güvenliğiyle bilinen, derlenen bir programlama dili."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ ajanlarının dış araçlara ve verilere ortak bir yöntemle bağlanmasını sağlayan standart."
+        },
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "QUIC",
+          "def": "Kopmalara dayanıklı, hızlı ve şifreli modern ağ bağlantı yöntemi."
+        },
+        {
+          "term": "TLS 1.3",
+          "def": "İnternet bağlantılarını şifreleyen standardın güncel sürümlerinden biri."
+        },
+        {
+          "term": "Uçtan uca şifreleme",
+          "def": "Verinin yalnızca iki uçta okunabilmesi; aradaki sunucuların içeriği görememesi."
+        },
+        {
+          "term": "Tailscale",
+          "def": "Farklı yerlerdeki cihazları güvenli bir özel ağda buluşturan servis."
+        },
+        {
+          "term": "Protokol",
+          "def": "İki programın hangi kurallarla konuşacağını belirleyen anlaşma."
+        },
+        {
+          "term": "Kotlin",
+          "def": "Android uygulamalarında yaygın kullanılan programlama dili."
+        },
+        {
+          "term": "Qt",
+          "def": "Windows, Linux ve Mac'te çalışan masaüstü arayüzleri yapmaya yarayan altyapı."
+        },
+        {
+          "term": "Root",
+          "def": "Android'de sistemin tamamına erişim veren en yüksek yetki."
+        },
+        {
+          "term": "Kablosuz hata ayıklama",
+          "def": "Android'in geliştiriciler için sunduğu, telefona ağ üzerinden komut göndermeyi sağlayan ayar."
+        },
+        {
+          "term": "Gecelik sürüm (nightly)",
+          "def": "En yeni değişiklikleri içeren, az test edilmiş ve sık yayımlanan deneme sürümü."
+        },
+        {
+          "term": "SmartScreen / Play Protect",
+          "def": "Windows ve Android'in tanımadığı veya riskli gördüğü uygulamalara karşı uyaran koruma sistemleri."
+        },
+        {
+          "term": "Kod imzalama",
+          "def": "Bir programın kimden geldiğini ve değiştirilmediğini kanıtlayan dijital imza."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        }
+      ]
+    }
+  ]
+}
