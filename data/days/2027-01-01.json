@@ -1,0 +1,349 @@
+{
+  "date": "2027-01-01",
+  "projects": [
+    {
+      "name": "nocobase/nocobase",
+      "url": "https://github.com/nocobase/nocobase",
+      "stars": "25.5k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Her şirketin satın alma onayı, stok takibi veya müşteri kaydı gibi küçük iç uygulamalara ihtiyacı var. Bunları sıfırdan yazmak uzun sürüyor, çünkü her seferinde giriş, yetki ve onay altyapısı yeniden kuruluyor. NocoBase, **iş uygulamalarının bu ortak altyapısını hazır veren açık kaynak bir platform**.\n\n- Kimlik doğrulama, yetkilendirme, organizasyon yönetimi ve onay gibi 30'dan fazla kurumsal özellik sunuyor\n- Veri yapısını ekrandan ayrı tutuyor; aynı tabloya farklı ekranlar bağlanabiliyor\n- Kendi sunucunuza kurulabiliyor\n\nProje yıllarca **kod yazmadan uygulama kurma** aracı olarak tanındı. Yeni sürüm olan NocoBase 3 yön değiştiriyor: iş kodunu artık **kodlama ajanları** yazıyor, platform sağlam zemini veriyor.",
+        "tech": "**Temel karar:** Ajana boş bir klasör değil, **kuralları belli bir iskelet** vermek. Böylece her uygulama aynı düzende oluyor ve sonradan okunabiliyor.\n\n- **TypeScript, React ve Node.js:** Ajanlar özel bir dil değil, yaygın araçlarla standart kod yazıyor. Kod Git deposunda duruyor.\n- **AGENTS.md ve beceri dosyaları:** Paketlerle gelen bu dosyalar ajana iş kodunun nereye yazılacağını anlatıyor.\n- **Hazır çekirdek:** Yetki ve onay gibi hataya açık parçalar her seferinde yeniden üretilmiyor.\n\n**Sürüm 2 farklı çalışıyor:** Veri modeli, sayfa, yetki ve iş akışı ekrandan ayarlanıyor. Mimarisi **mikro çekirdek**: sayfa, işlem ve veri kaynağı dahil her özellik bir eklenti. Sunucu tarafı Koa üzerine kurulu. npm'deki kararlı paketler hâlâ bu hattan geliyor; 2.2.67 sürümü 29 Aralık'ta yayımlandı.",
+        "why": "Bugün **21 yıldız** aldı, toplamı 25,5 bin. Patlama yapan bir proje değil; TypeScript trend listesinde yer alıyor ve **ERP dünyasına en yakın aday** olduğu için seçildi.\n\n**Neden ilgi çekiyor olabilir?**\n- Ajanlar ekranı hızlı üretiyor, ama yetki ve denetim tarafı çoğu zaman zayıf kalıyor. NocoBase 3 bu boşluğu hedefliyor.\n- Kodsuz araçların bilinen sınırını aşıyor: ekrandan yapılamayan iş için kod zaten elinizde.\n- Eski kullanıcılar ortada bırakılmıyor; sürüm 2'nin bakımı sürüyor.\n\n**Kime hitap ediyor?**\n- İç uygulama talebine yetişemeyen BT ekiplerine\n- ERP çevresine küçük ekranlar ekleyen danışmanlara\n- Verisini kendi sunucusunda tutmak isteyen kurumlara",
+        "evolve": "**Dikkat edilecekler**\n- NocoBase 3'ün GitHub sürümleri aralık ayında hâlâ **ön sürüm** olarak işaretliydi. Canlı sistem için acele etmeyin.\n- Sürüm 2 ile 3'ün çalışma mantığı farklı; geçişi sıradan bir güncelleme gibi planlamayın.\n- Lisans ve ücretli sürüm koşulları sürüme göre değişiyor. Kaynaklar fiyat konusunda çelişiyor, **resmî sayfadan teyit edin**.\n- Ajanın yazdığı yetki kuralları mutlaka insan gözüyle kontrol edilmeli.\n\n**Fırsatlar**\n- Sürüm 2 uygulamalarını 3'e taşıyan yardımcı bir araç geçişi rahatlatır.\n- Sektöre özel başlangıç şablonları ilk kurulumu kısaltır.\n\n**ERP tarafında:** Sürüm 2, harici Oracle veritabanındaki tablo ve görünümleri okuyabiliyor; bunun için **ücretli bir sürüm** gerekiyor. IFS gibi bir sistemde doğrudan tabloya yazmak, PL/SQL paketlerindeki iş kurallarını atlar. Güvenli başlangıç: **salt okunur görünümlerle** bir rapor ekranı. Yazma gerekiyorsa ERP'nin kendi API'sini kullanın."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka programlara sunduğu, kuralları belli bağlantı noktası."
+        },
+        {
+          "term": "TypeScript",
+          "def": "JavaScript'e tip denetimi ekleyen, hataları çalıştırmadan önce yakalamaya yardım eden dil."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "Kodsuz (no-code) platform",
+          "def": "Uygulamayı kod yazmadan, ekrandaki ayarlarla kurmayı sağlayan araç."
+        },
+        {
+          "term": "React",
+          "def": "Web arayüzlerini küçük parçalardan oluşturmaya yarayan yaygın JavaScript kütüphanesi."
+        },
+        {
+          "term": "Node.js",
+          "def": "JavaScript'i tarayıcı dışında, sunucuda çalıştıran ortam."
+        },
+        {
+          "term": "Koa",
+          "def": "Node.js ile web sunucusu yazmak için kullanılan hafif altyapı."
+        },
+        {
+          "term": "npm",
+          "def": "JavaScript paketlerinin yayımlandığı ve indirildiği depo."
+        },
+        {
+          "term": "Git deposu",
+          "def": "Kodun tüm değişiklik geçmişiyle birlikte saklandığı yer."
+        },
+        {
+          "term": "AGENTS.md",
+          "def": "Kodlama ajanlarına projenin kurallarını anlatan metin dosyası."
+        },
+        {
+          "term": "Mikro çekirdek (microkernel)",
+          "def": "Merkezin küçük tutulduğu, özelliklerin eklentilerle geldiği mimari."
+        },
+        {
+          "term": "Kimlik doğrulama",
+          "def": "Kullanıcının gerçekten söylediği kişi olduğunu kontrol etme adımı."
+        },
+        {
+          "term": "Yetkilendirme",
+          "def": "Kullanıcının hangi veriyi görebileceğini ve hangi işlemi yapabileceğini belirleme."
+        },
+        {
+          "term": "Görünüm (view)",
+          "def": "Veritabanında bir sorgunun sonucunu tablo gibi sunan yapı."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve saha hizmetlerinde yaygın kullanılan bir ERP ürünü."
+        },
+        {
+          "term": "Ön sürüm (pre-release)",
+          "def": "Denenmek üzere yayımlanan, henüz kararlı sayılmayan sürüm."
+        }
+      ]
+    },
+    {
+      "name": "google/osv-scanner",
+      "url": "https://github.com/google/osv-scanner",
+      "stars": "12.3k",
+      "language": "Go",
+      "sections": {
+        "serves": "Bugün bir uygulamanın büyük kısmını sizin yazmadığınız paketler oluşturuyor. Bunlardan birinde açık bulunduğunda asıl soru şu: **biz etkileniyor muyuz?** OSV-Scanner, Google'ın bu soruya cevap veren **ücretsiz bağımlılık tarayıcısı**.\n\n- Proje klasörünü gezip kullanılan paketleri ve sürümlerini buluyor\n- Bunları açık güvenlik veritabanı OSV.dev ile karşılaştırıyor\n- Konteyner imajlarını da tarıyor\n- Paket lisanslarını izin verdiğiniz listeye göre denetliyor\n\nJava, JavaScript, Python, Go, Rust, PHP ve C/C++ dahil pek çok dili destekliyor. Başlamak için tek komut yetiyor: `osv-scanner scan source -r klasör`.",
+        "tech": "**Temel karar:** Tarayıcı ile veriyi ayırmak. Araç paketleri buluyor; açık bilgisi GitHub, RustSec ve Ubuntu gibi kaynakları **ortak formatta** toplayan OSV.dev'den geliyor.\n\n- **Go:** Kurulumu kolay, tek dosyalık bir program sağlıyor; CI içinde çalıştırmak basit.\n- **OSV-Scalibr:** Paketleri tespit eden ayrı kütüphane. Yeni dosya türleri buraya eklenince tarayıcı da kazanıyor.\n- **Çağrı analizi:** Açık bulunan fonksiyonun gerçekten kullanılıp kullanılmadığına bakıyor. Amaç gereksiz alarmı azaltmak.\n- **Katman farkındalığı:** İmaj taramasında sorunun hangi katmandan geldiğini gösteriyor. Alpine, Debian ve Ubuntu destekleniyor.\n- **Çevrimdışı mod:** Veritabanı bir kez indirildikten sonra tarama yerelde yapılıyor.\n\nNormal modda paket adı, sürüm ve dosya özetleri dışarı gidiyor; belgelere göre **kaynak kod gönderilmiyor**.",
+        "why": "Bugün **358 yıldız** aldı, toplamı 12,3 bin. Yıllardır var olan bir güvenlik aracı için dikkat çekici bir gün.\n\n**Neden ilgi çekiyor olabilir?** Tek bir sebep doğrulayamadım, ama zemin belli:\n- **Taze sürümler:** 2.8.0 sürümü 17 Aralık'ta, 2.8.1 ise 22 Aralık'ta çıktı. 2.8.0 yeni paket türleri ve yeni bir CycloneDX çıktısı ekledi.\n- Ajanlar projelere hızla paket ekliyor; bunları elle takip etmek zorlaşıyor.\n- Ücretsiz, açık veriye dayanıyor ve tek üreticiye bağlamıyor.\n\n**Kime hitap ediyor?**\n- Ayrı güvenlik ekibi olmayan küçük ekiplere\n- CI hattına hızlıca güvenlik kontrolü eklemek isteyenlere\n- Dışarıya kapalı ağlarda çalışan kurumlara",
+        "evolve": "**Dikkat edilecekler**\n- Yalnızca **bilinen** açıkları bulur. Temiz rapor, kodunuzun güvenli olduğu anlamına gelmez.\n- Otomatik düzeltme komutu `fix` hâlâ deneysel. Belgeler, güvenmediğiniz projelerde çalıştırmanın riskli olduğunu söylüyor; paket yöneticisi betik çalıştırabilir.\n- 2.8.0 ile çevrimdışı modda Go ve Rust çağrı analizi kapatıldı. Kapalı ağda daha fazla gereksiz uyarı görebilirsiniz.\n- Çevrimdışı veritabanı eskir; düzenli yenilemek gerekir.\n\n**Fırsatlar**\n- Düzeltme önerileri npm ve Maven dışına genişlerse değeri artar.\n- Araçta bir `mcp` komutu da var. Ajanın paket eklemeden önce tarama yapması doğal bir kullanım olur.\n\n**ERP tarafında:** PL/SQL paketleri bu aracın desteklediği türler arasında değil. Yine de ERP'nin çevresindeki **Java servisleri, Python betikleri ve web ekranları** taranabilir. İyi bir ilk adım: entegrasyon depolarına haftalık tarama koyup yalnızca yüksek önemli bulguları ele almak."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "CI (sürekli entegrasyon)",
+          "def": "Her kod değişikliğinde derleme ve testlerin otomatik çalıştırılması."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "Bağımlılık",
+          "def": "Projenizin çalışmak için ihtiyaç duyduğu, başkalarının yazdığı paket."
+        },
+        {
+          "term": "Güvenlik açığı",
+          "def": "Kötü niyetli birinin sisteme zarar vermek için kullanabileceği hata."
+        },
+        {
+          "term": "OSV.dev",
+          "def": "Açık kaynak paketlerdeki bilinen açıkları ortak formatta toplayan herkese açık veritabanı."
+        },
+        {
+          "term": "RustSec",
+          "def": "Rust paketlerindeki güvenlik açıklarını duyuran topluluk veritabanı."
+        },
+        {
+          "term": "Go",
+          "def": "Google'da geliştirilen, tek dosyalık hızlı programlar üretmeye uygun dil."
+        },
+        {
+          "term": "OSV-Scalibr",
+          "def": "Klasör ve imajların içindeki paketleri tespit eden Google kütüphanesi."
+        },
+        {
+          "term": "Çağrı analizi (call analysis)",
+          "def": "Kodun hangi fonksiyonları gerçekten kullandığını inceleme yöntemi."
+        },
+        {
+          "term": "Konteyner imajı",
+          "def": "Uygulamayı ve çalışması için gerekenleri bir arada taşıyan paket."
+        },
+        {
+          "term": "Katman (layer)",
+          "def": "Konteyner imajını oluşturan, üst üste eklenen değişiklik paketlerinden her biri."
+        },
+        {
+          "term": "Dosya özeti (hash)",
+          "def": "Dosyanın içeriğinden hesaplanan, onu tanımaya yarayan kısa kod."
+        },
+        {
+          "term": "CycloneDX",
+          "def": "Yazılımın içindeki parçaları listelemek için kullanılan standart dosya formatı."
+        },
+        {
+          "term": "npm",
+          "def": "JavaScript paketlerini yöneten araç ve bu paketlerin deposu."
+        },
+        {
+          "term": "Maven",
+          "def": "Java projelerinde derlemeyi ve paketleri yöneten araç."
+        },
+        {
+          "term": "MCP",
+          "def": "Yapay zekâ modellerinin dış araçlara ortak bir yöntemle bağlanmasını sağlayan protokol."
+        }
+      ]
+    },
+    {
+      "name": "google-gemini/gemini-api-cli",
+      "url": "https://github.com/google-gemini/gemini-api-cli",
+      "stars": "6.3k",
+      "language": "Go",
+      "sections": {
+        "serves": "Kodlama ajanınız kod yazmakta iyi olabilir, ama sizden görsel, seslendirme veya uzun bir PDF'in özeti istendiğinde başka bir servise ihtiyaç duyar. Gemini API CLI, **Gemini'nin yeteneklerini tek komutla çağrılabilir hâle getiren resmî araç**.\n\n- Metin, görsel, ses, müzik ve video üretiyor\n- PDF, ses kaydı, video ve YouTube bağlantılarını inceliyor\n- Konuşmaları yazıya döküyor, istenirse altyazı dosyası veriyor\n- Uzun araştırma görevlerini arka planda çalıştırıyor\n\nKarıştırmayın: bu **bir kodlama ajanı değil**. Sohbet etmiyor; ajanların, betiklerin ve CI işlerinin çağırdığı bir araç. Eski `gemini-cli` ise artık kullanımdan kaldırılmış durumda.",
+        "tech": "**Temel karar:** Aracın **insandan çok programlar tarafından** kullanılacağını varsaymak. Tasarımın çoğu buradan geliyor.\n\n- **Go ile tek dosya:** Sürüm 0.3.0'da araç Go ile baştan yazıldı. Ek kurulum istemeden macOS, Linux ve Windows'ta çalışıyor.\n- **Durumsuz çalışma:** Bilgisayarınızda konuşma geçmişi tutmuyor; her komut kendi başına anlamlı.\n- **Temiz çıktı:** Medya komutları dosyayı diske yazıp ekrana **yalnızca dosya yolunu** basıyor. Ajan modunda daha az yer kaplayan TOON formatı kullanılıyor.\n- **Belirli çıkış kodları:** Yanlış kullanım, yetki sorunu ve API hatası ayrı kodlarla dönüyor.\n- **Ön izleme:** `--dry-run`, isteği göndermeden gösteriyor ve anahtarı gizliyor.\n\nAnahtar, işletim sisteminin güvenli kasasında saklanıyor. `install-skill` komutu aracı Claude Code, Codex ve Cursor gibi ajanlara tanıtıyor.",
+        "why": "Bugün **228 yıldız** aldı, toplamı 6,3 bin. Ekim sonunda beta olarak duyuruldu; 0.8.0 sürümü 17 Aralık'ta çıktı.\n\n**Neden ilgi çekiyor olabilir?**\n- Ajanlar terminali zaten iyi kullanıyor. **İyi yazılmış bir komut**, ayrı bir bağlantı sunucusu kurmaktan çoğu zaman daha basit.\n- Tek araçla pek çok medya türüne ulaşılıyor; her biri için ayrı kod yazmak gerekmiyor.\n- `decide` komutu evet/hayır ve puanlama sorularına **olasılıkla** cevap veriyor. Bu, otomasyonlarda kullanışlı.\n\n**Kime hitap ediyor?**\n- Başka bir ajan kullanıp görsel ve ses üretimini Gemini'ye bırakmak isteyenlere\n- Belge işleyen küçük betikler yazan geliştiricilere\n- CI içinde özet veya sınıflandırma yapan ekiplere",
+        "evolve": "**Dikkat edilecekler**\n- Araç **beta**; komutlar sürümler arasında değişebilir. CI'da sürümü sabitleyin.\n- Varsayılan model ile görsel, video ve müzik komutları **ücretli anahtar** istiyor.\n- Ajana sınırsız video üretme izni vermek faturayı büyütebilir; harcama sınırı koyun.\n- Yüklenen dosyalar 48 saat saklanıyor. Gizli belgelerde önce kurum kurallarına bakın.\n- Dışarıdan kod katkısı kabul edilmiyor, yalnızca hata bildirimi açık.\n\n**Fırsatlar**\n- Komut başına tahmini maliyet göstermek ajan kullanımını güvenli kılar.\n- Toplu belge işleme için hazır örnekler yeni kullanıcıyı hızlandırır.\n\n**ERP tarafında:** Gelen fatura veya irsaliye PDF'inden alanları çıkarıp JSON üretmek iyi bir deneme olur. Sonucu doğrudan kayda dönüştürmek yerine bir **ara tabloya** yazın, tutarları PL/SQL ile doğrulayın ve son onayı insana bırakın. Bu hazır bir özellik değil, sizin kuracağınız bir akış."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka programlara sunduğu, kuralları belli bağlantı noktası."
+        },
+        {
+          "term": "CLI (komut satırı aracı)",
+          "def": "Düğmeler yerine terminale yazılan komutlarla kullanılan program."
+        },
+        {
+          "term": "CI (sürekli entegrasyon)",
+          "def": "Her kod değişikliğinde derleme ve testlerin otomatik çalıştırılması."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "Gemini",
+          "def": "Google'ın metin, görsel, ses ve video işleyebilen yapay zekâ model ailesi."
+        },
+        {
+          "term": "Go",
+          "def": "Google'da geliştirilen, tek dosyalık hızlı programlar üretmeye uygun dil."
+        },
+        {
+          "term": "Durumsuz (stateless)",
+          "def": "Önceki çağrılardan bilgi saklamadan, her isteği bağımsız işleyen çalışma biçimi."
+        },
+        {
+          "term": "JSON",
+          "def": "Programlar arasında veri taşımakta kullanılan yaygın metin formatı."
+        },
+        {
+          "term": "TOON",
+          "def": "Yapılandırılmış veriyi modele daha az yer kaplayarak vermeyi amaçlayan metin formatı."
+        },
+        {
+          "term": "Çıkış kodu",
+          "def": "Komut bittiğinde başarı veya hata türünü bildiren sayı."
+        },
+        {
+          "term": "API anahtarı",
+          "def": "Servise kim olduğunuzu kanıtlayan, gizli tutulması gereken kod."
+        },
+        {
+          "term": "Betik (script)",
+          "def": "Tekrarlanan işleri otomatik yapan kısa program."
+        },
+        {
+          "term": "Beceri (skill)",
+          "def": "Ajana belirli bir işi veya aracı nasıl kullanacağını anlatan talimat paketi."
+        },
+        {
+          "term": "Beta",
+          "def": "Kullanıma açılmış ama hâlâ değişebilen sürüm aşaması."
+        },
+        {
+          "term": "Ara tablo (staging)",
+          "def": "Verinin asıl tablolara geçmeden önce kontrol için bekletildiği tablo."
+        }
+      ]
+    },
+    {
+      "name": "cloudflare/kitesurf",
+      "url": "https://github.com/cloudflare/kitesurf",
+      "stars": "3.4k",
+      "language": "TypeScript",
+      "sections": {
+        "serves": "Bir ajanın web sayfası okuması için genellikle arka planda tam bir Chromium çalıştırılıyor. Oysa ajanın sekmeye, eklentiye veya kusursuz animasyona ihtiyacı yok. Kitesurf, Cloudflare'in **ajanlar için sıfırdan tasarladığı deneysel tarayıcı motoru**.\n\n- Sayfayı açıyor, stilleri uyguluyor ve JavaScript'i çalıştırıyor\n- Ekran görüntüsü alıyor, HTML içeriğini çıkarıyor\n- Puppeteer ve Playwright gibi bilinen araçlarla yönetilebiliyor\n\nEn ilginç yanı çalıştığı yer: ayrı bir sunucu veya konteyner yerine **Cloudflare Workers** üzerinde çalışıyor. Yani tarayıcı, küçük bir bulut fonksiyonu gibi açılıp kapanabiliyor.",
+        "tech": "**Temel karar:** Chromium'u küçültmek yerine, **ajanın gerçekten kullandığı parçaları** bir araya getirmek.\n\n- **Rust ve WebAssembly:** Motorun çekirdeği Rust ile yazılıp WebAssembly'ye derleniyor. Workers doğrudan Linux programı çalıştırmadığı için bu yol seçilmiş.\n- **Hazır açık kaynak parçalar:** HTML ve sayfa düzeni için Blitz, CSS için Stylo, PDF için Krilla kullanılıyor. Her şeyi baştan yazmaktan kaçınılmış.\n- **Dynamic Workers:** Her sayfanın JavaScript'i ayrı ve yalıtılmış bir Worker'da çalışıyor. Bu yol uygun olmadığında yedek olarak Boa motoru devreye giriyor.\n- **CDP desteği:** Chrome'un uzaktan yönetim protokolünü konuşuyor; mevcut Puppeteer kodu bağlanabiliyor.\n\n**Bilinçli takas:** Cloudflare'in 14 sayfalık testinde ekran görüntüsü 271 MiB yerine **57,8 MiB** bellek kullandı. Buna karşılık işlemler **1,7-1,8 kat uzun** sürdü.",
+        "why": "Bugün **150 yıldız** aldı, toplamı 3,4 bin. Ağustosta tanıtıldı, kasım ortasında Apache 2.0 lisansıyla açık kaynak oldu.\n\n**Neden ilgi çekiyor olabilir?**\n- Ajan sayısı arttıkça **tarayıcı belleği ciddi bir maliyet** oluyor. Aynı anda yüzlerce sayfa açan biri için beşte bire yakın bellek önemli.\n- Yeni tarayıcı motoru nadir çıkıyor; mühendislik tarafı başlı başına merak uyandırıyor.\n- Cloudflare, motorun 215 binden fazla web standardı testini geçtiğini söylüyor. Yine de bu sayı **tam uyumluluk** demek değil.\n\n**Kime hitap ediyor?**\n- Ajanlarına web okuma yeteneği ekleyen geliştiricilere\n- Zaten Cloudflare kullanan ekiplere\n- Tarayıcıların iç yapısını öğrenmek isteyen Rust meraklılarına",
+        "evolve": "**Dikkat edilecekler**\n- Proje **deneysel**. Karmaşık sitelerde görüntü Chrome ile birebir aynı olmayabilir.\n- Chrome yönetim özelliklerinin tamamı desteklenmiyor; mevcut otomasyonunuzu önce deneyin.\n- Motorun **kendi giriş kontrolü yok**. Önüne kimlik doğrulama koymadan internete açmayın.\n- Kendi hesabınıza kurmak için ücretli Workers planı gerekiyor.\n- Bellek ve hız ölçümleri Cloudflare'e ait; kendi sayfalarınızla doğrulayın.\n\n**Fırsatlar**\n- Açılamayan sayfada otomatik olarak Chromium'a geçen bir düzen, iki dünyanın iyi yanını birleştirir.\n- Cloudflare dışında da kolay çalışan bir sürüm kitleyi büyütür.\n\n**ERP tarafında:** Tedarikçi sitelerinden fiyat veya kur bilgisi okumak gibi **basit, herkese açık sayfalar** için denenebilir. IFS gibi ağır ve oturum isteyen ekranlarda ise tam tarayıcı daha güvenli seçim. Sistemin API'si varsa ekran okumak yerine onu kullanın."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka programlara sunduğu, kuralları belli bağlantı noktası."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "Tarayıcı motoru",
+          "def": "Web sayfasının kodunu okuyup görünür ve çalışan hâle getiren yazılım."
+        },
+        {
+          "term": "Chromium",
+          "def": "Chrome'un da temelini oluşturan açık kaynak tarayıcı."
+        },
+        {
+          "term": "Cloudflare Workers",
+          "def": "Kodunuzu sunucu yönetmeden Cloudflare'in ağında çalıştıran servis."
+        },
+        {
+          "term": "Dynamic Workers",
+          "def": "Çalışma anında, ihtiyaç oldukça açılan yalıtılmış Worker'lar."
+        },
+        {
+          "term": "Konteyner",
+          "def": "Uygulamayı gereksinimleriyle birlikte yalıtılmış biçimde çalıştıran paket."
+        },
+        {
+          "term": "Rust",
+          "def": "Bellek hatalarını derleme aşamasında önlemeye odaklanan hızlı programlama dili."
+        },
+        {
+          "term": "WebAssembly",
+          "def": "Farklı dillerde yazılmış kodun tarayıcıda ve benzeri ortamlarda hızlı çalışmasını sağlayan format."
+        },
+        {
+          "term": "Blitz",
+          "def": "HTML işleme ve sayfa düzeni için kullanılan açık kaynak Rust projesi."
+        },
+        {
+          "term": "Stylo",
+          "def": "CSS kurallarını hesaplayan, Firefox'ta da kullanılan Rust bileşeni."
+        },
+        {
+          "term": "Krilla",
+          "def": "PDF dosyası üretmeye yarayan Rust kütüphanesi."
+        },
+        {
+          "term": "Boa",
+          "def": "Rust ile yazılmış JavaScript çalıştırma motoru."
+        },
+        {
+          "term": "CDP (Chrome DevTools Protocol)",
+          "def": "Chrome'u dışarıdan komutlarla yönetmeyi sağlayan protokol."
+        },
+        {
+          "term": "Puppeteer / Playwright",
+          "def": "Tarayıcıyı kodla yönetip tıklama, okuma ve test yapmaya yarayan araçlar."
+        },
+        {
+          "term": "Apache 2.0",
+          "def": "Ticari kullanıma da izin veren yaygın açık kaynak lisansı."
+        },
+        {
+          "term": "MiB",
+          "def": "Bellek miktarı birimi; yaklaşık bir megabayt."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve saha hizmetlerinde yaygın kullanılan bir ERP ürünü."
+        }
+      ]
+    }
+  ]
+}
