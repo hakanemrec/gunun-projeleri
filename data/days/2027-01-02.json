@@ -1,0 +1,361 @@
+{
+  "date": "2027-01-02",
+  "projects": [
+    {
+      "name": "googleapis/mcp-toolbox",
+      "url": "https://github.com/googleapis/mcp-toolbox",
+      "stars": "17.4k",
+      "language": "Go",
+      "sections": {
+        "serves": "Bir yapay zekâ ajanının \"geciken siparişleri listele\" sorusuna cevap verebilmesi için veritabanına ulaşması gerekir. Ama ona sınırsız bir bağlantı vermek risklidir. MCP Toolbox, **ajan ile veritabanı arasına giren açık kaynak bir ara sunucu**.\n\nİki farklı kullanımı var:\n\n- **Geliştirirken:** Hazır araçlarla Claude Code veya Codex gibi bir istemciyi veritabanına bağlıyorsunuz. Tabloları listeliyor, sorgu çalıştırıyor.\n- **Canlı uygulamada:** Ajanın yapabileceği işleri tek tek siz tanımlıyorsunuz. Ajan serbest SQL yazmak yerine yalnızca bu işleri çağırıyor.\n\nPostgreSQL, MySQL, SQL Server, **Oracle**, MongoDB ve Snowflake dahil çok sayıda veritabanını destekliyor. Eski adı `genai-toolbox` idi.",
+        "tech": "**Temel karar:** Sorguyu ajanın hayal gücüne bırakmak yerine **önceden yazılmış bir tanıma** bağlamak. Her araç, `tools.yaml` dosyasında adı, açıklaması, parametreleri ve SQL metniyle duruyor.\n\n- **Go:** Sunucu tek dosya olarak indirilebiliyor. Konteyner, Homebrew ve npx seçenekleri de var.\n- **Parametreli sorgu:** Değerler SQL metnine yapıştırılmıyor, ayrı gönderiliyor. Bu, **SQL enjeksiyonu** riskini azaltıyor.\n- **Ortak altyapı:** Bağlantı havuzu, kimlik doğrulama ve OpenTelemetry ile izleme sunucunun içinde geliyor.\n- **SDK'lar:** Python, JavaScript, Go ve Java uygulamaları aynı araçları yükleyebiliyor.\n\n**Oracle tarafı:** Varsayılan sürücü saf Go ile yazılmış, yani Oracle istemcisi kurmak gerekmiyor. Gelişmiş özellikler için Instant Client isteyen ikinci bir sürücü seçilebiliyor. Araçlar varsayılan olarak **salt okunur**; veri değiştirmek için `readOnly: false` yazmanız gerekiyor.",
+        "why": "Bugün yalnızca **7 yıldız** aldı, toplamı 17,4 bin. Yani günün patlaması değil. Go trend listesinde yer alıyor ve **Oracle desteğiyle ERP dünyasına en yakın aday** olduğu için seçildi.\n\n**Neden şimdi bakmaya değer?**\n- Proje hızlı ilerliyor: 1.20.0 sürümü 11 Aralık'ta, 1.21.0 ise 18 Aralık'ta çıktı.\n- 1.20.0, Oracle için salt okunur işlemi **zorunlu kılan** ve yazma komutlarını engelleyen bir düzeltme getirdi.\n- 1.21.0 ile yalnızca izin verilen araçları yükleyen bir liste dosyası ve Secret Manager bağlantısı eklendi.\n\n**Kime hitap ediyor?**\n- Ajanına kurumsal veri açmak isteyen ama kontrolü kaybetmek istemeyen ekiplere\n- Birden fazla veritabanı türünü tek yerden sunmak isteyenlere\n- Editöründen çıkmadan şema incelemek isteyen geliştiricilere",
+        "evolve": "**Dikkat edilecekler**\n- Hazır `execute_sql` aracı ajana serbest sorgu hakkı veriyor. Belgeler bunun **canlı ajanlarda kullanılmamasını**, başında bir insan olmasını söylüyor.\n- Salt okunur ayar tek başına yeterli güvence değil. Veritabanında da **yalnızca gerekli yetkileri olan ayrı bir kullanıcı** açın.\n- Sorgu sonucu yapay zekâ modeline gidiyor. Kişisel veya gizli alanları baştan dışarıda bırakın.\n- Oracle'ın bazı izleme araçları yönetici görünümlerine erişim istiyor; standart kullanıcıyla çalışmayabilir.\n\n**Fırsatlar**\n- PL/SQL paketlerini parametreleriyle birlikte tanıyan hazır bir araç türü, Oracle ekiplerinin işini kolaylaştırır.\n- Sektöre özel örnek `tools.yaml` dosyaları başlangıcı hızlandırır.\n\n**ERP tarafında:** Hazır Oracle setinde sorgu planını gösteren, en çok kaynak harcayan SQL'leri ve **geçersiz nesneleri** listeleyen araçlar var. IFS gibi bir sistemde ilk deneme için test ortamını seçin: salt okunur görünümler üzerinde iki üç sabit sorgu tanımlayın. Yazma işlemlerini ise ERP'nin kendi API'sine bırakın."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ uygulamalarının dış araçlara ve verilere bağlanmasını sağlayan açık standart."
+        },
+        {
+          "term": "SQL",
+          "def": "Veritabanından veri okumak ve değiştirmek için kullanılan sorgu dili."
+        },
+        {
+          "term": "Parametreli sorgu",
+          "def": "Değerlerin SQL metninden ayrı gönderildiği sorgu biçimi. Daha güvenli ve tekrar kullanılabilir."
+        },
+        {
+          "term": "SQL enjeksiyonu",
+          "def": "Kötü niyetli birinin veri alanına SQL kodu yazarak veritabanına istenmeyen komut çalıştırması."
+        },
+        {
+          "term": "YAML",
+          "def": "Ayarları okunaklı, girintili satırlarla yazmaya yarayan metin formatı."
+        },
+        {
+          "term": "Bağlantı havuzu",
+          "def": "Veritabanı bağlantılarını açık tutup tekrar kullanan, böylece zaman kazandıran yapı."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "Uygulamaların ölçüm ve izleme verisini ortak bir biçimde toplamayı sağlayan açık standart."
+        },
+        {
+          "term": "SDK",
+          "def": "Bir hizmeti kendi kodunuzdan kolayca kullanmanız için hazırlanmış kütüphane paketi."
+        },
+        {
+          "term": "npx",
+          "def": "JavaScript paketlerini kalıcı kurmadan çalıştırmayı sağlayan komut."
+        },
+        {
+          "term": "Homebrew",
+          "def": "macOS ve Linux'ta programları komutla kurmaya yarayan paket yöneticisi."
+        },
+        {
+          "term": "Konteyner",
+          "def": "Uygulamayı bağımlılıklarıyla birlikte yalıtılmış biçimde çalıştıran paket."
+        },
+        {
+          "term": "Sürücü (driver)",
+          "def": "Bir programın belirli bir veritabanıyla konuşmasını sağlayan ara yazılım."
+        },
+        {
+          "term": "Oracle Instant Client",
+          "def": "Uygulamaların Oracle veritabanına bağlanması için Oracle'ın sunduğu hafif istemci kütüphanesi."
+        },
+        {
+          "term": "Secret Manager",
+          "def": "Google Cloud'da parola ve anahtar gibi gizli bilgileri saklayan hizmet."
+        },
+        {
+          "term": "Şema",
+          "def": "Veritabanındaki tabloların, alanların ve ilişkilerin düzeni."
+        },
+        {
+          "term": "Görünüm (view)",
+          "def": "Veritabanında bir sorgunun sonucunu tablo gibi sunan yapı."
+        },
+        {
+          "term": "Sorgu planı",
+          "def": "Veritabanının bir sorguyu hangi adımlarla çalıştıracağını gösteren döküm. Yavaşlığın nedenini bulmaya yarar."
+        },
+        {
+          "term": "Geçersiz nesne (invalid object)",
+          "def": "Oracle'da bağlı olduğu bir şey değiştiği için yeniden derlenmesi gereken paket, görünüm veya fonksiyon."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "API",
+          "def": "Bir programın başka programlara sunduğu, kuralları belli bağlantı noktası."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "IFS",
+          "def": "Üretim, bakım ve saha hizmetlerinde yaygın kullanılan bir ERP ürünü."
+        }
+      ]
+    },
+    {
+      "name": "binwiederhier/ntfy",
+      "url": "https://github.com/binwiederhier/ntfy",
+      "stars": "36.8k",
+      "language": "Go",
+      "sections": {
+        "serves": "Gece çalışan yedekleme bitti mi, uzun süren iş hata mı verdi? Bunu öğrenmek için çoğu zaman ekrana dönüp bakmak gerekiyor. ntfy (\"notify\" diye okunuyor), **tek bir web isteğiyle telefonunuza veya bilgisayarınıza bildirim gönderen servis**.\n\nKullanımı çok kısa: `curl -d \"Yedekleme bitti\" ntfy.sh/konu-adiniz`. Telefondaki uygulamada aynı konuya abone olmanız yeterli.\n\n- Ücretsiz sunucuda **kayıt olmadan** kullanılabiliyor\n- Öncelik, dosya eki ve ileri tarihli gönderim destekliyor\n- Bildirime düğme ekleyip oradan başka bir adrese istek atabiliyorsunuz\n- İsterseniz sunucuyu kendiniz kurabiliyorsunuz\n\nAndroid, iOS ve web uygulamaları var.",
+        "tech": "**Temel karar:** Özel bir kütüphane istemek yerine **sıradan HTTP** kullanmak. Web isteği atabilen her betik, cihaz veya program bildirim gönderebiliyor.\n\n- **Yayınla-abone ol modeli:** Gönderen bir konuya yazıyor, o konuya abone olan herkes alıyor. Konuyu önceden oluşturmak gerekmiyor.\n- **Go:** Sunucu ve komut satırı aracı aynı programda toplanmış; kurulumu sade.\n- **SQLite veya PostgreSQL:** Küçük kurulumda tek dosyalık veritabanı yetiyor. Daha büyük kurulumda PostgreSQL seçilebiliyor.\n- **Firebase:** ntfy.sh, mobil bildirimi pil harcamadan ulaştırmak için Google'ın altyapısından yararlanıyor.\n- **React:** Web uygulaması bununla yazılmış.\n\n**Bilinçli takas:** Erişim kuralı tanımlamazsanız **konu adı parola yerine geçiyor**. Bu, başlangıcı çok kolaylaştırıyor ama tahmin edilebilir bir ad seçerseniz mesajlarınızı başkaları da okuyabilir.",
+        "why": "Bugün **203 yıldız** aldı, toplamı 36,8 bin. Yıllardır var olan bir araç için hareketli bir gün.\n\n**Neden ilgi çekiyor olabilir?** Kesin sebebi doğrulayamadım, ama zamanlama dikkat çekici:\n- **Peş peşe sürümler:** Sunucunun 2.41.0 ve Android uygulamasının 1.27.0 sürümü 30 Aralık'ta, iOS uygulamasının 1.10.1 sürümü 1 Ocak'ta çıktı.\n- Uzun süre çalışan kodlama ajanları yaygınlaştı. \"İşim bitti\" veya \"onayın gerekiyor\" mesajı için basit bir kanal işe yarıyor.\n- Tek satırla denenebiliyor; sonucu birkaç saniyede görüyorsunuz.\n\n**Kime hitap ediyor?**\n- Kendi sunucusunu yöneten meraklılara\n- Zamanlanmış işleri takip eden sistem yöneticilerine\n- Küçük betiklerine bildirim eklemek isteyen geliştiricilere",
+        "evolve": "**Dikkat edilecekler**\n- Kendi sunucunuz varsa **2.41.0'a geçin**. Bu sürüm, özel hazırlanmış bir mesaj şablonuyla sunucu belleğinin tüketilmesine yol açan açığı kapatıyor.\n- Ortak sunucuda gizli bilgi paylaşmayın. Rastgele konu adı seçin veya kendi kurulumunuzda erişim kuralı tanımlayın.\n- ntfy.sh ücretsiz kullanımda günde **250 mesajla** sınırlı.\n- Çalışma süresi garantisi yok. **Kritik alarmlarda tek kanal olarak** güvenmeyin.\n- Belgelerdeki SSS bölümü iOS uygulamasını Android'e göre daha zayıf anlatıyor; son sürümler ise bu tarafın yeniden geliştirildiğini gösteriyor.\n\n**Fırsatlar**\n- \"Gördüm, ilgileniyorum\" takibi ve nöbet sırası eklenirse küçük ekiplerde alarm aracı olarak da kullanılabilir.\n- Uçtan uca şifreli mesajlar ortak sunucuya güveni artırır.\n\n**ERP tarafında:** Gece çalışan PL/SQL işleri için pratik bir kullanım var. Oracle'ın `UTL_HTTP` paketi web isteği atabiliyor; iş hata verdiğinde **kurum içindeki ntfy sunucusuna** kısa bir mesaj gönderilebilir. Ağ izni (ACL) tanımlamanız gerekir. Mesaja müşteri adı veya tutar değil, yalnızca iş adı ve hata kodu yazın."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "HTTP",
+          "def": "Tarayıcıların ve programların sunucularla konuşurken kullandığı temel iletişim kuralları."
+        },
+        {
+          "term": "curl",
+          "def": "Komut satırından web isteği göndermeye yarayan yaygın araç."
+        },
+        {
+          "term": "Yayınla-abone ol (pub-sub)",
+          "def": "Gönderenin bir konuya yazdığı, o konuyu takip eden herkesin mesajı aldığı iletişim düzeni."
+        },
+        {
+          "term": "Konu (topic)",
+          "def": "Mesajların gönderildiği ve abone olunan kanalın adı."
+        },
+        {
+          "term": "Betik (script)",
+          "def": "Tekrarlayan bir işi otomatik yapan kısa program."
+        },
+        {
+          "term": "Go",
+          "def": "Google'ın geliştirdiği, tek dosyalık hızlı programlar üretmeye uygun programlama dili."
+        },
+        {
+          "term": "SQLite",
+          "def": "Ayrı sunucu istemeyen, tüm veriyi tek dosyada tutan hafif veritabanı."
+        },
+        {
+          "term": "PostgreSQL",
+          "def": "Yaygın kullanılan, açık kaynak ve güçlü bir ilişkisel veritabanı."
+        },
+        {
+          "term": "Firebase",
+          "def": "Google'ın mobil uygulamalara bildirim gönderme gibi hazır hizmetler sunan platformu."
+        },
+        {
+          "term": "React",
+          "def": "Web arayüzlerini küçük parçalardan oluşturmaya yarayan yaygın JavaScript kütüphanesi."
+        },
+        {
+          "term": "Mesaj şablonu",
+          "def": "Gelen veriyi belirli bir kalıba göre okunur bir bildirime dönüştüren tanım."
+        },
+        {
+          "term": "Uçtan uca şifreleme",
+          "def": "Mesajı yalnızca gönderenin ve alıcının okuyabildiği, aradaki sunucunun okuyamadığı yöntem."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        },
+        {
+          "term": "UTL_HTTP",
+          "def": "Oracle'da PL/SQL kodunun web isteği göndermesini sağlayan hazır paket."
+        },
+        {
+          "term": "ACL (erişim kontrol listesi)",
+          "def": "Kimin neye erişebileceğini tanımlayan kural listesi."
+        }
+      ]
+    },
+    {
+      "name": "jazzenchen/agent-hud-open",
+      "url": "https://github.com/jazzenchen/agent-hud-open",
+      "stars": "2.7k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Bir terminalde Claude Code, diğerinde Codex çalışıyorsa kısa sürede şu sorular birikiyor: hangisi bitti, hangisi onay bekliyor, ne kadar kotam kaldı? Agent HUD, **kodlama ajanlarını tek ekrandan izleten ve yönettiren masaüstü uygulaması**.\n\n- Ekranın kenarında çalışan oturumları, bekleyen onayları ve kotayı gösteriyor\n- Araç isteklerini uygulama içinden onaylayıp reddetmenizi sağlıyor\n- Token kullanımını ve **tahmini maliyeti** model bazında raporluyor\n- Bir ajanın başka bir ajana görev vermesine aracılık ediyor\n\nmacOS ve Windows'ta çalışıyor, Linux sürümü ön izleme aşamasında. Telefon ve Apple Watch üzerinden de takip edilebiliyor.",
+        "tech": "**Temel karar:** Ajanların yerine geçmek değil, **zaten kurulu olanlara bağlanmak**. Oturumlar ve proje dosyaları ajanın çalıştığı bilgisayarda kalıyor.\n\n- **Rust ve Tauri:** Motor Rust ile, masaüstü uygulaması Tauri ile yazılmış. Arayüzde web teknolojileri kullanılıyor.\n- **Kancalar (hooks):** Uygulama, desteklenen ajanların olaylarına kaydoluyor. \"Onay bekliyor\" bilgisi buradan geliyor.\n- **Dahili MCP sunucusu:** Ajanlar mesaj göndermek veya yeni oturum açmak için aynı standart araçları çağırıyor.\n- **Ayrı durumlar:** Mesajın ulaşması, işin yapılması ve cevabın gelmesi ayrı izleniyor. Böylece zaman aşımında aynı işi yanlışlıkla iki kez başlatma riski azalıyor.\n\nDestek her ajanda aynı değil. **Claude Code ve Codex'te tüm özellikler** var; OpenClaw veya Goose gibi araçlarda yalnızca token ve oturum bilgisi görülebiliyor.",
+        "why": "Bugün **166 yıldız** aldı, toplamı 2,7 bin. Mevcut boyutuna göre güçlü bir ivme: toplam yıldızının yaklaşık **%6'sı tek günde** geldi.\n\n**Neden ilgi çekiyor olabilir?**\n- Birden fazla ajan kullanmak sıradanlaştı, ama her birinin kotası ve ekranı ayrı.\n- Onay bekleyen ajan fark edilmezse iş boşuna duruyor. Bu araç doğrudan o **bekleme süresini** hedefliyor.\n- Abonelik ücretini, aynı kullanımın API fiyatıyla karşılaştırması merak edilen bir soruya cevap veriyor.\n\n**Kime hitap ediyor?**\n- Aynı anda birkaç ajan çalıştıran geliştiricilere\n- Masasından uzaktayken onay vermek isteyenlere\n- Hangi modelin ne kadar harcadığını görmek isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- **Her parça açık kaynak değil.** Depo; yerel motoru, göstergeyi, MCP sunucusunu ve yerel ağ protokolünü kapsıyor. Masaüstü sürümü bunların dışında web çalışma alanı ve uzaktan erişim gibi ek parçalarla geliyor.\n- Yerel ağ ve Tailscale bağlantısı ücretsiz; internet üzerinden kendi aktarma servisleri **ücretli**.\n- Windows ve Linux paketleri imzasız. İndirdiğiniz dosyayı yayımlanan SHA-256 özetiyle karşılaştırın.\n- Yerel web sayfası şifresiz HTTP ile açılıyor; yalnızca güvendiğiniz ağda kullanın.\n- Antigravity'nin iç arayüzüne bağlanma seçeneği Google'ın koşullarına aykırı olabilir. Projenin kendisi de bunun yerine komut satırı yolunu öneriyor.\n- Maliyetler tahmindir; gerçek tutar için sağlayıcının faturasına bakın.\n\n**Fırsatlar**\n- Ekip düzeyinde ortak bütçe ve kullanım görünümü şirketlerin ilgisini çeker.\n- \"Şu kota dolunca işi diğer ajana aktar\" gibi kurallar doğal bir sonraki adım olur.\n\n**ERP tarafında:** Doğrudan bir bağlantısı yok. Yine de bir ajana PL/SQL paketi, diğerine test yazdıran ekipler için faydalı olabilir. Telefondan gelen onayı aceleyle vermeyin: **veritabanına dokunan komutları** masa başında incelemek daha güvenli."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "def": "Yapay zekâ uygulamalarının dış araçlara ve verilere bağlanmasını sağlayan açık standart."
+        },
+        {
+          "term": "HUD",
+          "def": "Önemli bilgileri ekranın kenarında sürekli gösteren küçük gösterge paneli."
+        },
+        {
+          "term": "Oturum (session)",
+          "def": "Bir ajanla yapılan, kendi geçmişi olan tek bir çalışma."
+        },
+        {
+          "term": "Token",
+          "def": "Yapay zekâ modellerinin metni böldüğü küçük parça. Kullanım ve ücret genellikle bununla ölçülür."
+        },
+        {
+          "term": "Kota",
+          "def": "Belirli bir sürede kullanabileceğiniz en yüksek miktar."
+        },
+        {
+          "term": "Rust",
+          "def": "Hız ve bellek güvenliğine odaklanan programlama dili."
+        },
+        {
+          "term": "Tauri",
+          "def": "Web arayüzünü Rust ile birleştirip masaüstü uygulaması yapmayı sağlayan altyapı."
+        },
+        {
+          "term": "Kanca (hook)",
+          "def": "Belirli bir olay olduğunda otomatik çalışan bağlantı noktası."
+        },
+        {
+          "term": "API fiyatı",
+          "def": "Modeli abonelik yerine kullandıkça ödeyerek çağırmanın ücreti."
+        },
+        {
+          "term": "Tailscale",
+          "def": "Cihazlarınızı internet üzerinden güvenli bir özel ağda birleştiren servis."
+        },
+        {
+          "term": "SHA-256 özeti",
+          "def": "Dosyanın içeriğinden üretilen parmak izi. Dosyanın değişip değişmediğini kontrol etmeye yarar."
+        },
+        {
+          "term": "İmzasız paket",
+          "def": "Yayıncısı dijital imzayla doğrulanmamış kurulum dosyası."
+        },
+        {
+          "term": "HTTP",
+          "def": "Web sayfalarının iletildiği temel protokol. Tek başına şifreleme sağlamaz."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        }
+      ]
+    },
+    {
+      "name": "s1dashu/quiet-md",
+      "url": "https://github.com/s1dashu/quiet-md",
+      "stars": "5.5k",
+      "language": "Rust",
+      "sections": {
+        "serves": "Not uygulamalarında genellikle bir şeyden vazgeçiyorsunuz: ya zengin düzen var ama notlar şirketin sunucusunda, ya da dosyalar sizde ama görünüm sade. Quiet, **notları bilgisayarınızda sıradan dosyalar olarak tutan, hızlı ve ücretsiz bir not uygulaması**.\n\n- Kenar çubuğundaki her klasör diskteki gerçek bir klasör\n- Tablo, kod, formül ve görsel desteği var; notun içine çizim tahtası eklenebiliyor\n- Obsidian, Logseq ve Typora gibi uygulamalardan içe aktarıyor\n- Hesap açmak gerekmiyor\n\nFarklı yanı, notları **yapay zekâ ajanlarıyla birlikte** düzenlemeyi baştan düşünmesi. Uygulama henüz beta; arayüz dilleri arasında Türkçe de var.",
+        "tech": "**Temel karar:** Tarayıcı tabanlı bir pencere kullanmamak. Electron veya WebView yerine arayüz **doğrudan ekran kartında** çiziliyor.\n\n- **Rust ve GPUI:** Projenin kendi ölçümünde, bir milyon karakterlik belgede yazarken bir kare yaklaşık **5 ms** sürüyor. macOS indirmesi 18 MB civarında.\n- **Dosya biçimleri:** Basit notlar `.md`, zengin belgeler ise Feishu uyumlu `.xml` olarak saklanıyor. Çizimler Excalidraw biçiminde.\n- **`quiet` komutu:** Ajanlar notları bu araçla okuyor, arıyor ve değiştiriyor. Siz bu arada notu değiştirdiyseniz **üzerine yazmayı reddediyor**.\n- **Sürüm geçmişi:** Her kayıtta önceki metin saklanıyor; varsayılan olarak 20 sürüm tutuluyor.\n\nCihazlar arası eşitleme isteğe bağlı. Quiet'in servisi, kendi sunucunuz veya kendi **Cloudflare hesabınız** kullanılabiliyor.",
+        "why": "Bugün **191 yıldız** aldı, toplamı 5,5 bin. Yeni sürüm olan 0.2.20 de 1 Ocak'ta çıktı.\n\n**Neden ilgi çekiyor olabilir?**\n- **Çok hızlı gelişiyor:** Yalnızca aralık ayında çok sayıda sürüm yayımlandı; PDF notları, sekmeler ve yeni görünümler eklendi.\n- Yeni sürüm, `[[` yazarak başka sayfaya bağlantı vermeyi getirdi. Bu, Obsidian kullanıcılarının alışık olduğu bir özellik.\n- Yerel dosya isteyenlerle ajan kullananların ihtiyacı burada birleşiyor: düz dosyayı ajan da kolayca okuyor.\n\n**Kime hitap ediyor?**\n- Ağır uygulamalardan sıkılan ve hız arayanlara\n- Notlarının kendi diskinde kalmasını isteyenlere\n- Ajanına toplantı notu veya proje belgesi düzenletmek isteyenlere",
+        "evolve": "**Dikkat edilecekler**\n- Uygulama **beta**. Önemli notlarınızı ayrıca yedekleyin.\n- \"Yerel\" demek hiç veri gitmiyor demek değil: anonim kullanım sayıları ve çökme raporları **varsayılan olarak açık**. Proje, not içeriğinin gönderilmediğini söylüyor; ikisi de ayarlardan kapatılabiliyor.\n- 0.2.14 sürümünde eşitleme, uçtan uca şifreleme yerine hesap tabanlı hâle geldi. Gizli notlar için bunu hesaba katın.\n- Zengin belgelerin `.xml` biçimi, `.md` kadar yaygın değil. Başka uygulamaya geçme ihtimaliniz varsa Markdown kullanın.\n- Hız ölçümleri güçlü bir Mac'te ve proje tarafından yapılmış.\n\n**Fırsatlar**\n- Mobil uygulama, veritabanları ve Mermaid diyagramları yol haritasında \"sürüyor\" olarak görünüyor.\n- Bir eklenti sistemi, Obsidian'dan geçişi kolaylaştırabilir.\n\n**ERP tarafında:** Danışmanlar için iyi bir kullanım: müşteri bazında klasör açıp PL/SQL parçalarını, hata çözümlerini ve toplantı notlarını Markdown olarak tutmak. Dosyalar **Git ile de saklanabiliyor**. Bir ajan bu notlardan kurulum özeti çıkarabilir; ancak müşteri verisini modele göndermeden önce sözleşmenizi kontrol edin."
+      },
+      "glossary": [
+        {
+          "term": "Ajan (agent)",
+          "def": "Verilen hedefe ulaşmak için kendi başına adım atabilen, araç ve komut kullanabilen yapay zekâ programı."
+        },
+        {
+          "term": "Markdown",
+          "def": "Başlık ve liste gibi biçimleri basit işaretlerle yazmayı sağlayan düz metin formatı."
+        },
+        {
+          "term": "Rust",
+          "def": "Hız ve bellek güvenliğine odaklanan programlama dili."
+        },
+        {
+          "term": "GPUI",
+          "def": "Arayüzü doğrudan ekran kartıyla çizen Rust kütüphanesi. Zed editörünün ekibi tarafından geliştirildi."
+        },
+        {
+          "term": "Electron",
+          "def": "Masaüstü uygulamalarını içine bir tarayıcı gömerek yapmayı sağlayan altyapı. Kolaydır ama yer kaplar."
+        },
+        {
+          "term": "WebView",
+          "def": "Uygulamanın içinde web sayfası gösteren tarayıcı parçası."
+        },
+        {
+          "term": "Kare (frame)",
+          "def": "Ekranın bir kez çizilmesi. Kısa sürmesi daha akıcı görüntü demektir."
+        },
+        {
+          "term": "XML",
+          "def": "Veriyi etiketlerle düzenleyen yaygın metin formatı."
+        },
+        {
+          "term": "Feishu (Lark)",
+          "def": "ByteDance'in belge, sohbet ve ekip çalışması uygulaması."
+        },
+        {
+          "term": "Excalidraw",
+          "def": "El çizimi görünümünde diyagram yapmaya yarayan açık kaynak çizim aracı."
+        },
+        {
+          "term": "Mermaid",
+          "def": "Diyagramları metin yazarak oluşturmayı sağlayan araç."
+        },
+        {
+          "term": "Obsidian",
+          "def": "Notları yerel Markdown dosyaları olarak tutan popüler not uygulaması."
+        },
+        {
+          "term": "Eşitleme (sync)",
+          "def": "Aynı verinin farklı cihazlarda güncel tutulması."
+        },
+        {
+          "term": "Cloudflare",
+          "def": "Web sitelerine ağ, güvenlik ve bulut hizmetleri sunan şirket."
+        },
+        {
+          "term": "Uçtan uca şifreleme",
+          "def": "Veriyi yalnızca sahibinin cihazlarında okunabilir kılan, aradaki sunucunun okuyamadığı yöntem."
+        },
+        {
+          "term": "Beta",
+          "def": "Herkesin deneyebildiği ama hâlâ hata çıkabilen erken sürüm."
+        },
+        {
+          "term": "Git",
+          "def": "Dosyaların değişiklik geçmişini tutan sürüm kontrol sistemi."
+        },
+        {
+          "term": "ERP",
+          "def": "Finans, stok, üretim ve satın alma gibi süreçleri tek sistemde yöneten kurumsal yazılım."
+        },
+        {
+          "term": "PL/SQL",
+          "def": "Oracle veritabanının içinde çalışan, SQL'e program yazma özellikleri ekleyen dil."
+        }
+      ]
+    }
+  ]
+}
